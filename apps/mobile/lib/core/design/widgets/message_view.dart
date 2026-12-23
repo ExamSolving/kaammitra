@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Empty, error and information states: one sentence and one useful action.
@@ -36,7 +37,7 @@ class MessageView extends StatelessWidget {
               ),
               if (actionLabel != null && onAction != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.xl),
-                FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                AppButton(label: actionLabel!, onPressed: onAction),
               ],
             ],
           ),

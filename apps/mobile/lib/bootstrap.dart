@@ -1,7 +1,10 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/app.dart';
+import 'package:kaammitra_mobile/core/errors/crashlytics_error_reporter.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
@@ -14,8 +17,7 @@ import 'package:kaammitra_mobile/features/catalogue/data/repositories/catalogue_
 Future<void> bootstrap() async {
   final WidgetsBinding binding = WidgetsFlutterBinding.ensureInitialized();
 
-  // Crashlytics replaces this once the Firebase projects exist.
-  const ErrorReporter reporter = ConsoleErrorReporter();
+  final ErrorReporter reporter = await _connectFirebase();
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     reporter.record(details.exception, details.stack, fatal: false);
@@ -39,4 +41,17 @@ Future<void> bootstrap() async {
       child: const KaamMitraApp(),
     ),
   );
+}
+
+/// Connects to the project in android/app/google-services.json. The app still
+/// opens without crash reporting if this fails.
+Future<ErrorReporter> _connectFirebase() async {
+  try {
+    await Firebase.initializeApp();
+    return CrashlyticsErrorReporter(FirebaseCrashlytics.instance);
+  } on Object catch (error, stack) {
+    const ErrorReporter fallback = ConsoleErrorReporter();
+    fallback.record(error, stack, fatal: false);
+    return fallback;
+  }
 }

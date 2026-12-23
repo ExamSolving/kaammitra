@@ -38,7 +38,9 @@ A *mitra* is a friend. In a small town, a good worker is found through someone y
 | `border` | `#D9E0EA` | Decorative dividers | – |
 | `borderStrong` | `#7C8AA3` | Input outline | 3.5 with white |
 | `success` | `#1B7F4B` | Completed | 5.0 with white |
+| `successSoft` | `#EFF9F3` | Completed background | 4.7 with `success` text |
 | `error` | `#C0312B` | Errors, destructive actions | 5.7 with white |
+| `errorSoft` | `#FDEEED` | Dispute background | 5.0 with `error` text |
 | `warningText` / `warningSoft` | `#8A5200` / `#FFF4DE` | Warnings | 5.9 together |
 
 **Rules**

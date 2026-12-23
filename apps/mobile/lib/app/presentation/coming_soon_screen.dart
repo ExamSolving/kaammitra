@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
+import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -35,6 +38,12 @@ class ComingSoonScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(title),
         actions: <Widget>[
+          if (kDebugMode && showModeSwitch)
+            IconButton(
+              icon: const Icon(Icons.palette_outlined),
+              tooltip: 'Component gallery',
+              onPressed: () => context.push(AppRoutes.gallery),
+            ),
           if (isWorker)
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.screen),

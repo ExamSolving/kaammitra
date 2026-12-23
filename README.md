@@ -4,7 +4,7 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | Started (M00) |
+| `apps/mobile` | Flutter Android app | M01: design system |
 | `apps/admin`, `apps/website` | Next.js admin portal and public site | Not created yet |
 | `functions` | Cloud Functions | Not created yet |
 | `design` | Shared colours | Started |
@@ -13,7 +13,7 @@ Your Local Worker, Just One Tap Away.
 
 ## First run
 
-You need Flutter 3.44 or newer (or fvm), Node.js, and Android Studio with an Android SDK.
+You need Flutter 3.44 or newer (or fvm) and Android Studio with an Android SDK.
 
 ```bash
 bash scripts/setup_mobile.sh
@@ -21,7 +21,7 @@ cd apps/mobile
 flutter run
 ```
 
-With fvm, write `fvm flutter` instead of `flutter`. The setup script creates `apps/mobile/android`, analyses the code and runs the tests. Commit the `android` folder and `pubspec.lock` afterwards.
+With fvm, write `fvm flutter` instead of `flutter`. The setup script installs packages, analyses the code and runs the tests.
 
 ## Where code goes
 
@@ -43,8 +43,10 @@ apps/mobile/lib/
 
 **Adding a feature:** entity and interface in `domain`, implementation in `data`, provider in `application`, connection in `bootstrap.dart`, screen in `presentation`, route in `app/router`, text in both `.arb` files, then tests.
 
+**Component gallery:** in a debug build, open Profile (or More in worker mode) and tap the palette icon. Use these components instead of building new ones.
+
 ## Before the first release
 
-- The Android ID is provisional: `in.kaammitra.app`. To change it, delete `apps/mobile/android` and run `KM_ORG=com.example ./scripts/setup_mobile.sh`. After publishing on Google Play it can never change.
+- The Android ID is `com.appvora.kaammitra`, the same as in Firebase. After publishing on Google Play it can never change.
 - Release builds are still signed with the debug key from the Flutter template. Module M16 replaces it.
 - Hindi text needs review by a native speaker.

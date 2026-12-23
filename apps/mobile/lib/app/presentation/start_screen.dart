@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,9 +77,9 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.all(AppSpacing.screen),
-        child: FilledButton(
+        child: AppButton(
+          label: l10n.actionContinue,
           onPressed: () => controller.completeStart(_mode),
-          child: Text(l10n.actionContinue),
         ),
       ),
     );

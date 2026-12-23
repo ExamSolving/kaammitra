@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Prepares and checks the Android app. Safe to run again.
-#   ./scripts/setup_mobile.sh           create Android files, analyse, test
+#   ./scripts/setup_mobile.sh           install packages, analyse, test
 #   ./scripts/setup_mobile.sh --build   also build a debug APK
 set -euo pipefail
 
-# Provisional Android ID: <KM_ORG>.app. It becomes permanent on first publish.
-KM_ORG="${KM_ORG:-in.kaammitra}"
 MIN_MINOR=44
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,7 +11,6 @@ APP="$ROOT/apps/mobile"
 step() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
 
-command -v node >/dev/null || fail "Node.js is needed to configure the Android files."
 cd "$APP"
 
 if command -v flutter >/dev/null; then
@@ -37,17 +34,6 @@ if (( MAJOR < 3 || (MAJOR == 3 && MINOR < MIN_MINOR) )); then
   fail "Flutter $VERSION is too old. Run 'flutter upgrade' to get 3.$MIN_MINOR or newer, or install fvm."
 fi
 echo "Flutter $VERSION"
-
-if [[ ! -d android ]]; then
-  step "Creating the Android files for $KM_ORG.app"
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  "${FLUTTER[@]}" create --no-pub --platforms=android --org "$KM_ORG" --project-name app "$TMP/app"
-  cp -R "$TMP/app/android" ./android
-fi
-
-step "Setting the app name and permissions"
-node "$ROOT/scripts/configure_android.mjs" "$APP/android"
 
 step "Installing packages and creating translations"
 "${FLUTTER[@]}" pub get

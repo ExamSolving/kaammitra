@@ -26,5 +26,38 @@
   "errorOffline": "No internet. Check your connection and try again.",
   "errorData": "This information could not be loaded. Please try again.",
   "errorPermission": "You do not have access to this.",
-  "errorUnexpected": "Something went wrong. Please try again."
+  "errorUnexpected": "Something went wrong. Please try again.",
+  "actionBack": "Go back",
+  "actionClose": "Close",
+  "loadingLabel": "Loading",
+  "offlineBanner": "No internet. You are seeing saved information.",
+  "verifiedBadge": "Verified",
+  "sponsoredLabel": "Sponsored",
+  "ratingNone": "New",
+  "ratingSemantics": "Rated {rating} out of 5, {count} reviews",
+  "@ratingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slipNumber": "Slip {number}",
+  "@slipNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "slipWaiting": "Sent",
+  "slipAccepted": "Accepted",
+  "slipInProgress": "Work in progress",
+  "slipNeedsConfirmation": "Please confirm",
+  "slipCompleted": "Completed",
+  "slipClosed": "Closed",
+  "slipDisputed": "Complaint raised"
 }

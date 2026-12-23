@@ -11,3 +11,5 @@
 | Work directly in production (owner, 23 December 2026) | One Firebase project, one app version and simpler steps. New work is tested with the Firebase emulator before it reaches real data |
 | Bundled starter catalogue | Lets the app run before Firebase projects exist. M04 replaces it |
 | Fonts bundled as separate Latin and Devanagari files | Works offline; Devanagari is used as a fallback font |
+| Android ID `com.appvora.kaammitra` | Chosen by the owner when registering the app in Firebase |
+| Firebase connected through `google-services.json` | One app and one project, so no generated options file is needed |

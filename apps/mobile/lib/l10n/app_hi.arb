@@ -26,5 +26,21 @@
   "errorOffline": "इंटरनेट नहीं है। कनेक्शन देखकर फिर कोशिश करें।",
   "errorData": "जानकारी नहीं खुल पाई। फिर कोशिश करें।",
   "errorPermission": "आपको इसे देखने की अनुमति नहीं है।",
-  "errorUnexpected": "कुछ गड़बड़ हो गई। फिर कोशिश करें।"
+  "errorUnexpected": "कुछ गड़बड़ हो गई। फिर कोशिश करें।",
+  "actionBack": "वापस जाएँ",
+  "actionClose": "बंद करें",
+  "loadingLabel": "खुल रहा है",
+  "offlineBanner": "इंटरनेट नहीं है। आप सेव की हुई जानकारी देख रहे हैं।",
+  "verifiedBadge": "जाँचा हुआ",
+  "sponsoredLabel": "प्रायोजित",
+  "ratingNone": "नया",
+  "ratingSemantics": "5 में से {rating} रेटिंग, {count} रिव्यू",
+  "slipNumber": "पर्ची {number}",
+  "slipWaiting": "भेजा गया",
+  "slipAccepted": "स्वीकार हुआ",
+  "slipInProgress": "काम चल रहा है",
+  "slipNeedsConfirmation": "पुष्टि करें",
+  "slipCompleted": "पूरा हुआ",
+  "slipClosed": "बंद",
+  "slipDisputed": "शिकायत दर्ज"
 }

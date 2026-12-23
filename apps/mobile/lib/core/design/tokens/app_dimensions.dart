@@ -14,6 +14,12 @@ abstract final class AppRadius {
   static const double sheet = 20;
 }
 
+abstract final class AppDurations {
+  static const Duration press = Duration(milliseconds: 120);
+  static const Duration state = Duration(milliseconds: 200);
+  static const Duration screen = Duration(milliseconds: 280);
+}
+
 abstract final class AppSizes {
   static const double minTouch = 48;
   static const double button = 52;

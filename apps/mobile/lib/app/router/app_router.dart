@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/presentation/coming_soon_screen.dart';
+import 'package:kaammitra_mobile/app/presentation/gallery_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/not_found_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/start_screen.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
@@ -29,6 +31,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (BuildContext context, GoRouterState state) =>
             const StartScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.gallery,
+          builder: (BuildContext context, GoRouterState state) =>
+              const GalleryScreen(),
+        ),
       StatefulShellRoute.indexedStack(
         builder:
             (

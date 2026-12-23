@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "851550097836",
+    "project_id": "kaammitra-c4b5f",
+    "storage_bucket": "kaammitra-c4b5f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:851550097836:android:111f623389e82ad2f02a09",
+        "android_client_info": {
+          "package_name": "com.appvora.kaammitra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCUR-H5wQarqub0roC6G1Ti_rD60lUZQaw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

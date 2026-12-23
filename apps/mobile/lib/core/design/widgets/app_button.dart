@@ -1,0 +1,99 @@
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+enum AppButtonKind { primary, secondary, text, destructive }
+
+/// Every button in the app. Use one primary button per screen, and name the
+/// action: "Send enquiry", not "Submit".
+class AppButton extends StatelessWidget {
+  const AppButton({
+    required this.label,
+    required this.onPressed,
+    this.kind = AppButtonKind.primary,
+    this.icon,
+    this.isLoading = false,
+    this.isExpanded = true,
+    super.key,
+  });
+
+  final String label;
+
+  /// Null disables the button. Explain the reason near it.
+  final VoidCallback? onPressed;
+  final AppButtonKind kind;
+  final IconData? icon;
+
+  /// Shows progress, keeps the width and ignores more taps.
+  final bool isLoading;
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = kind == AppButtonKind.destructive
+        ? AppColors.error
+        : Theme.of(context).colorScheme.primary;
+    final bool isFilled =
+        kind == AppButtonKind.primary || kind == AppButtonKind.destructive;
+    final Color foreground = isFilled ? AppColors.surface : accent;
+
+    final ButtonStyle style = FilledButton.styleFrom(
+      backgroundColor: isFilled ? accent : Colors.transparent,
+      foregroundColor: foreground,
+      // While loading the button keeps its normal colours.
+      disabledBackgroundColor: isFilled
+          ? (isLoading ? accent : AppColors.border)
+          : Colors.transparent,
+      disabledForegroundColor: isLoading ? foreground : AppColors.inkMuted,
+      minimumSize: Size(isExpanded ? double.infinity : 64, AppSizes.button),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: kind == AppButtonKind.secondary
+            ? BorderSide(
+                color: onPressed == null && !isLoading
+                    ? AppColors.border
+                    : accent,
+              )
+            : BorderSide.none,
+      ),
+    );
+
+    return FilledButton(
+      style: style,
+      onPressed: isLoading ? null : onPressed,
+      child: Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          Opacity(
+            opacity: isLoading ? 0 : 1,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (icon != null) ...<Widget>[
+                  Icon(icon, size: 20),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Flexible(child: Text(label, textAlign: TextAlign.center)),
+              ],
+            ),
+          ),
+          if (isLoading)
+            SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: foreground,
+                semanticsLabel: AppLocalizations.of(context).loadingLabel,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

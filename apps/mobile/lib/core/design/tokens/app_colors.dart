@@ -16,7 +16,9 @@ abstract final class AppColors {
   static const Color border = Color(0xFFD9E0EA);
   static const Color borderStrong = Color(0xFF7C8AA3);
   static const Color success = Color(0xFF1B7F4B);
+  static const Color successSoft = Color(0xFFEFF9F3);
   static const Color error = Color(0xFFC0312B);
+  static const Color errorSoft = Color(0xFFFDEEED);
   static const Color warningText = Color(0xFF8A5200);
   static const Color warningSoft = Color(0xFFFFF4DE);
 
@@ -33,7 +35,9 @@ abstract final class AppColors {
     'border': border,
     'borderStrong': borderStrong,
     'success': success,
+    'successSoft': successSoft,
     'error': error,
+    'errorSoft': errorSoft,
     'warningText': warningText,
     'warningSoft': warningSoft,
   };

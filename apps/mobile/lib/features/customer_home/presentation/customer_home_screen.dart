@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
@@ -21,8 +22,17 @@ class CustomerHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.appName)),
       body: services.when(
-        // M01 replaces this with a skeleton in the shape of the grid.
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonGroup(
+          child: _ServiceGrid(
+            tiles: <Widget>[
+              Skeleton(height: _tileHeight),
+              Skeleton(height: _tileHeight),
+              Skeleton(height: _tileHeight),
+              Skeleton(height: _tileHeight),
+              Skeleton(height: _tileHeight),
+            ],
+          ),
+        ),
         error: (Object error, StackTrace stack) => MessageView(
           icon: Icons.cloud_off_outlined,
           message: failureMessage(l10n, error),
@@ -34,16 +44,23 @@ class CustomerHomeScreen extends ConsumerWidget {
                 icon: Icons.handyman_outlined,
                 message: l10n.homeServicesEmpty,
               )
-            : _ServiceGrid(services: items),
+            : _ServiceGrid(
+                tiles: <Widget>[
+                  for (final ServiceCategory service in items)
+                    ServiceTile(service: service),
+                ],
+              ),
       ),
     );
   }
 }
 
-class _ServiceGrid extends StatelessWidget {
-  const _ServiceGrid({required this.services});
+const double _tileHeight = 112;
 
-  final List<ServiceCategory> services;
+class _ServiceGrid extends StatelessWidget {
+  const _ServiceGrid({required this.tiles});
+
+  final List<Widget> tiles;
 
   @override
   Widget build(BuildContext context) {
@@ -72,11 +89,8 @@ class _ServiceGrid extends StatelessWidget {
                 spacing: AppSpacing.md,
                 runSpacing: AppSpacing.md,
                 children: <Widget>[
-                  for (final ServiceCategory service in services)
-                    SizedBox(
-                      width: width,
-                      child: ServiceTile(service: service),
-                    ),
+                  for (final Widget tile in tiles)
+                    SizedBox(width: width, child: tile),
                 ],
               ),
             ],

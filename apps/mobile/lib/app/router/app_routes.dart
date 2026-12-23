@@ -2,6 +2,9 @@
 abstract final class AppRoutes {
   static const String start = '/start';
 
+  /// Component review. Exists only in debug builds.
+  static const String gallery = '/gallery';
+
   static const String customerPrefix = '/c/';
   static const String customerHome = '/c/home';
   static const String customerJobs = '/c/jobs';
