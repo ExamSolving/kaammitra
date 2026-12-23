@@ -2,13 +2,13 @@ import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Blue marks customer mode and teal marks worker mode, so people can tell
-/// where they are. Dark mode is planned for later and only needs new values.
+/// The two logo colours mark the two sides of the app: blue for customers
+/// and orange for workers. Dark mode is planned for later and only needs new values.
 abstract final class AppTheme {
   static ThemeData light({required bool isWorkerMode}) {
-    final Color accent = isWorkerMode ? AppColors.teal : AppColors.primary;
+    final Color accent = isWorkerMode ? AppColors.orangeDeep : AppColors.primary;
     final Color accentSoft = isWorkerMode
-        ? AppColors.tealSoft
+        ? AppColors.orangeSoft
         : AppColors.primarySoft;
 
     final ColorScheme scheme = ColorScheme.fromSeed(seedColor: accent).copyWith(
@@ -38,7 +38,7 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(AppSizes.button),
           textStyle: _textTheme.labelLarge,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.card),
+            borderRadius: BorderRadius.circular(AppRadius.button),
           ),
         ),
       ),
@@ -46,6 +46,22 @@ abstract final class AppTheme {
         backgroundColor: AppColors.surface,
         indicatorColor: accentSoft,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? accent
+                : AppColors.inkMuted,
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> states) => _textTheme.labelMedium?.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? accent
+                : AppColors.inkMuted,
+          ),
+        ),
       ),
     );
   }
@@ -107,7 +123,7 @@ abstract final class AppTheme {
       fontFamilyFallback: _bodyFallback,
       fontSize: 12,
       height: 18 / 12,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w600,
     ),
   );
 }

@@ -3,6 +3,7 @@ import 'package:kaammitra_mobile/core/design/theme/app_theme.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/design/widgets/offline_banner.dart';
@@ -62,6 +63,9 @@ void main() {
               const RatingLabel(rating: 4.6, count: 14),
               const SponsoredLabel(),
               const OfflineBanner(),
+              const BrandLogo(),
+              const BrandHero(title: 'A long title here', body: 'Some text'),
+              const ModePill(label: 'Worker mode'),
               const SkeletonGroup(child: Skeleton(height: 40)),
             ],
           ),

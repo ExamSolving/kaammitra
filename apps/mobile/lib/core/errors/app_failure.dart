@@ -25,3 +25,40 @@ final class DataFailure extends AppFailure {
 final class UnexpectedFailure extends AppFailure {
   const UnexpectedFailure(super.debugMessage);
 }
+
+/// The person must sign in before this action.
+final class SignInRequiredFailure extends AppFailure {
+  const SignInRequiredFailure(super.debugMessage);
+}
+
+/// This copy of the app could not be confirmed as genuine.
+final class UnverifiedAppFailure extends AppFailure {
+  const UnverifiedAppFailure(super.debugMessage);
+}
+
+final class ProfileRequiredFailure extends AppFailure {
+  const ProfileRequiredFailure(super.debugMessage);
+}
+
+/// The account is suspended or banned.
+final class AccountBlockedFailure extends AppFailure {
+  const AccountBlockedFailure(super.debugMessage);
+}
+
+final class InvalidInputFailure extends AppFailure {
+  const InvalidInputFailure(super.debugMessage, this.fields);
+
+  /// Names of the wrong fields, for example `address.pincode`.
+  final List<String> fields;
+}
+
+final class TooManyRequestsFailure extends AppFailure {
+  const TooManyRequestsFailure(super.debugMessage, this.retryAfter);
+
+  final Duration? retryAfter;
+}
+
+/// The item changed in the meantime, so this action no longer fits.
+final class ConflictFailure extends AppFailure {
+  const ConflictFailure(super.debugMessage);
+}

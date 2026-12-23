@@ -7,6 +7,13 @@ String failureMessage(AppLocalizations l10n, Object error) {
     OfflineFailure() => l10n.errorOffline,
     PermissionFailure() => l10n.errorPermission,
     DataFailure() => l10n.errorData,
+    SignInRequiredFailure() => l10n.errorSignIn,
+    UnverifiedAppFailure() => l10n.errorUnverifiedApp,
+    ProfileRequiredFailure() => l10n.errorProfileRequired,
+    AccountBlockedFailure() => l10n.errorAccountBlocked,
+    InvalidInputFailure() => l10n.errorInvalidInput,
+    TooManyRequestsFailure() => l10n.errorTooManyRequests,
+    ConflictFailure() => l10n.errorConflict,
     _ => l10n.errorUnexpected,
   };
 }

@@ -59,5 +59,20 @@
   "slipNeedsConfirmation": "Please confirm",
   "slipCompleted": "Completed",
   "slipClosed": "Closed",
-  "slipDisputed": "Complaint raised"
+  "slipDisputed": "Complaint raised",
+  "errorSignIn": "Please sign in to continue.",
+  "errorUnverifiedApp": "This copy of the app could not be verified. Please install KaamMitra from Google Play.",
+  "errorProfileRequired": "Please complete your profile first.",
+  "errorAccountBlocked": "Your account is on hold. Please contact support.",
+  "errorInvalidInput": "Some details are not correct. Please check and try again.",
+  "errorTooManyRequests": "You have tried too many times. Please try again later.",
+  "errorConflict": "This has already changed. Please refresh and check again.",
+  "homeHeroTitle": "Good local workers, close to home",
+  "homeHowTitle": "How KaamMitra works",
+  "howChooseTitle": "Choose a service",
+  "howChooseBody": "See workers who serve your area",
+  "howTalkTitle": "Talk to a worker",
+  "howTalkBody": "Our team checks every worker before listing",
+  "howDoneTitle": "Get the work done",
+  "howDoneBody": "Pay the worker directly, then leave a review"
 }

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/router/app_routes.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,8 +35,8 @@ class ComingSoonScreen extends ConsumerWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
+      appBar: BrandAppBar(
+        title: title,
         actions: <Widget>[
           if (kDebugMode && showModeSwitch)
             IconButton(
@@ -44,16 +44,7 @@ class ComingSoonScreen extends ConsumerWidget {
               tooltip: 'Component gallery',
               onPressed: () => context.push(AppRoutes.gallery),
             ),
-          if (isWorker)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.screen),
-              child: Text(
-                l10n.workerModeLabel,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
+          if (isWorker) ModePill(label: l10n.workerModeLabel),
         ],
       ),
       body: MessageView(

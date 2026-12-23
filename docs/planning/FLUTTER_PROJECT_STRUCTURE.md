@@ -13,7 +13,7 @@ kaammitra/
 │   ├── admin/                  Next.js admin portal, independent releases
 │   └── website/                Next.js public site: plans, checkout, legal pages
 ├── packages/
-│   ├── contracts/              TypeScript: request types, validation, states, error codes
+│   ├── contracts/              JSON: error codes and sample requests, tested by both languages
 │   └── web_ui/                 React components for admin and website
 ├── design/tokens.json          One source for colours, spacing and type
 ├── functions/                  Cloud Functions (TypeScript), the only backend
@@ -26,8 +26,8 @@ kaammitra/
 - The web apps, functions and TypeScript packages share one npm workspace. Functions are bundled before deployment so that the shared code goes with them.
 
 **Keeping Dart and TypeScript in step.** The two languages cannot share classes. Three checks prevent differences:
-1. `packages/contracts` defines every request, response, state and error code.
-2. It produces sample JSON files. Dart tests must read and write the same samples.
+1. `packages/contracts` holds the error codes and sample requests and responses as JSON.
+2. Dart and TypeScript tests both run against these files.
 3. `design/tokens.json` generates both the Flutter theme values and the web CSS variables.
 
 ## 2. Mobile app

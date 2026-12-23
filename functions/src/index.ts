@@ -1,0 +1,16 @@
+import { setGlobalOptions } from "firebase-functions/v2";
+import { isEmulator } from "./core/callable.js";
+
+// maxInstances also limits the bill if something goes wrong.
+setGlobalOptions({
+  region: "asia-south1",
+  maxInstances: 10,
+  memory: "256MiB",
+  timeoutSeconds: 30,
+});
+
+// Feature modules export their functions here, starting with M03.
+
+if (isEmulator) {
+  Object.assign(exports, require("./dev/core_check.js"));
+}

@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A large single choice. The tick shows selection as well as the colour.
@@ -10,12 +11,18 @@ class ChoiceCard extends StatelessWidget {
     required this.onTap,
     this.body,
     this.icon,
+    this.accent,
+    this.accentSoft,
     super.key,
   });
 
   final String title;
   final String? body;
   final IconData? icon;
+
+  /// Colours of the choice, for example orange for the worker side.
+  final Color? accent;
+  final Color? accentSoft;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -23,16 +30,18 @@ class ChoiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
+    final Color accent = this.accent ?? colors.primary;
+    final Color accentSoft = this.accentSoft ?? colors.primaryContainer;
 
     return Semantics(
       button: true,
       selected: isSelected,
       child: Material(
-        color: isSelected ? colors.primaryContainer : colors.surface,
+        color: isSelected ? accentSoft : colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
           side: BorderSide(
-            color: isSelected ? colors.primary : AppColors.border,
+            color: isSelected ? accent : AppColors.border,
             width: isSelected ? 2 : 1,
           ),
         ),
@@ -49,7 +58,11 @@ class ChoiceCard extends StatelessWidget {
               child: Row(
                 children: <Widget>[
                   if (icon != null) ...<Widget>[
-                    Icon(icon, color: colors.primary),
+                    IconBadge(
+                      icon: icon!,
+                      color: accent,
+                      background: isSelected ? colors.surface : accentSoft,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                   ],
                   Expanded(
@@ -71,7 +84,7 @@ class ChoiceCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? colors.primary : AppColors.borderStrong,
+                    color: isSelected ? accent : AppColors.borderStrong,
                   ),
                 ],
               ),

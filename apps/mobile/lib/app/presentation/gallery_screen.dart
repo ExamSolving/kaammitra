@@ -4,11 +4,14 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/design/widgets/offline_banner.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
+import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +27,7 @@ class GalleryScreen extends ConsumerStatefulWidget {
 class _GalleryScreenState extends ConsumerState<GalleryScreen> {
   JobSlipStatus _status = JobSlipStatus.waiting;
   bool _isLoading = false;
+  bool _isCalling = false;
 
   void _nextStatus() {
     setState(() {
@@ -67,6 +71,26 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
     }
   }
 
+  /// Until login exists (M03), a working backend answers "Please sign in".
+  Future<void> _callBackend() async {
+    setState(() => _isCalling = true);
+    String message;
+    try {
+      await ref
+          .read(backendClientProvider)
+          .call('coreCheck', payload: <String, Object?>{'message': 'Namaste'});
+      message = 'The backend answered';
+    } on Object catch (error) {
+      message = mounted
+          ? failureMessage(AppLocalizations.of(context), error)
+          : '';
+    }
+    if (mounted) {
+      setState(() => _isCalling = false);
+      showNotice(context, message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -89,6 +113,13 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: <Widget>[
+          _Section(
+            title: 'Brand',
+            children: <Widget>[
+              const Center(child: BrandLogo()),
+              BrandHero(title: l10n.homeHeroTitle, body: l10n.tagline),
+            ],
+          ),
           _Section(
             title: 'Job slip (tap the button to change status)',
             children: <Widget>[
@@ -179,6 +210,22 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
             children: <Widget>[
               SkeletonGroup(child: Skeleton(height: 72)),
               OfflineBanner(),
+            ],
+          ),
+          _Section(
+            title: 'Backend',
+            children: <Widget>[
+              Text(
+                'Works only with the local emulator. The answer "Please sign '
+                'in" means the app reached the backend.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              AppButton(
+                label: 'Call the backend',
+                kind: AppButtonKind.secondary,
+                isLoading: _isCalling,
+                onPressed: _callBackend,
+              ),
             ],
           ),
           _Section(

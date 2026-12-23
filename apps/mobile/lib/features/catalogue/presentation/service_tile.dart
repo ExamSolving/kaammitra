@@ -1,5 +1,7 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,34 +13,28 @@ class ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String language = Localizations.localeOf(context).languageCode;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 112),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.md,
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
-            _iconFor(service.iconKey),
-            size: 32,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          IconBadge(icon: _iconFor(service.iconKey)),
           const SizedBox(height: AppSpacing.sm),
           Text(
             service.name.resolve(language),
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: AppColors.ink),
           ),
         ],
       ),
     );
   }
 
-  // Stand-ins until the custom trade icons are drawn in M01.
+  // Standard icons until a custom trade set is drawn.
   static IconData _iconFor(String key) => switch (key) {
     'electrician' => Icons.electrical_services,
     'plumber' => Icons.plumbing,

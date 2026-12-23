@@ -6,7 +6,8 @@ Your Local Worker, Just One Tap Away.
 |---|---|---|
 | `apps/mobile` | Flutter Android app | M01: design system |
 | `apps/admin`, `apps/website` | Next.js admin portal and public site | Not created yet |
-| `functions` | Cloud Functions | Not created yet |
+| `functions` | Cloud Functions, the only backend | M02: safety core |
+| `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `design` | Shared colours | Started |
 | `firebase` | Database and file rules; everything is closed | Started |
 | `docs/planning` | The ten planning documents | Done |
@@ -22,6 +23,15 @@ flutter run
 ```
 
 With fvm, write `fvm flutter` instead of `flutter`. The setup script installs packages, analyses the code and runs the tests.
+
+## Backend
+
+```bash
+bash scripts/test_backend.sh          # check everything on this computer
+bash scripts/test_backend.sh --serve  # run a local backend with sample data
+```
+
+This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use the local backend from the Android emulator, run `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`. For a real phone, use the computer's Wi-Fi address instead.
 
 ## Where code goes
 

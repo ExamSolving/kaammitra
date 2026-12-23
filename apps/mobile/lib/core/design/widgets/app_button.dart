@@ -39,6 +39,9 @@ class AppButton extends StatelessWidget {
     final Color foreground = isFilled ? AppColors.surface : accent;
 
     final ButtonStyle style = FilledButton.styleFrom(
+      textStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(fontSize: 16, height: 24 / 16),
       backgroundColor: isFilled ? accent : Colors.transparent,
       foregroundColor: foreground,
       // While loading the button keeps its normal colours.
@@ -52,7 +55,7 @@ class AppButton extends StatelessWidget {
         vertical: AppSpacing.md,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(AppRadius.button),
         side: kind == AppButtonKind.secondary
             ? BorderSide(
                 color: onPressed == null && !isLoading

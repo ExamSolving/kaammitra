@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,12 +77,18 @@ class _ShellScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        // Tapping the open tab again returns to its first page.
-        onDestinationSelected: (int index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: destinations,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        position: DecorationPosition.foreground,
+        child: NavigationBar(
+          selectedIndex: shell.currentIndex,
+          // Tapping the open tab again returns to its first page.
+          onDestinationSelected: (int index) =>
+              shell.goBranch(index, initialLocation: index == shell.currentIndex),
+          destinations: destinations,
+        ),
       ),
     );
   }

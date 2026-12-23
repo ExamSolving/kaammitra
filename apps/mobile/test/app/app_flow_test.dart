@@ -89,6 +89,7 @@ void main() {
     );
 
     catalogue.error = null;
+    await tester.ensureVisible(find.text('Try again'));
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 

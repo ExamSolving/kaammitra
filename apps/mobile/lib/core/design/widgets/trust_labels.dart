@@ -11,9 +11,9 @@ class VerifiedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return _IconLabel(
       icon: Icons.verified,
-      iconColor: AppColors.teal,
+      iconColor: AppColors.primary,
       label: AppLocalizations.of(context).verifiedBadge,
-      textColor: AppColors.teal,
+      textColor: AppColors.primary,
     );
   }
 }

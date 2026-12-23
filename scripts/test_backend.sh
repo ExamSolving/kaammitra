@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Checks the backend on this computer. It never touches the live project.
+#   bash scripts/test_backend.sh          type check, unit and emulator tests
+#   bash scripts/test_backend.sh --serve  start the emulators with sample data
+set -euo pipefail
+
+FIREBASE_TOOLS="firebase-tools@15.40.0"
+# Projects that start with "demo-" can never reach a real Firebase project.
+PROJECT="demo-kaammitra"
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+step() { printf '\n==> %s\n' "$1"; }
+fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
+
+command -v node >/dev/null || fail "Node.js 22 or newer is needed: https://nodejs.org"
+NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+(( NODE_MAJOR >= 22 )) || fail "Node.js $NODE_MAJOR is too old. Install version 24."
+
+java_major() { "$1" -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' | head -n 1; }
+find_java() {
+  local candidate major
+  for candidate in \
+    "$(command -v java || true)" \
+    "${JAVA_HOME:-/none}/bin/java" \
+    "/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java" \
+    "$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java"; do
+    if [[ -x "$candidate" ]]; then
+      major="$(java_major "$candidate")"
+      if [[ -n "$major" ]] && (( major >= 21 )); then
+        echo "$candidate"
+        return
+      fi
+    fi
+  done
+}
+
+step "Installing backend packages"
+npm --prefix functions ci --no-fund --no-audit
+
+step "Type check"
+npm --prefix functions run typecheck
+npm --prefix functions run build
+
+step "Unit tests"
+npm --prefix functions test
+
+JAVA="$(find_java)"
+[[ -n "$JAVA" ]] || fail "The unit tests passed, but the database emulator needs Java 21 or newer. Update Android Studio, or install a JDK from https://adoptium.net"
+JAVA_HOME="$(cd "$(dirname "$JAVA")/.." && pwd)"
+export JAVA_HOME
+export PATH="$JAVA_HOME/bin:$PATH"
+
+if [[ "${1:-}" == "--serve" ]]; then
+  step "Starting the emulators. Open http://127.0.0.1:4000. Stop with Ctrl+C"
+  npx --yes "$FIREBASE_TOOLS" emulators:exec --ui --project "$PROJECT" \
+    'npm --prefix functions run seed && echo "Ready" && sleep 86400'
+else
+  step "Emulator tests"
+  npx --yes "$FIREBASE_TOOLS" emulators:exec --project "$PROJECT" --only firestore \
+    'npm --prefix functions run test:emulator'
+  step "Backend is ready"
+fi

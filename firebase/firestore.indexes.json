@@ -1,4 +1,8 @@
 {
   "indexes": [],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "rate_limits", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "request_keys", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "notifications", "fieldPath": "expireAt", "ttl": true, "indexes": [] }
+  ]
 }

@@ -18,40 +18,49 @@ A *mitra* is a friend. In a small town, a good worker is found through someone y
 
 **Voice:** short, respectful and specific. Use "आप". Say "Ramesh accepted. He will come tomorrow morning", not "Your request has been processed".
 
-**Logo direction:** a wordmark with a simple mark that joins a tool and a handshake or knot. It must work at 24 px and in one colour. Commission it after the trademark check (decision D13).
+**Logo:** supplied by the owner on 23 December 2026 and stored in `design/brand`. The mark joins a K, a home and a handshake.
+
+- Full logo on the first screen and splash. Mark and wordmark in the top bar. Mark alone for the app icon.
+- Light backgrounds only. Do not recolour, stretch, outline or add effects to it.
+- The orange curve may be used once on a screen, as on the home panel.
+- Ask the designer for a vector file (SVG) and a version for dark backgrounds before printing or adding dark mode.
 
 ## 2. Colour
+
+**Source:** all brand colours come from the KaamMitra logo.
 
 ### Light theme
 
 | Token | Value | Use | Contrast |
 |---|---|---|---|
-| `primary` | `#1746A2` | Main buttons, links, active navigation | 8.6 with white |
-| `primarySoft` | `#EAF0FC` | Selected background | 7.6 with `primary` text |
-| `teal` | `#0B7A75` | Verified badge, availability, worker mode accent | 5.2 with white |
-| `tealSoft` | `#E4F4F3` | Teal background | 4.6 with `teal` text |
-| `amber` | `#F5A623` | Rating stars, urgent flag, small highlights | 7.9 with `ink` |
-| `ink` | `#14213D` | Main text | 15.1 on canvas |
+| `primary` | `#0B4FC4` | Main buttons, links, customer mode, verified badge | 7.2 with white |
+| `primarySoft` | `#EAF1FE` | Selected background | 6.3 with `primary` text |
+| `navy` | `#022366` | Start of the brand gradient | 14.6 with white |
+| `onNavyMuted` | `#D6E3FF` | Secondary text on the brand panel | 5.6 on `primary` |
+| `orange` | `#FE6800` | Logo curve and decoration only | 2.9 with white: not for text |
+| `orangeDeep` | `#B83F00` | Worker mode, work in progress | 5.6 with white |
+| `orangeSoft` | `#FFF1E8` | Orange background | 5.1 with `orangeDeep` text |
+| `amber` | `#FEA601` | Rating stars, waiting, small highlights | 8.6 with `ink` |
+| `ink` | `#0B1B3F` | Main text | 15.9 on canvas |
 | `inkMuted` | `#52607A` | Secondary text | 6.0 on canvas |
-| `canvas` | `#F7F9FC` | Page background | – |
+| `canvas` | `#F6F8FC` | Page background | – |
 | `surface` | `#FFFFFF` | Cards and sheets | – |
 | `border` | `#D9E0EA` | Decorative dividers | – |
 | `borderStrong` | `#7C8AA3` | Input outline | 3.5 with white |
-| `success` | `#1B7F4B` | Completed | 5.0 with white |
-| `successSoft` | `#EFF9F3` | Completed background | 4.7 with `success` text |
-| `error` | `#C0312B` | Errors, destructive actions | 5.7 with white |
-| `errorSoft` | `#FDEEED` | Dispute background | 5.0 with `error` text |
+| `success` / `successSoft` | `#1B7F4B` / `#EFF9F3` | Completed | 4.7 together |
+| `error` / `errorSoft` | `#C2183C` / `#FDEDF0` | Errors, destructive actions, disputes | 5.3 together |
 | `warningText` / `warningSoft` | `#8A5200` / `#FFF4DE` | Warnings | 5.9 together |
 
 **Rules**
-- **White text on amber is not allowed.** Its contrast is only 2.0. Use `ink` on amber.
+- **White text on amber or bright orange is not allowed**, because it is hard to read. Use `ink` on amber and `orangeDeep` for orange text or buttons.
+- Error red is a cool crimson, so it is not confused with worker orange.
 - One main blue action per screen.
 - Amber is an accent, never a large background.
 - Colour never carries meaning alone. Add an icon or a word.
 
 ### Dark theme (Later)
 
-Build with named tokens from M01 so that dark mode needs no screen changes. Starting values: background `#0E1626`, text `#E8EDF7` (15.4), secondary text `#A9B5CB` (8.8), blue `#9DBDFF` with dark text (9.6), teal `#5CD0C8` (9.7).
+Build with named tokens from M01 so that dark mode needs no screen changes. Starting values: background `#0E1626`, text `#E8EDF7` (15.4), secondary text `#A9B5CB` (8.8), blue `#9DBDFF` with dark text (9.6).
 
 ### Status colours
 
@@ -59,7 +68,7 @@ Build with named tokens from M01 so that dark mode needs no screen changes. Star
 |---|---|---|---|
 | Sent, waiting | Amber | Clock | भेजा गया |
 | Accepted, confirmed | Blue | Check | स्वीकार हुआ |
-| Work in progress | Teal | Tool | काम चल रहा है |
+| Work in progress | Orange | Tool | काम चल रहा है |
 | Please confirm | Amber | Question | पुष्टि करें |
 | Completed | Green | Double check | पूरा हुआ |
 | Declined, cancelled, expired | Grey | Cross | रद्द / समाप्त |
@@ -91,8 +100,8 @@ Devanagari needs room above and below the letters. The line heights allow for th
 |---|---|
 | Spacing | 4, 8, 12, 16, 20, 24, 32, 40, 48 |
 | Screen margin | 16 on phones, 24 on wide screens |
-| Radius | 8 inputs and chips, 12 cards, 20 sheets, full for avatars |
-| Elevation | 0 page, 1 card (border and faint shadow), 3 sheet, 4 dialog |
+| Radius | 12 inputs, 14 buttons, 16 cards, 20 sheets and brand panel, full for avatars |
+| Elevation | Soft navy shadow on cards (`AppEffects.card`), stronger for sheets and dialogs |
 | Touch area | At least 48 × 48 |
 
 ## 5. Motion
@@ -140,7 +149,7 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 ### Navigation
 
 - Bottom bar with 4 tabs and labels always visible.
-- Customer mode uses a blue accent. Worker mode uses teal and shows "Worker mode" in the header, so that people know where they are.
+- Customer mode uses a blue accent. Worker mode uses orange and shows "Worker mode" in the header, so that people know where they are.
 - Mode switch lives in Profile. It needs one confirmation the first time.
 - Back always returns to the previous place and keeps the scroll position.
 
@@ -171,7 +180,7 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 ### Notices and trust elements
 
 - Snackbar for small confirmations with Undo where possible.
-- Verified badge: teal tick and word. Tapping explains what was checked and what was not.
+- Verified badge: blue tick and word. Tapping explains what was checked and what was not.
 - Price note: "Estimate. Agree on the final price before work begins."
 
 ## 7. Main screens

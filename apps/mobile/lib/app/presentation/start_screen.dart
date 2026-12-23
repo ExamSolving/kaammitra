@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,32 +29,38 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       appPreferencesProvider.notifier,
     );
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Dark status bar icons on the light background.
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: <Widget>[
-            const SizedBox(height: AppSpacing.xxl),
-            Text(l10n.appName, style: text.headlineMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.tagline,
-              style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
-            ),
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.md),
+            const Center(child: BrandLogo()),
+            const SizedBox(height: AppSpacing.xl),
             Text(l10n.startLanguageTitle, style: text.titleMedium),
             const SizedBox(height: AppSpacing.sm),
             // Each language is always written in its own script.
-            ChoiceCard(
-              title: 'हिन्दी',
-              isSelected: language == 'hi',
-              onTap: () => controller.setLanguage('hi'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceCard(
-              title: 'English',
-              isSelected: language == 'en',
-              onTap: () => controller.setLanguage('en'),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: ChoiceCard(
+                    title: 'हिन्दी',
+                    isSelected: language == 'hi',
+                    onTap: () => controller.setLanguage('hi'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: ChoiceCard(
+                    title: 'English',
+                    isSelected: language == 'en',
+                    onTap: () => controller.setLanguage('en'),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(l10n.startModeTitle, style: text.titleMedium),
@@ -69,6 +77,8 @@ class _StartScreenState extends ConsumerState<StartScreen> {
               icon: Icons.handyman_outlined,
               title: l10n.modeWorkerTitle,
               body: l10n.modeWorkerBody,
+              accent: AppColors.orangeDeep,
+              accentSoft: AppColors.orangeSoft,
               isSelected: _mode == AppMode.worker,
               onTap: () => setState(() => _mode = AppMode.worker),
             ),
@@ -81,6 +91,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
           label: l10n.actionContinue,
           onPressed: () => controller.completeStart(_mode),
         ),
+      ),
       ),
     );
   }

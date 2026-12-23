@@ -1,0 +1,14 @@
+{
+  "sign-in-required": "unauthenticated",
+  "app-not-verified": "permission-denied",
+  "second-factor-required": "permission-denied",
+  "profile-required": "failed-precondition",
+  "account-blocked": "permission-denied",
+  "permission-denied": "permission-denied",
+  "invalid-input": "invalid-argument",
+  "too-many-requests": "resource-exhausted",
+  "request-conflict": "already-exists",
+  "not-found": "not-found",
+  "not-allowed-now": "failed-precondition",
+  "unexpected": "internal"
+}

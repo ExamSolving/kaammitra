@@ -42,5 +42,20 @@
   "slipNeedsConfirmation": "पुष्टि करें",
   "slipCompleted": "पूरा हुआ",
   "slipClosed": "बंद",
-  "slipDisputed": "शिकायत दर्ज"
+  "slipDisputed": "शिकायत दर्ज",
+  "errorSignIn": "आगे बढ़ने के लिए साइन इन करें।",
+  "errorUnverifiedApp": "ऐप की यह कॉपी सही नहीं लग रही। KaamMitra को Google Play से इंस्टॉल करें।",
+  "errorProfileRequired": "पहले अपनी प्रोफ़ाइल पूरी करें।",
+  "errorAccountBlocked": "आपका खाता रोका गया है। सहायता से संपर्क करें।",
+  "errorInvalidInput": "कुछ जानकारी सही नहीं है। जाँचकर फिर कोशिश करें।",
+  "errorTooManyRequests": "आपने बहुत बार कोशिश की है। थोड़ी देर बाद फिर कोशिश करें।",
+  "errorConflict": "इसमें पहले ही बदलाव हो चुका है। पेज को रीफ़्रेश करके देखें।",
+  "homeHeroTitle": "अच्छे लोकल कामगार, घर के पास",
+  "homeHowTitle": "KaamMitra कैसे काम करता है",
+  "howChooseTitle": "सेवा चुनें",
+  "howChooseBody": "अपने इलाके के कामगार देखें",
+  "howTalkTitle": "कामगार से बात करें",
+  "howTalkBody": "हमारी टीम हर कामगार की जाँच करती है",
+  "howDoneTitle": "काम पूरा करवाएँ",
+  "howDoneBody": "कामगार को सीधे पैसे दें, फिर रिव्यू लिखें"
 }
