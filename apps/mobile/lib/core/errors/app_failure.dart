@@ -62,3 +62,16 @@ final class TooManyRequestsFailure extends AppFailure {
 final class ConflictFailure extends AppFailure {
   const ConflictFailure(super.debugMessage);
 }
+
+final class InvalidPhoneFailure extends AppFailure {
+  const InvalidPhoneFailure(super.debugMessage);
+}
+
+final class WrongCodeFailure extends AppFailure {
+  const WrongCodeFailure(super.debugMessage);
+}
+
+/// The code from the SMS is too old. A new one is needed.
+final class CodeExpiredFailure extends AppFailure {
+  const CodeExpiredFailure(super.debugMessage);
+}

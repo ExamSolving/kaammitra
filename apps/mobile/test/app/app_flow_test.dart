@@ -1,11 +1,16 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
+import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
+import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
 
@@ -14,6 +19,8 @@ void main() {
     WidgetTester tester, {
     required FakePreferencesStore store,
     FakeCatalogueRepository? catalogue,
+    FakeAuthRepository? auth,
+    FakeProfileRepository? profiles,
   }) async {
     // Size of a small, common Android phone.
     tester.view.physicalSize = const Size(360 * 3, 780 * 3);
@@ -26,6 +33,18 @@ void main() {
         retry: (int count, Object error) => null,
         overrides: [
           preferencesStoreProvider.overrideWithValue(store),
+          appConfigSourceProvider.overrideWithValue(
+            const FakeAppConfigSource(),
+          ),
+          authRepositoryProvider.overrideWithValue(
+            auth ?? FakeAuthRepository(),
+          ),
+          profileRepositoryProvider.overrideWithValue(
+            profiles ?? FakeProfileRepository(),
+          ),
+          legalRepositoryProvider.overrideWithValue(
+            const FakeLegalRepository(),
+          ),
           catalogueRepositoryProvider.overrideWithValue(
             catalogue ??
                 FakeCatalogueRepository(services: <ServiceCategory>[plumber]),
@@ -114,5 +133,86 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await pumpApp(tester, store: returning(language: 'hi'));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a guest signs in, completes the profile and returns', (
+    tester,
+  ) async {
+    final FakeAuthRepository auth = FakeAuthRepository();
+    final FakeProfileRepository profiles = FakeProfileRepository();
+    await pumpApp(tester, store: returning(), auth: auth, profiles: profiles);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    // A wrong number is refused before any SMS is paid for.
+    await tester.enterText(find.byType(TextField), '12345');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(auth.sentTo, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '98000 00001');
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(auth.sentTo, <String>['+919800000001']);
+    expect(find.text('Sent by SMS to +91 98000 00001'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '000000');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('This code is not correct'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome to KaamMitra'), findsOneWidget);
+
+    // Nothing is created without a name, age and consent.
+    await tester.enterText(find.byType(TextField), 'Anita Gupta');
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(profiles.profile, isNull);
+
+    for (final String sentence in <String>[
+      'I am 18 years old or older',
+      'I have read and agree to the privacy notice and terms',
+    ]) {
+      await tester.ensureVisible(find.text(sentence));
+      await tester.tap(find.text(sentence));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(profiles.profile?.displayName, 'Anita Gupta');
+    expect(find.text('+91 98000 00001'), findsOneWidget);
+  });
+
+  testWidgets('a mode change is saved to the account', (tester) async {
+    final FakeProfileRepository profiles = FakeProfileRepository(
+      profile: const UserProfile(
+        uid: 'u1',
+        displayName: 'Anita',
+        isActive: true,
+        privacyVersion: 1,
+        termsVersion: 1,
+      ),
+    );
+    await pumpApp(
+      tester,
+      store: returning(),
+      auth: FakeAuthRepository(
+        user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+      ),
+      profiles: profiles,
+    );
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch to worker mode'));
+    await tester.pumpAndSettle();
+    expect(profiles.savedMode, 'worker');
   });
 }

@@ -1,10 +1,38 @@
 rules_version = '2';
 
-// Everything is closed. Each module opens only the paths it needs, with tests.
+// Everything is closed unless a rule below opens it. Every rule has tests in
+// functions/test/emulator. Cloud Functions are not limited by these rules.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // True when only the listed fields differ from the saved document.
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // Minimum version, maintenance and legal versions. Needed before login.
+    match /app_config/public {
+      allow get: if true;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+
+      // A profile is created only by bootstrapUser. People may change their
+      // own display preferences, and nothing that affects trust or money.
+      allow update: if isOwner(uid)
+        && resource.data.accountStatus == 'active'
+        && changesOnly(['language', 'activeMode', 'updatedAt'])
+        && request.resource.data.language in ['hi', 'en']
+        && request.resource.data.activeMode in ['customer', 'worker']
+        && request.resource.data.updatedAt == request.time;
+
+      match /consents/{consentId} {
+        allow read: if isOwner(uid);
+      }
     }
   }
 }

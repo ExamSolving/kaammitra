@@ -41,6 +41,9 @@ void main() {
       InvalidInputFailure('', <String>[]),
       TooManyRequestsFailure('', null),
       ConflictFailure(''),
+      InvalidPhoneFailure(''),
+      WrongCodeFailure(''),
+      CodeExpiredFailure(''),
       UnexpectedFailure(''),
     ];
     for (final Locale locale in AppLocalizations.supportedLocales) {

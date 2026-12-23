@@ -7,6 +7,9 @@ set -euo pipefail
 FIREBASE_TOOLS="firebase-tools@15.40.0"
 # Projects that start with "demo-" can never reach a real Firebase project.
 PROJECT="demo-kaammitra"
+# The app looks for data under its own project name, so the local copy uses the
+# same name. Login, database, files and functions all stay on this computer.
+SERVE_PROJECT="kaammitra-c4b5f"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -53,8 +56,9 @@ export PATH="$JAVA_HOME/bin:$PATH"
 
 if [[ "${1:-}" == "--serve" ]]; then
   step "Starting the emulators. Open http://127.0.0.1:4000. Stop with Ctrl+C"
-  npx --yes "$FIREBASE_TOOLS" emulators:exec --ui --project "$PROJECT" \
-    'npm --prefix functions run seed && echo "Ready" && sleep 86400'
+  npx --yes "$FIREBASE_TOOLS" emulators:exec --ui --project "$SERVE_PROJECT" \
+    --only auth,firestore,functions,storage \
+    'npm --prefix functions run seed && echo "Ready. Login codes appear here and at http://127.0.0.1:4000/auth" && sleep 86400'
 else
   step "Emulator tests"
   npx --yes "$FIREBASE_TOOLS" emulators:exec --project "$PROJECT" --only firestore \

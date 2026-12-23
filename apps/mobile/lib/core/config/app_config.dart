@@ -1,0 +1,57 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Must equal the version in pubspec.yaml; a test checks this.
+const String appVersion = '0.1.0';
+
+/// Public settings that change without a new app version. The defaults apply
+/// until the backend answers, so the app also opens offline.
+class AppConfig {
+  const AppConfig({
+    this.minVersion = '0.0.0',
+    this.maintenance = false,
+    this.privacyVersion = 1,
+    this.termsVersion = 1,
+  });
+
+  final String minVersion;
+  final bool maintenance;
+  final int privacyVersion;
+  final int termsVersion;
+
+  bool requiresUpdate(String installed) =>
+      compareVersions(installed, minVersion) < 0;
+}
+
+/// Negative when [a] is older than [b]. Unreadable parts count as zero, so a
+/// typing mistake in the settings cannot lock everybody out.
+int compareVersions(String a, String b) {
+  List<int> parts(String version) => <int>[
+    for (final String part in version.split('.')) int.tryParse(part) ?? 0,
+  ];
+  final List<int> left = parts(a);
+  final List<int> right = parts(b);
+  for (int i = 0; i < 3; i++) {
+    final int difference =
+        (i < left.length ? left[i] : 0) - (i < right.length ? right[i] : 0);
+    if (difference != 0) {
+      return difference;
+    }
+  }
+  return 0;
+}
+
+abstract interface class AppConfigSource {
+  Stream<AppConfig> watch();
+}
+
+final appConfigSourceProvider = Provider<AppConfigSource>(
+  (ref) => throw StateError('appConfigSourceProvider is set in bootstrap.'),
+);
+
+final appConfigStreamProvider = StreamProvider<AppConfig>(
+  (ref) => ref.watch(appConfigSourceProvider).watch(),
+);
+
+final appConfigProvider = Provider<AppConfig>(
+  (ref) => ref.watch(appConfigStreamProvider).value ?? const AppConfig(),
+);

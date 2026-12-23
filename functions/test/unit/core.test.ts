@@ -24,7 +24,7 @@ describe("contracts shared with the apps", () => {
       coreCheckOptions,
       {
         data: request,
-        caller: { uid: "u1", authTime: now.getTime() / 1000, hasSecondFactor: false },
+        caller: { uid: "u1", phone: null, authTime: now.getTime() / 1000, hasSecondFactor: false },
         isAppVerified: true,
       },
       {

@@ -39,7 +39,7 @@ const staffCall: StaffCallOptions<typeof input> = {
 
 const call = (changes: Partial<IncomingCall> = {}, requestId = ID): IncomingCall => ({
   data: { requestId, payload: { text: "hello" } },
-  caller: { uid: "u1", authTime: NOW.getTime() / 1000 - 60, hasSecondFactor: true },
+  caller: { uid: "u1", phone: null, authTime: NOW.getTime() / 1000 - 60, hasSecondFactor: true },
   isAppVerified: true,
   ...changes,
 });
@@ -138,10 +138,10 @@ describe("staff", () => {
 
   it("needs a second factor and a login from the last 12 hours", async () => {
     const authTime = NOW.getTime() / 1000;
-    const without = call({ caller: { uid: "u1", authTime, hasSecondFactor: false } });
+    const without = call({ caller: { uid: "u1", phone: null, authTime, hasSecondFactor: false } });
     expect(await codeOf(runSecureCall(staffCall, without, deps))).toBe("second-factor-required");
     const old = call({
-      caller: { uid: "u1", authTime: authTime - 12 * 3600 - 1, hasSecondFactor: true },
+      caller: { uid: "u1", phone: null, authTime: authTime - 12 * 3600 - 1, hasSecondFactor: true },
     });
     expect(await codeOf(runSecureCall(staffCall, old, deps))).toBe("sign-in-required");
   });

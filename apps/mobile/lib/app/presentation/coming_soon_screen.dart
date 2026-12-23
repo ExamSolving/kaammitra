@@ -1,25 +1,17 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
-import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AppSection { jobs, saved, profile, dashboard, more }
+enum AppSection { jobs, saved, profile, dashboard }
 
 /// Holds a tab until its module is built. Remove it when no tab uses it.
 class ComingSoonScreen extends ConsumerWidget {
-  const ComingSoonScreen({
-    required this.section,
-    this.showModeSwitch = false,
-    super.key,
-  });
+  const ComingSoonScreen({required this.section, super.key});
 
   final AppSection section;
-  final bool showModeSwitch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,36 +23,16 @@ class ComingSoonScreen extends ConsumerWidget {
       AppSection.saved => (l10n.navSaved, Icons.bookmark_border),
       AppSection.profile => (l10n.navProfile, Icons.person_outline),
       AppSection.dashboard => (l10n.navDashboard, Icons.dashboard_outlined),
-      AppSection.more => (l10n.navMore, Icons.menu),
     };
 
     return Scaffold(
       appBar: BrandAppBar(
         title: title,
         actions: <Widget>[
-          if (kDebugMode && showModeSwitch)
-            IconButton(
-              icon: const Icon(Icons.palette_outlined),
-              tooltip: 'Component gallery',
-              onPressed: () => context.push(AppRoutes.gallery),
-            ),
           if (isWorker) ModePill(label: l10n.workerModeLabel),
         ],
       ),
-      body: MessageView(
-        icon: icon,
-        message: l10n.comingSoonBody,
-        actionLabel: showModeSwitch
-            ? (isWorker
-                  ? l10n.actionSwitchToCustomer
-                  : l10n.actionSwitchToWorker)
-            : null,
-        onAction: showModeSwitch
-            ? () => ref
-                  .read(appPreferencesProvider.notifier)
-                  .setMode(isWorker ? AppMode.customer : AppMode.worker)
-            : null,
-      ),
+      body: MessageView(icon: icon, message: l10n.comingSoonBody),
     );
   }
 }

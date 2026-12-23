@@ -23,12 +23,15 @@ class BrandLogo extends StatelessWidget {
 
 /// Top bar with the logo mark. Without a [title] it shows the brand name.
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const BrandAppBar({this.title, this.actions, super.key});
+  const BrandAppBar({this.title, this.actions, this.onBack, super.key});
 
   static const double _height = 60;
 
   final String? title;
   final List<Widget>? actions;
+
+  /// Shows a back arrow when set.
+  final VoidCallback? onBack;
 
   @override
   Size get preferredSize => const Size.fromHeight(_height);
@@ -38,7 +41,9 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
     final String? title = this.title;
     return AppBar(
       toolbarHeight: _height,
-      titleSpacing: AppSpacing.screen,
+      automaticallyImplyLeading: false,
+      leading: onBack == null ? null : BackButton(onPressed: onBack),
+      titleSpacing: onBack == null ? AppSpacing.screen : 0,
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,

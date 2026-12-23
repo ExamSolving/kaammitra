@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
+import 'package:kaammitra_mobile/app/providers/preference_sync.dart';
 import 'package:kaammitra_mobile/app/router/app_router.dart';
 import 'package:kaammitra_mobile/core/design/theme/app_theme.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -11,6 +12,7 @@ class KaamMitraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPreferences preferences = ref.watch(appPreferencesProvider);
+    ref.watch(preferenceSyncProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,

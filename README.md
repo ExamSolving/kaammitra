@@ -31,7 +31,7 @@ bash scripts/test_backend.sh          # check everything on this computer
 bash scripts/test_backend.sh --serve  # run a local backend with sample data
 ```
 
-This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use the local backend from the Android emulator, run `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`. For a real phone, use the computer's Wi-Fi address instead.
+This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use the local backend from the Android emulator, run `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. A real phone uses the live project.
 
 ## Where code goes
 

@@ -15,6 +15,7 @@ import { hasPermission, readStaff, type Permission, type StaffMember } from "./s
 /** What a function receives after every check has passed. */
 export interface CallContext<Input> {
   uid: string;
+  caller: Caller;
   input: Input;
   now: Date;
   requestId: string;
@@ -64,6 +65,8 @@ export type SecureCallOptions<Schema extends z.ZodType> =
 
 export interface Caller {
   uid: string;
+  /** The verified number of a phone login, or null for staff. */
+  phone: string | null;
   /** Seconds since 1970, from the login token. */
   authTime: number;
   hasSecondFactor: boolean;
@@ -176,6 +179,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
     let audits = 0;
     const context: CallContext<z.output<Schema>> = {
       uid,
+      caller,
       input,
       now,
       requestId,

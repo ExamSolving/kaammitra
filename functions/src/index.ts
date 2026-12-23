@@ -9,7 +9,8 @@ setGlobalOptions({
   timeoutSeconds: 30,
 });
 
-// Feature modules export their functions here, starting with M03.
+// M03: login and consent
+export { bootstrapUser, recordConsent } from "./users/profile.js";
 
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));

@@ -18,6 +18,8 @@ class AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.isEnabled = true,
     this.onChanged,
+    this.prefixText,
+    this.autofillHints,
     super.key,
   });
 
@@ -35,6 +37,10 @@ class AppTextField extends StatelessWidget {
   final int maxLines;
   final bool isEnabled;
   final ValueChanged<String>? onChanged;
+
+  /// Fixed text inside the box, for example +91.
+  final String? prefixText;
+  final Iterable<String>? autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -64,8 +70,11 @@ class AppTextField extends StatelessWidget {
             maxLength: maxLength,
             maxLines: maxLines,
             onChanged: onChanged,
+            autofillHints: autofillHints,
             style: text.bodyLarge,
             decoration: InputDecoration(
+              prefixText: prefixText,
+              prefixStyle: text.bodyLarge,
               hintText: hint,
               hintStyle: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
               helperText: helper,

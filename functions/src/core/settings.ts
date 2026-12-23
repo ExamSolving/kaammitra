@@ -7,6 +7,8 @@ export interface RateLimit {
 
 /** Starting limits from the security plan. app_config/private can change them. */
 export const DEFAULT_LIMITS = {
+  bootstrapUser: { max: 10, per: "day" },
+  recordConsent: { max: 20, per: "day" },
   createEnquiry: { max: 10, per: "day" },
   getWorkerContact: { max: 15, per: "day" },
   createReport: { max: 5, per: "day" },

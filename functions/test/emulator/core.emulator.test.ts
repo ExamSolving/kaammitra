@@ -70,7 +70,7 @@ describe("parallel requests on a real database", () => {
       options,
       {
         data: { requestId, payload: {} },
-        caller: { uid: "u1", authTime: Date.now() / 1000, hasSecondFactor: false },
+        caller: { uid: "u1", phone: null, authTime: Date.now() / 1000, hasSecondFactor: false },
         isAppVerified: true,
       },
       {

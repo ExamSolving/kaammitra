@@ -17,7 +17,13 @@ export class FakeFirestore {
   private nextId = 0;
 
   doc(path: string) {
-    return { path, get: async () => ({ data: () => this.docs.get(path) }) };
+    return {
+      path,
+      get: async () => ({ data: () => this.docs.get(path) }),
+      collection: (name: string) => ({
+        doc: (id: string): FakeRef => ({ path: `${path}/${name}/${id}` }),
+      }),
+    };
   }
 
   collection(name: string) {
@@ -36,6 +42,13 @@ export class FakeFirestore {
           return { data: () => (data ? structuredClone(data) : undefined) };
         },
         set: (ref: FakeRef, data: Data) => void writes.set(ref.path, data),
+        update: (ref: FakeRef, data: Data) => {
+          const saved = this.docs.get(ref.path);
+          if (!saved) {
+            throw new Error(`Not found: ${ref.path}`);
+          }
+          writes.set(ref.path, { ...saved, ...data });
+        },
         create: (ref: FakeRef, data: Data) => {
           if (this.docs.has(ref.path) || writes.has(ref.path)) {
             throw new Error(`Already exists: ${ref.path}`);

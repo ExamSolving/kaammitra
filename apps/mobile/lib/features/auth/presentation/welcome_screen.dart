@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
+import 'package:kaammitra_mobile/features/auth/presentation/consent_tiles.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// After the first login: name, age and consent.
+class WelcomeScreen extends ConsumerStatefulWidget {
+  const WelcomeScreen({
+    required this.activeMode,
+    required this.onOpenNotice,
+    super.key,
+  });
+
+  /// `customer` or `worker`, as chosen on the first screen.
+  final String activeMode;
+  final ValueChanged<String> onOpenNotice;
+
+  @override
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
+  final TextEditingController _name = TextEditingController();
+  bool _isAdult = false;
+  bool _agrees = false;
+  bool _isBusy = false;
+  bool _showErrors = false;
+  Object? _failure;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  /// The same rule as in functions/src/users/profile.ts.
+  bool get _isNameValid => RegExp(
+    r"^[\p{L}\p{M}][\p{L}\p{M} .'\u200c\u200d-]{1,59}$",
+    unicode: true,
+  ).hasMatch(_name.text.trim());
+
+  Future<void> _submit() async {
+    if (!_isNameValid || !_isAdult || !_agrees) {
+      setState(() => _showErrors = true);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _isBusy = true;
+      _failure = null;
+    });
+    final AppConfig config = ref.read(appConfigProvider);
+    try {
+      // When the new profile arrives, the router leaves this screen.
+      await ref
+          .read(profileRepositoryProvider)
+          .create(
+            displayName: _name.text.trim(),
+            languageCode: Localizations.localeOf(context).languageCode,
+            activeMode: widget.activeMode,
+            privacyVersion: config.privacyVersion,
+            termsVersion: config.termsVersion,
+          );
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() {
+          _isBusy = false;
+          _failure = error;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    final Object? failure = _failure;
+
+    return Scaffold(
+      appBar: const BrandAppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+          Text(l10n.welcomeTitle, style: text.titleLarge),
+          const SizedBox(height: AppSpacing.xl),
+          AppTextField(
+            key: const ValueKey<String>('name'),
+            label: l10n.welcomeNameLabel,
+            controller: _name,
+            helper: l10n.welcomeNameHelper,
+            error: _showErrors && !_isNameValid ? l10n.welcomeNameError : null,
+            isEnabled: !_isBusy,
+            keyboardType: TextInputType.name,
+            autofillHints: const <String>[AutofillHints.name],
+            inputFormatters: <TextInputFormatter>[
+              LengthLimitingTextInputFormatter(60),
+            ],
+            onChanged: (_) {
+              if (_showErrors) {
+                setState(() {});
+              }
+            },
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(l10n.welcomePrivacySummary, style: text.bodyLarge),
+          const SizedBox(height: AppSpacing.md),
+          NoticeLinks(onOpenNotice: widget.onOpenNotice),
+          const SizedBox(height: AppSpacing.md),
+          ConsentTile(
+            label: l10n.welcomeAdult,
+            isChecked: _isAdult,
+            onChanged: _isBusy
+                ? null
+                : (bool value) => setState(() => _isAdult = value),
+          ),
+          ConsentTile(
+            label: l10n.welcomeAgree,
+            isChecked: _agrees,
+            onChanged: _isBusy
+                ? null
+                : (bool value) => setState(() => _agrees = value),
+          ),
+          if (_showErrors && !(_isAdult && _agrees))
+            _ErrorText(l10n.welcomeConsentError),
+          if (failure != null) _ErrorText(failureMessage(l10n, failure)),
+          const SizedBox(height: AppSpacing.lg),
+          AppButton(
+            label: l10n.actionContinue,
+            isLoading: _isBusy,
+            onPressed: () => unawaited(_submit()),
+          ),
+          AppButton(
+            label: l10n.accountSignOut,
+            kind: AppButtonKind.text,
+            onPressed: _isBusy
+                ? null
+                : () => unawaited(ref.read(authRepositoryProvider).signOut()),
+          ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorText extends StatelessWidget {
+  const _ErrorText(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.sm),
+        child: Text(
+          message,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+        ),
+      ),
+    );
+  }
+}

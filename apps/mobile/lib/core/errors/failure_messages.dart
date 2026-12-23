@@ -14,6 +14,9 @@ String failureMessage(AppLocalizations l10n, Object error) {
     InvalidInputFailure() => l10n.errorInvalidInput,
     TooManyRequestsFailure() => l10n.errorTooManyRequests,
     ConflictFailure() => l10n.errorConflict,
+    InvalidPhoneFailure() => l10n.errorPhone,
+    WrongCodeFailure() => l10n.errorWrongCode,
+    CodeExpiredFailure() => l10n.errorCodeExpired,
     _ => l10n.errorUnexpected,
   };
 }

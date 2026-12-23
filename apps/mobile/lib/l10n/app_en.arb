@@ -74,5 +74,63 @@
   "howTalkTitle": "Talk to a worker",
   "howTalkBody": "Our team checks every worker before listing",
   "howDoneTitle": "Get the work done",
-  "howDoneBody": "Pay the worker directly, then leave a review"
+  "howDoneBody": "Pay the worker directly, then leave a review",
+  "accountGuestTitle": "You are browsing as a guest",
+  "accountGuestBody": "Sign in to contact workers and keep track of your jobs.",
+  "accountSignIn": "Sign in",
+  "accountSignOut": "Sign out",
+  "accountSignOutTitle": "Sign out of KaamMitra?",
+  "accountSignOutBody": "You will need a new code to sign in again.",
+  "accountLanguage": "Language",
+  "accountVersion": "Version {version}",
+  "@accountVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalPrivacy": "Privacy notice",
+  "legalTerms": "Terms of use",
+  "maintenanceBody": "KaamMitra is being improved right now. Please come back in a little while.",
+  "updateBody": "This version is too old. Please update KaamMitra from Google Play.",
+  "loginPhoneTitle": "Sign in with your phone",
+  "loginPhoneBody": "We will send a code by SMS. Your number stays private.",
+  "loginPhoneLabel": "Mobile number",
+  "loginSendCode": "Send code",
+  "loginCodeTitle": "Enter the code",
+  "loginCodeBody": "Sent by SMS to {phone}",
+  "@loginCodeBody": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "loginCodeLabel": "6-digit code",
+  "loginVerify": "Confirm code",
+  "loginResend": "Send a new code",
+  "loginResendIn": "New code in {seconds} seconds",
+  "@loginResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "loginChangePhone": "Use a different number",
+  "errorPhone": "Enter a 10-digit Indian mobile number.",
+  "errorWrongCode": "This code is not correct. Please check the SMS.",
+  "errorCodeExpired": "This code has expired. Ask for a new one.",
+  "welcomeTitle": "Welcome to KaamMitra",
+  "welcomeNameLabel": "Your name",
+  "welcomeNameHelper": "People you contact will see it",
+  "welcomeNameError": "Write your name using letters only",
+  "welcomePrivacySummary": "We use your number to sign you in. A customer's number and address are shown to a worker only after the worker accepts the job.",
+  "welcomeAdult": "I am 18 years old or older",
+  "welcomeAgree": "I have read and agree to the privacy notice and terms",
+  "welcomeConsentError": "Both boxes are needed to create an account.",
+  "consentTitle": "Our terms have changed",
+  "consentBody": "Please read the new versions. You need to accept them to continue.",
+  "consentAccept": "I have read and accept"
 }

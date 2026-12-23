@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
@@ -5,19 +8,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/app.dart';
+import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/crashlytics_error_reporter.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
+import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
+import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
+import 'package:kaammitra_mobile/features/auth/data/repositories/firebase_auth_repository.dart';
+import 'package:kaammitra_mobile/features/auth/data/repositories/firestore_profile_repository.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/data_sources/bundled_catalogue_data_source.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/repositories/catalogue_repository_impl.dart';
+import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
+import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
 
 /// Set only while testing with scripts/test_backend.sh --serve:
 /// `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`
-const String _emulatorHost = String.fromEnvironment('EMULATOR_HOST');
+const String _emulatorHost = kDebugMode
+    ? String.fromEnvironment('EMULATOR_HOST')
+    : '';
 
 /// Starts the app. This is the only place where interfaces are connected to
 /// their real implementations, so features never import a data layer directly.
@@ -43,9 +55,22 @@ Future<void> bootstrap() async {
         preferencesStoreProvider.overrideWithValue(preferences),
         // Created on first use, so the app opens even if Firebase failed.
         backendClientProvider.overrideWith(
-          (ref) => FirebaseBackendClient.connect(
-            emulatorHost: kDebugMode ? _emulatorHost : '',
+          (ref) => FirebaseBackendClient.connect(emulatorHost: _emulatorHost),
+        ),
+        appConfigSourceProvider.overrideWith(
+          (ref) => FirestoreAppConfigSource(FirebaseFirestore.instance),
+        ),
+        authRepositoryProvider.overrideWith(
+          (ref) => FirebaseAuthRepository(FirebaseAuth.instance),
+        ),
+        profileRepositoryProvider.overrideWith(
+          (ref) => FirestoreProfileRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
           ),
+        ),
+        legalRepositoryProvider.overrideWithValue(
+          BundledLegalRepository(rootBundle),
         ),
         catalogueRepositoryProvider.overrideWithValue(
           CatalogueRepositoryImpl(BundledCatalogueDataSource(rootBundle)),
@@ -61,10 +86,35 @@ Future<void> bootstrap() async {
 Future<ErrorReporter> _connectFirebase() async {
   try {
     await Firebase.initializeApp();
-    return CrashlyticsErrorReporter(FirebaseCrashlytics.instance);
+    final ErrorReporter reporter = CrashlyticsErrorReporter(
+      FirebaseCrashlytics.instance,
+    );
+    try {
+      await _protectOrRedirect();
+    } on Object catch (error, stack) {
+      reporter.record(error, stack, fatal: false);
+    }
+    return reporter;
   } on Object catch (error, stack) {
     const ErrorReporter fallback = ConsoleErrorReporter();
     fallback.record(error, stack, fatal: false);
     return fallback;
   }
+}
+
+/// Uses the local emulators when asked to. Otherwise it proves to the backend
+/// that this is the genuine app (App Check).
+Future<void> _protectOrRedirect() async {
+  if (_emulatorHost.isNotEmpty) {
+    FirebaseFirestore.instance.useFirestoreEmulator(_emulatorHost, 8080);
+    await FirebaseAuth.instance.useAuthEmulator(_emulatorHost, 9099);
+    return;
+  }
+  await FirebaseAppCheck.instance.activate(
+    // A debug build prints a token once. Add it in the Firebase console under
+    // App Check, Manage debug tokens.
+    providerAndroid: kDebugMode
+        ? const AndroidDebugProvider()
+        : const AndroidPlayIntegrityProvider(),
+  );
 }

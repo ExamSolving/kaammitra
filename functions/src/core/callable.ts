@@ -44,6 +44,7 @@ export function secureCallable<Schema extends z.ZodType>(
           caller: auth
             ? {
                 uid: auth.uid,
+                phone: auth.token.phone_number ?? null,
                 authTime: auth.token.auth_time,
                 hasSecondFactor: auth.token.firebase.sign_in_second_factor !== undefined,
               }

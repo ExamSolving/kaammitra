@@ -46,6 +46,7 @@ async function seed(): Promise<void> {
     activeMode: "customer",
     accountStatus: "active",
     hasWorkerProfile: false,
+    acceptedVersions: { privacy: 1, terms: 1 },
     ...stamp,
   });
   for (const role of ["moderator", "admin", "super_admin"]) {

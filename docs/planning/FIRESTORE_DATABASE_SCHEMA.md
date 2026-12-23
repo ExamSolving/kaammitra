@@ -91,6 +91,7 @@ erDiagram
 | `hasWorkerProfile` | boolean | Function |
 | `accountStatus` | string | `active`, `suspended`, `banned`, `deleted`; Function |
 | `marketingOptIn` | boolean | Default false |
+| `acceptedVersions` | map | Latest `privacy` and `terms` versions accepted; Function |
 | `counters` | map | `openEnquiries`, `lateCancels`; Function |
 | `lastActiveAt` | timestamp | At most once a day |
 
@@ -105,6 +106,7 @@ erDiagram
   "hasWorkerProfile": false,
   "accountStatus": "active",
   "marketingOptIn": false,
+  "acceptedVersions": {"privacy": 1, "terms": 1},
   "counters": {"openEnquiries": 1, "lateCancels": 0},
   "lastActiveAt": "2027-02-10T09:12:00+05:30"
 }

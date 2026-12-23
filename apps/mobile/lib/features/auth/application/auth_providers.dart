@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
+import 'package:kaammitra_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:kaammitra_mobile/features/auth/domain/repositories/profile_repository.dart';
+
+final authRepositoryProvider = Provider<AuthRepository>(
+  (ref) => throw StateError('authRepositoryProvider is set in bootstrap.'),
+);
+
+final profileRepositoryProvider = Provider<ProfileRepository>(
+  (ref) => throw StateError('profileRepositoryProvider is set in bootstrap.'),
+);
+
+final authUserProvider = StreamProvider<AuthUser?>(
+  (ref) => ref.watch(authRepositoryProvider).watchUser(),
+);
+
+final profileProvider = StreamProvider.autoDispose.family<UserProfile?, String>(
+  (ref, String uid) => ref.watch(profileRepositoryProvider).watchProfile(uid),
+);
+
+/// The one place that says who is using the app.
+final sessionProvider = Provider<Session>((ref) {
+  final AsyncValue<AuthUser?> login = ref.watch(authUserProvider);
+  if (login.hasError) {
+    // Without Firebase the app still works for guests.
+    return const GuestSession();
+  }
+  if (!login.hasValue) {
+    return const SessionLoading();
+  }
+  final AuthUser? user = login.value;
+  if (user == null) {
+    return const GuestSession();
+  }
+
+  final AsyncValue<UserProfile?> profile = ref.watch(profileProvider(user.uid));
+  final Object? error = profile.error;
+  if (error != null) {
+    return SessionProblem(user: user, error: error);
+  }
+  if (!profile.hasValue) {
+    return const SessionLoading();
+  }
+  return SignedInSession(user: user, profile: profile.value);
+});

@@ -1,0 +1,10 @@
+{
+  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "payload": {
+    "displayName": "अनीता गुप्ता",
+    "language": "hi",
+    "activeMode": "customer",
+    "acceptedVersions": { "privacy": 1, "terms": 1 },
+    "isAdult": true
+  }
+}
