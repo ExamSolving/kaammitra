@@ -1,8 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { GeoPoint, getFirestore } from "firebase-admin/firestore";
+import { geohash } from "../catalogue/geohash.js";
 import { DEFAULT_LIMITS } from "../core/settings.js";
+
+interface SeedItem {
+  id: string;
+  centroid?: { latitude: number; longitude: number };
+}
+
+/** The same lists that ship inside the app. */
+function readSeed(name: string): SeedItem[] {
+  const path = join(__dirname, "../../../apps/mobile/assets/seed", name);
+  return JSON.parse(readFileSync(path, "utf8")) as SeedItem[];
+}
 
 /** Fills the local emulator with invented data. It refuses to run elsewhere. */
 async function seed(): Promise<void> {
@@ -33,10 +45,20 @@ async function seed(): Promise<void> {
     ...stamp,
   });
 
-  const catalogue = join(__dirname, "../../../apps/mobile/assets/seed/services.json");
-  const services = JSON.parse(readFileSync(catalogue, "utf8")) as { id: string }[];
+  const services = readSeed("services.json");
   for (const { id, ...service } of services) {
     batch.set(db.doc(`services/${id}`), { ...service, commonProblems: [], ...stamp });
+  }
+  const areas = readSeed("service_areas.json");
+  for (const { id, centroid, ...area } of areas) {
+    batch.set(db.doc(`service_areas/${id}`), {
+      ...area,
+      ...(centroid && {
+        centroid: new GeoPoint(centroid.latitude, centroid.longitude),
+        geohash: geohash(centroid.latitude, centroid.longitude),
+      }),
+      ...stamp,
+    });
   }
 
   batch.set(db.doc("users/c_anita"), {
@@ -61,7 +83,7 @@ async function seed(): Promise<void> {
     });
   }
   await batch.commit();
-  console.log(`Emulator filled with ${services.length} services and sample accounts.`);
+  console.log(`Emulator filled with ${services.length} services, ${areas.length} areas and sample accounts.`);
 }
 
 seed().catch((error: unknown) => {

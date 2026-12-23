@@ -4,10 +4,11 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M01: design system |
+| `apps/mobile` | Flutter Android app | M04: services and localities |
 | `apps/admin`, `apps/website` | Next.js admin portal and public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M02: safety core |
+| `functions` | Cloud Functions, the only backend | M04: login, services and localities |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
+| `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |
 | `firebase` | Database and file rules; everything is closed | Started |
 | `docs/planning` | The ten planning documents | Done |

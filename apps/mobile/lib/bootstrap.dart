@@ -14,6 +14,8 @@ import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
+import 'package:kaammitra_mobile/core/services/device_location_service.dart';
+import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -21,6 +23,7 @@ import 'package:kaammitra_mobile/features/auth/data/repositories/firebase_auth_r
 import 'package:kaammitra_mobile/features/auth/data/repositories/firestore_profile_repository.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/data_sources/bundled_catalogue_data_source.dart';
+import 'package:kaammitra_mobile/features/catalogue/data/data_sources/firestore_catalogue_data_source.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
@@ -72,8 +75,18 @@ Future<void> bootstrap() async {
         legalRepositoryProvider.overrideWithValue(
           BundledLegalRepository(rootBundle),
         ),
-        catalogueRepositoryProvider.overrideWithValue(
-          CatalogueRepositoryImpl(BundledCatalogueDataSource(rootBundle)),
+        locationServiceProvider.overrideWithValue(
+          const DeviceLocationService(),
+        ),
+        catalogueRepositoryProvider.overrideWith(
+          (ref) => CatalogueRepositoryImpl(
+            bundled: BundledCatalogueDataSource(rootBundle),
+            remote: FirestoreCatalogueDataSource(
+              FirebaseFirestore.instance,
+              preferences,
+            ),
+            reporter: reporter,
+          ),
         ),
       ],
       child: const KaamMitraApp(),

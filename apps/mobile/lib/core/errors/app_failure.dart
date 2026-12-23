@@ -75,3 +75,12 @@ final class WrongCodeFailure extends AppFailure {
 final class CodeExpiredFailure extends AppFailure {
   const CodeExpiredFailure(super.debugMessage);
 }
+
+final class LocationDeniedFailure extends AppFailure {
+  const LocationDeniedFailure(super.debugMessage);
+}
+
+/// Location is switched off, or the phone could not find it.
+final class LocationUnavailableFailure extends AppFailure {
+  const LocationUnavailableFailure(super.debugMessage);
+}

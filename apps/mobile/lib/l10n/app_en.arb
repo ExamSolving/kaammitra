@@ -132,5 +132,25 @@
   "welcomeConsentError": "Both boxes are needed to create an account.",
   "consentTitle": "Our terms have changed",
   "consentBody": "Please read the new versions. You need to accept them to continue.",
-  "consentAccept": "I have read and accept"
+  "consentAccept": "I have read and accept",
+  "areaChoose": "Choose your area",
+  "areaCurrent": "Your area",
+  "areaUseLocation": "Use my location",
+  "areaLocationNote": "Used once to find the nearest place. It is not saved.",
+  "areaSearchLabel": "Search by place, village or PIN code",
+  "areaNotFound": "No place found. Try the name of a nearby town.",
+  "areaTooFar": "KaamMitra has not reached your location yet. You can still choose a place below.",
+  "areaDistance": "About {km} km away",
+  "@areaDistance": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLocationDenied": "Location is not allowed. Please choose your area from the list.",
+  "errorLocationUnavailable": "Your location could not be found. Turn on location, or choose from the list.",
+  "serviceSearchLabel": "Search for a service",
+  "serviceSearchHint": "For example: fan, tap, fridge",
+  "serviceNotFound": "No service matches. Try another word."
 }

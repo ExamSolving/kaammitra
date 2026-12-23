@@ -12,6 +12,9 @@ setGlobalOptions({
 // M03: login and consent
 export { bootstrapUser, recordConsent } from "./users/profile.js";
 
+// M04: services and localities. The admin portal calls them from M05.
+export { upsertService, upsertServiceArea } from "./catalogue/catalogue.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

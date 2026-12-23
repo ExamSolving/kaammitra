@@ -59,6 +59,14 @@ describe("app_config", () => {
   });
 });
 
+describe("catalogue", () => {
+  it.each(["services", "service_areas"])("lets everyone read %s and nobody write", async (name) => {
+    await assertSucceeds(getDocs(collection(guest(), name)));
+    await assertFails(setDoc(doc(guest(), `${name}/new`), { isActive: true }));
+    await assertFails(setDoc(doc(as("anita"), `${name}/new`), { isActive: true }));
+  });
+});
+
 describe("users", () => {
   it("can be read only by the owner", async () => {
     await assertSucceeds(getDoc(doc(as("anita"), "users/anita")));

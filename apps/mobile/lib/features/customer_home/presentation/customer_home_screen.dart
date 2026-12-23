@@ -2,21 +2,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/core/utils/text_search.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/area_bar.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/service_tile.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CustomerHomeScreen extends ConsumerWidget {
-  const CustomerHomeScreen({super.key});
+class CustomerHomeScreen extends ConsumerStatefulWidget {
+  const CustomerHomeScreen({required this.onChooseArea, super.key});
+
+  final VoidCallback onChooseArea;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
+}
+
+class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final AsyncValue<List<ServiceCategory>> services = ref.watch(
@@ -30,11 +42,20 @@ class CustomerHomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            AreaBar(onTap: widget.onChooseArea),
+            const SizedBox(height: AppSpacing.screen),
             BrandHero(title: l10n.homeHeroTitle, body: l10n.tagline),
             const SizedBox(height: AppSpacing.xl),
             Text(l10n.homeServicesTitle, style: text.titleLarge),
             const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              label: l10n.serviceSearchLabel,
+              hint: l10n.serviceSearchHint,
+              onChanged: (String value) => setState(() => _query = value),
+            ),
+            const SizedBox(height: AppSpacing.screen),
             services.when(
+              skipLoadingOnReload: true,
               loading: () => const SkeletonGroup(
                 child: _TileGrid(
                   tiles: <Widget>[
@@ -52,17 +73,7 @@ class CustomerHomeScreen extends ConsumerWidget {
                 actionLabel: l10n.actionRetry,
                 onAction: () => ref.invalidate(activeServicesProvider),
               ),
-              data: (List<ServiceCategory> items) => items.isEmpty
-                  ? MessageView(
-                      icon: Icons.handyman_outlined,
-                      message: l10n.homeServicesEmpty,
-                    )
-                  : _TileGrid(
-                      tiles: <Widget>[
-                        for (final ServiceCategory service in items)
-                          ServiceTile(service: service),
-                      ],
-                    ),
+              data: (List<ServiceCategory> items) => _services(l10n, items),
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(l10n.homeHowTitle, style: text.titleLarge),
@@ -72,6 +83,35 @@ class CustomerHomeScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _services(AppLocalizations l10n, List<ServiceCategory> items) {
+    if (items.isEmpty) {
+      return MessageView(
+        icon: Icons.handyman_outlined,
+        message: l10n.homeServicesEmpty,
+      );
+    }
+    final List<ServiceCategory> found = searchItems(
+      _query,
+      items,
+      (ServiceCategory service) => <String>[
+        ...service.name.values.values,
+        ...service.keywords,
+      ],
+    );
+    if (found.isEmpty) {
+      return MessageView(
+        icon: Icons.search_off,
+        message: l10n.serviceNotFound,
+      );
+    }
+    return _TileGrid(
+      tiles: <Widget>[
+        for (final ServiceCategory service in found)
+          ServiceTile(service: service),
+      ],
     );
   }
 }

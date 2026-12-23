@@ -150,7 +150,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Item | Detail |
 |---|---|
 | Purpose | Provide the services and places used by search, profiles and jobs. |
-| Screens | Locality picker, map pin, service list; admin catalogue and locality screens |
+| Screens | Locality picker, service list (the map pin moved to M06); admin catalogue and locality screens |
 | Features | Language names, search words, aliases, optional GPS, nearest locality, cached catalogue |
 | App files and folders | `features/catalogue/`, `core/services/location_service.dart`; admin `features/catalogue/` |
 | Firebase collections | `services`, `service_areas`, `app_config` |

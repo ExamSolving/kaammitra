@@ -2,13 +2,17 @@ import 'dart:async';
 
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
+import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
+import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:kaammitra_mobile/features/auth/domain/repositories/profile_repository.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/data_sources/catalogue_data_source.dart';
+import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
@@ -30,31 +34,92 @@ class FakePreferencesStore implements PreferencesStore {
 }
 
 class FakeCatalogueRepository implements CatalogueRepository {
-  FakeCatalogueRepository({this.services = const <ServiceCategory>[]});
+  FakeCatalogueRepository({
+    this.services = const <ServiceCategory>[],
+    this.areas = const <ServiceArea>[],
+  });
 
   final List<ServiceCategory> services;
+  final List<ServiceArea> areas;
 
   /// When set, the next loads fail with this error.
   Exception? error;
 
   @override
-  Future<List<ServiceCategory>> getActiveServices() async {
+  Future<List<ServiceCategory>> getActiveServices({
+    required int version,
+  }) async {
     final Exception? failure = error;
     if (failure != null) {
       throw failure;
     }
     return services;
   }
+
+  @override
+  Future<List<ServiceArea>> getActiveAreas({required int version}) async =>
+      areas;
 }
 
 class FakeCatalogueDataSource implements CatalogueDataSource {
-  FakeCatalogueDataSource(this.records);
+  FakeCatalogueDataSource(this.records, {this.error});
 
   final List<Object?> records;
+  final Exception? error;
+  int calls = 0;
 
   @override
-  Future<List<Object?>> fetchServices() async => records;
+  Future<List<Object?>> fetch(
+    CatalogueList list, {
+    required int version,
+  }) async {
+    calls++;
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    return records;
+  }
 }
+
+class FakeErrorReporter implements ErrorReporter {
+  final List<Object> errors = <Object>[];
+
+  @override
+  void record(Object error, StackTrace? stack, {required bool fatal}) =>
+      errors.add(error);
+}
+
+class FakeLocationService implements LocationService {
+  const FakeLocationService({this.position, this.error});
+
+  final GeoPosition? position;
+  final Exception? error;
+
+  @override
+  Future<GeoPosition> currentPosition() async =>
+      position ?? (throw error ?? const LocationDeniedFailure('test'));
+}
+
+const ServiceArea padrauna = ServiceArea(
+  id: 'padrauna',
+  name: LocalizedText(<String, String>{'en': 'Padrauna', 'hi': 'पडरौना'}),
+  zoneId: 'zone',
+  aliases: <String>['Subhash Chowk'],
+  pincodes: <String>['274304'],
+  centroid: GeoPosition(26.9008, 83.9738),
+  isActive: true,
+);
+
+const ServiceArea ramkola = ServiceArea(
+  id: 'ramkola',
+  name: LocalizedText(<String, String>{'en': 'Ramkola', 'hi': 'रामकोला'}),
+  zoneId: 'zone',
+  aliases: <String>[],
+  pincodes: <String>['274305'],
+  centroid: GeoPosition(26.9, 83.84),
+  isActive: true,
+);
 
 const ServiceCategory plumber = ServiceCategory(
   id: 'plumber',

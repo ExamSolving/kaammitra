@@ -9,6 +9,9 @@ abstract final class AppRoutes {
   static const String consent = '/consent';
   static const String blocked = '/blocked';
 
+  /// Choose the locality.
+  static const String area = '/area';
+
   static const String legalPrefix = '/legal/';
   static String legal(String noticeId) => '$legalPrefix$noticeId';
 

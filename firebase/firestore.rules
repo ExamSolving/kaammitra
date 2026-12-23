@@ -18,6 +18,14 @@ service cloud.firestore {
       allow get: if true;
     }
 
+    // The catalogue is public. Staff change it through Cloud Functions.
+    match /services/{serviceId} {
+      allow read: if true;
+    }
+    match /service_areas/{areaId} {
+      allow read: if true;
+    }
+
     match /users/{uid} {
       allow get: if isOwner(uid);
 

@@ -18,6 +18,7 @@ import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_screen.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/login_screen.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/welcome_screen.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/area_picker_screen.dart';
 import 'package:kaammitra_mobile/features/customer_home/presentation/customer_home_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -61,7 +62,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               StatefulNavigationShell shell,
             ) => CustomerShell(shell: shell),
         branches: <StatefulShellBranch>[
-          _branch(AppRoutes.customerHome, const CustomerHomeScreen()),
+          _branch(
+            AppRoutes.customerHome,
+            Builder(
+              builder: (BuildContext context) => CustomerHomeScreen(
+                onChooseArea: () =>
+                    unawaited(context.push<void>(AppRoutes.area)),
+              ),
+            ),
+          ),
           _branch(
             AppRoutes.customerJobs,
             const ComingSoonScreen(section: AppSection.jobs),
@@ -129,7 +138,7 @@ StatefulShellBranch _branch(String path, Widget screen) {
   );
 }
 
-/// Screens for start-up problems, login and consent.
+/// Screens outside the tabs: start-up problems, login, consent and place.
 List<RouteBase> _accountRoutes(Ref ref) {
   void openNotice(BuildContext context, String noticeId) =>
       unawaited(context.push<void>(AppRoutes.legal(noticeId)));
@@ -176,6 +185,14 @@ List<RouteBase> _accountRoutes(Ref ref) {
         message: AppLocalizations.of(context).errorAccountBlocked,
         actionLabel: AppLocalizations.of(context).accountSignOut,
         onAction: () => unawaited(ref.read(authRepositoryProvider).signOut()),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.area,
+      builder: (BuildContext context, GoRouterState state) => AreaPickerScreen(
+        onDone: () => context.canPop()
+            ? context.pop()
+            : context.go(AppRoutes.start),
       ),
     ),
     GoRoute(

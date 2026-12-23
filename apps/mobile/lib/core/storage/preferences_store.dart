@@ -11,11 +11,17 @@ abstract final class PreferenceKeys {
   static const String languageCode = 'language_code';
   static const String appMode = 'app_mode';
   static const String startCompleted = 'start_completed';
+  static const String areaId = 'area_id';
+  static const String servicesVersion = 'services_version';
+  static const String areasVersion = 'areas_version';
 
   static const Set<String> all = <String>{
     languageCode,
     appMode,
     startCompleted,
+    areaId,
+    servicesVersion,
+    areasVersion,
   };
 }
 

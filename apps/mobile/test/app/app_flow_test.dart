@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
+import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
+import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
+import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +24,7 @@ void main() {
     FakeCatalogueRepository? catalogue,
     FakeAuthRepository? auth,
     FakeProfileRepository? profiles,
+    LocationService location = const FakeLocationService(),
   }) async {
     // Size of a small, common Android phone.
     tester.view.physicalSize = const Size(360 * 3, 780 * 3);
@@ -42,12 +46,16 @@ void main() {
           profileRepositoryProvider.overrideWithValue(
             profiles ?? FakeProfileRepository(),
           ),
+          locationServiceProvider.overrideWithValue(location),
           legalRepositoryProvider.overrideWithValue(
             const FakeLegalRepository(),
           ),
           catalogueRepositoryProvider.overrideWithValue(
             catalogue ??
-                FakeCatalogueRepository(services: <ServiceCategory>[plumber]),
+                FakeCatalogueRepository(
+                  services: <ServiceCategory>[plumber],
+                  areas: <ServiceArea>[ramkola, padrauna],
+                ),
           ),
         ],
         child: const KaamMitraApp(),
@@ -214,5 +222,62 @@ void main() {
     await tester.tap(find.text('Switch to worker mode'));
     await tester.pumpAndSettle();
     expect(profiles.savedMode, 'worker');
+  });
+
+  testWidgets('a place is found by one of its villages and remembered', (
+    tester,
+  ) async {
+    final FakePreferencesStore store = returning();
+    await pumpApp(tester, store: store);
+
+    await tester.tap(find.text('Choose your area'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ramkola'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'subhash');
+    await tester.pumpAndSettle();
+    expect(find.text('Ramkola'), findsNothing);
+    await tester.tap(find.text('Padrauna'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your area'), findsOneWidget);
+    expect(store.values[PreferenceKeys.areaId], 'padrauna');
+  });
+
+  testWidgets('the phone location chooses the nearest place', (tester) async {
+    final FakePreferencesStore store = returning();
+    await pumpApp(
+      tester,
+      store: store,
+      location: const FakeLocationService(position: GeoPosition(26.91, 83.98)),
+    );
+    await tester.tap(find.text('Choose your area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use my location'));
+    await tester.pumpAndSettle();
+    expect(store.values[PreferenceKeys.areaId], 'padrauna');
+  });
+
+  testWidgets('without permission the list still works', (tester) async {
+    final FakePreferencesStore store = returning();
+    await pumpApp(tester, store: store);
+    await tester.tap(find.text('Choose your area'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use my location'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Location is not allowed'), findsOneWidget);
+    await tester.tap(find.text('Ramkola'));
+    await tester.pumpAndSettle();
+    expect(store.values[PreferenceKeys.areaId], 'ramkola');
+  });
+
+  testWidgets('services are found by everyday words', (tester) async {
+    await pumpApp(tester, store: returning());
+    await tester.enterText(find.byType(TextField), 'nal');
+    await tester.pumpAndSettle();
+    expect(find.text('Plumber'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'xyz');
+    await tester.pumpAndSettle();
+    expect(find.text('Plumber'), findsNothing);
   });
 }

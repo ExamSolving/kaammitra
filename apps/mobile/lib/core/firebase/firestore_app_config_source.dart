@@ -20,6 +20,7 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
   const AppConfig defaults = AppConfig();
   final Object? minVersion = data?['minVersion'];
   final Object? legal = data?['legalVersions'];
+  final Object? catalogue = data?['catalogueVersion'];
   int version(String id, int fallback) {
     final Object? value = legal is Map<Object?, Object?> ? legal[id] : null;
     return value is num ? value.toInt() : fallback;
@@ -30,5 +31,6 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
     maintenance: data?['maintenance'] == true,
     privacyVersion: version('privacy', defaults.privacyVersion),
     termsVersion: version('terms', defaults.termsVersion),
+    catalogueVersion: catalogue is num ? catalogue.toInt() : 0,
   );
 }

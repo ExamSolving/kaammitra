@@ -1,0 +1,16 @@
+[
+  {"id":"up_kushinagar_padrauna","type":"zone","name":{"en":"Padrauna","hi":"पडरौना शहर"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_ramkola","type":"zone","name":{"en":"Ramkola","hi":"रामकोला"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_kushinagar","type":"zone","name":{"en":"Kushinagar","hi":"कुशीनगर"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_khadda","type":"zone","name":{"en":"Khadda","hi":"खड्डा"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_hata","type":"zone","name":{"en":"Hata","hi":"हाटा"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_tamkuhi_raj","type":"zone","name":{"en":"Tamkuhi Raj","hi":"तमकुही राज"},"parentId":"up_kushinagar","isActive":true},
+  {"id":"up_kushinagar_padrauna_padrauna_town","type":"locality","name":{"en":"Padrauna town","hi":"पडरौना शहर"},"zoneId":"up_kushinagar_padrauna","aliases":["Subhash Chowk","Tilak Chowk","Ambey Chowk","Chhawani","Tilak Nagar","Ahirauli","Balochaha","Bharwalia","Suswalia","Hirnaha","Jungle Sukhpura","Sidhua","Bhatwalia","padrona","padarauna"],"pincodes":["274304"],"centroid":{"latitude":26.9008,"longitude":83.9738},"isActive":true},
+  {"id":"up_kushinagar_padrauna_district_court_area","type":"locality","name":{"en":"District court area","hi":"जिला न्यायालय क्षेत्र"},"zoneId":"up_kushinagar_padrauna","aliases":["Ravindra Nagar","Ravindranagar Dhoos","kachahari","collectorate","कचहरी"],"pincodes":["274304"],"centroid":{"latitude":26.8652,"longitude":83.9593},"isActive":true},
+  {"id":"up_kushinagar_ramkola_ramkola","type":"locality","name":{"en":"Ramkola","hi":"रामकोला"},"zoneId":"up_kushinagar_ramkola","aliases":[],"pincodes":["274305"],"centroid":{"latitude":26.9,"longitude":83.84},"isActive":true},
+  {"id":"up_kushinagar_kushinagar_kasia","type":"locality","name":{"en":"Kasia","hi":"कसया"},"zoneId":"up_kushinagar_kushinagar","aliases":["Kasya","Kasiya"],"pincodes":["274402"],"centroid":{"latitude":26.7378,"longitude":83.9155},"isActive":true},
+  {"id":"up_kushinagar_kushinagar_kushinagar","type":"locality","name":{"en":"Kushinagar","hi":"कुशीनगर"},"zoneId":"up_kushinagar_kushinagar","aliases":["Kusinara"],"pincodes":["274403"],"centroid":{"latitude":26.741,"longitude":83.888},"isActive":true},
+  {"id":"up_kushinagar_khadda_khadda","type":"locality","name":{"en":"Khadda","hi":"खड्डा"},"zoneId":"up_kushinagar_khadda","aliases":[],"pincodes":["274802"],"centroid":{"latitude":27.1829,"longitude":83.8684},"isActive":true},
+  {"id":"up_kushinagar_hata_hata","type":"locality","name":{"en":"Hata","hi":"हाटा"},"zoneId":"up_kushinagar_hata","aliases":[],"pincodes":["274203"],"centroid":{"latitude":26.7431,"longitude":83.7461},"isActive":true},
+  {"id":"up_kushinagar_tamkuhi_raj_tamkuhi_raj","type":"locality","name":{"en":"Tamkuhi Raj","hi":"तमकुही राज"},"zoneId":"up_kushinagar_tamkuhi_raj","aliases":["Tamkuhiraj","Tamkuhi"],"pincodes":["274407"],"centroid":{"latitude":26.6919,"longitude":84.1701},"isActive":true}
+]

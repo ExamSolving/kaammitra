@@ -41,7 +41,8 @@ export class FakeFirestore {
           const data = this.docs.get(ref.path);
           return { data: () => (data ? structuredClone(data) : undefined) };
         },
-        set: (ref: FakeRef, data: Data) => void writes.set(ref.path, data),
+        set: (ref: FakeRef, data: Data, options?: { merge?: boolean }) =>
+          void writes.set(ref.path, options?.merge ? { ...this.docs.get(ref.path), ...data } : data),
         update: (ref: FakeRef, data: Data) => {
           const saved = this.docs.get(ref.path);
           if (!saved) {

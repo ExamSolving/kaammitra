@@ -11,12 +11,16 @@ class AppConfig {
     this.maintenance = false,
     this.privacyVersion = 1,
     this.termsVersion = 1,
+    this.catalogueVersion = 0,
   });
 
   final String minVersion;
   final bool maintenance;
   final int privacyVersion;
   final int termsVersion;
+
+  /// Rises when staff change a service or place. 0 means never.
+  final int catalogueVersion;
 
   bool requiresUpdate(String installed) =>
       compareVersions(installed, minVersion) < 0;

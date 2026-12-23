@@ -5,6 +5,17 @@ import 'package:flutter/foundation.dart';
 class LocalizedText {
   const LocalizedText(this.values);
 
+  /// Ignores anything that is not text.
+  factory LocalizedText.fromMap(Map<Object?, Object?> source) {
+    final Map<String, String> values = <String, String>{};
+    source.forEach((Object? language, Object? text) {
+      if (language is String && text is String) {
+        values[language] = text;
+      }
+    });
+    return LocalizedText(values);
+  }
+
   final Map<String, String> values;
 
   /// Uses the requested language, then Hindi, then English.

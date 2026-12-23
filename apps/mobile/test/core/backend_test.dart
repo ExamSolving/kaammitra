@@ -44,6 +44,8 @@ void main() {
       InvalidPhoneFailure(''),
       WrongCodeFailure(''),
       CodeExpiredFailure(''),
+      LocationDeniedFailure(''),
+      LocationUnavailableFailure(''),
       UnexpectedFailure(''),
     ];
     for (final Locale locale in AppLocalizations.supportedLocales) {
