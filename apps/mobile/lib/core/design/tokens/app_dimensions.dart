@@ -1,0 +1,20 @@
+abstract final class AppSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double screen = 16;
+  static const double lg = 20;
+  static const double xl = 24;
+  static const double xxl = 32;
+}
+
+abstract final class AppRadius {
+  static const double input = 8;
+  static const double card = 12;
+  static const double sheet = 20;
+}
+
+abstract final class AppSizes {
+  static const double minTouch = 48;
+  static const double button = 52;
+}

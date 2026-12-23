@@ -1,0 +1,32 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
+import 'package:kaammitra_mobile/app/router/app_router.dart';
+import 'package:kaammitra_mobile/core/design/theme/app_theme.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+class KaamMitraApp extends ConsumerWidget {
+  const KaamMitraApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPreferences preferences = ref.watch(appPreferencesProvider);
+
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      onGenerateTitle: (BuildContext context) =>
+          AppLocalizations.of(context).appName,
+      theme: AppTheme.light(isWorkerMode: preferences.mode == AppMode.worker),
+      // Null follows the phone until the person chooses a language.
+      locale: preferences.languageCode == null
+          ? null
+          : Locale(preferences.languageCode!),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      routerConfig: ref.watch(appRouterProvider),
+    );
+  }
+}

@@ -1,0 +1,24 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Small settings kept on the phone. Never store tokens or private data here.
+abstract interface class PreferencesStore {
+  String? getString(String key);
+
+  Future<void> setString(String key, String value);
+}
+
+abstract final class PreferenceKeys {
+  static const String languageCode = 'language_code';
+  static const String appMode = 'app_mode';
+  static const String startCompleted = 'start_completed';
+
+  static const Set<String> all = <String>{
+    languageCode,
+    appMode,
+    startCompleted,
+  };
+}
+
+final preferencesStoreProvider = Provider<PreferencesStore>(
+  (ref) => throw StateError('preferencesStoreProvider is set in bootstrap.'),
+);

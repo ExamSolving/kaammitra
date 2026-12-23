@@ -1,0 +1,7 @@
+[
+  {"id": "electrician", "name": {"en": "Electrician", "hi": "इलेक्ट्रीशियन"}, "iconKey": "electrician", "keywords": ["bijli", "wiring", "fan", "motor", "बिजली"], "sortOrder": 1, "isActive": true},
+  {"id": "plumber", "name": {"en": "Plumber", "hi": "प्लंबर"}, "iconKey": "plumber", "keywords": ["nal", "pipe", "tap", "leak", "नल"], "sortOrder": 2, "isActive": true},
+  {"id": "appliance_repair", "name": {"en": "AC & appliance repair", "hi": "एसी और मशीन रिपेयर"}, "iconKey": "appliance_repair", "keywords": ["ac", "fridge", "washing machine", "cooler", "फ्रिज"], "sortOrder": 3, "isActive": true},
+  {"id": "two_wheeler_mechanic", "name": {"en": "Bike mechanic", "hi": "बाइक मैकेनिक"}, "iconKey": "two_wheeler_mechanic", "keywords": ["bike", "scooter", "motorcycle", "puncture", "बाइक"], "sortOrder": 4, "isActive": true},
+  {"id": "mason_painter", "name": {"en": "Mason & painter", "hi": "राजमिस्त्री और पेंटर"}, "iconKey": "mason_painter", "keywords": ["mistri", "plaster", "paint", "putai", "मिस्त्री"], "sortOrder": 5, "isActive": true}
+]

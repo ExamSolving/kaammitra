@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// Everything is closed. Module M07 opens the upload folder, with tests.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
