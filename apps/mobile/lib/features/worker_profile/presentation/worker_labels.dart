@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/utils/money.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,3 +62,28 @@ String hoursText(BuildContext context, WorkingHours hours) {
 
 String priceText(AppLocalizations l10n, int? paise) =>
     paise == null ? l10n.workerPriceAsk : formatPaise(paise);
+
+/// Null for "other" and for codes of a newer version; the message explains
+/// those. See packages/contracts/worker_reasons.json.
+String? reasonText(AppLocalizations l10n, String? code) => switch (code) {
+  'photo_unclear' => l10n.reasonPhotoUnclear,
+  'name_wrong' => l10n.reasonNameWrong,
+  'services_unclear' => l10n.reasonServicesUnclear,
+  'not_reachable' => l10n.reasonNotReachable,
+  'identity_missing' => l10n.reasonIdentityMissing,
+  'outside_area' => l10n.reasonOutsideArea,
+  'complaint' => l10n.reasonComplaint,
+  'no_show' => l10n.reasonNoShow,
+  'unsafe' => l10n.reasonUnsafe,
+  'fake_details' => l10n.reasonFakeDetails,
+  _ => null,
+};
+
+/// The reason and the message of staff, or null when there is neither.
+String? answerText(AppLocalizations l10n, WorkerReview review) {
+  final String text = <String>[
+    ?reasonText(l10n, review.reasonCode),
+    ?review.message,
+  ].join('\n');
+  return text.isEmpty ? null : text;
+}

@@ -60,6 +60,10 @@ abstract final class WorkerPayloads {
   static Map<String, Object?> submit({required String languageCode}) =>
       <String, Object?>{'agrees': true, 'language': languageCode};
 
+  static Map<String, Object?> appeal(String note) => <String, Object?>{
+    'note': note,
+  };
+
   static String _day(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'

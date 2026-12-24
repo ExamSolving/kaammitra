@@ -24,7 +24,7 @@ export function policyFor(html, local = isLocal) {
     "default-src 'self'",
     `script-src 'self' ${[...new Set(inline)].join(' ')} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
+    `img-src 'self' data: https://firebasestorage.googleapis.com${local ? ' http://127.0.0.1:9199' : ''}`,
     `connect-src ${connect.join(' ')}`,
     'frame-src https://www.google.com/recaptcha/',
     "object-src 'none'",

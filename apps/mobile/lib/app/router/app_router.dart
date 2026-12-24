@@ -27,6 +27,7 @@ import 'package:kaammitra_mobile/features/customer_profile/presentation/address_
 import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_name_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_section_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_submit_screen.dart';
@@ -122,6 +123,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 onSubmit: () => context.go(AppRoutes.workerSubmit),
                 onEdit: (WorkerSection section) =>
                     context.go(AppRoutes.workerEdit(section.name)),
+                onAppeal: () => context.go(AppRoutes.workerAppeal),
               ),
             ),
             routes: _workerProfileRoutes,
@@ -218,6 +220,13 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
     builder: (BuildContext context, GoRouterState state) => WorkerSubmitScreen(
       onOpenSection: (WorkerSection section) =>
           context.go(AppRoutes.workerRegister(section.name)),
+      onDone: () => context.go(AppRoutes.workerProfile),
+      onBack: () => context.go(AppRoutes.workerProfile),
+    ),
+  ),
+  GoRoute(
+    path: 'appeal',
+    builder: (BuildContext context, GoRouterState state) => WorkerAppealScreen(
       onDone: () => context.go(AppRoutes.workerProfile),
       onBack: () => context.go(AppRoutes.workerProfile),
     ),

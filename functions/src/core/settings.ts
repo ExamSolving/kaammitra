@@ -16,6 +16,7 @@ export const DEFAULT_LIMITS = {
   saveWorkerProfile: { max: 40, per: "day" },
   submitWorkerProfile: { max: 5, per: "day" },
   setWorkerAvailability: { max: 30, per: "day" },
+  requestReinstatement: { max: 3, per: "day" },
   previewPromotion: { max: 10, per: "hour" },
   createPurchaseOrder: { max: 10, per: "hour" },
   createSupportTicket: { max: 5, per: "day" },

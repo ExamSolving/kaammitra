@@ -19,7 +19,10 @@ const TOWN = "up_kushinagar_padrauna_padrauna_town";
 const files = {
   save: vi.fn<PhotoFiles["save"]>(),
   remove: vi.fn<PhotoFiles["remove"]>(),
+  hide: vi.fn<PhotoFiles["hide"]>(),
+  show: vi.fn<PhotoFiles["show"]>(),
 };
+const setAvailability = setWorkerAvailabilityOptions(files);
 const savePhoto = saveWorkerPhotoOptions(files);
 const deletePhoto = deleteWorkerPhotoOptions(files);
 let store: FakeFirestore;
@@ -187,7 +190,7 @@ describe("saveWorkerProfile", () => {
     await save("basics");
     store.docs.set("workers/w1", { ...worker(), accountStatus: "suspended" });
     expect(await refusal(save("work"))).toBe("account-blocked");
-    expect(await refusal(send(setWorkerAvailabilityOptions, { action: "resume" }))).toBe(
+    expect(await refusal(send(setAvailability, { action: "resume" }))).toBe(
       "account-blocked",
     );
   });
@@ -234,7 +237,7 @@ describe("submitWorkerProfile", () => {
 });
 
 describe("setWorkerAvailability", () => {
-  const set = (input: object) => send(setWorkerAvailabilityOptions, input);
+  const set = (input: object) => send(setAvailability, input);
 
   it("sets a day off until a date in India, and forgets it afterwards", async () => {
     await save("basics");

@@ -34,6 +34,9 @@ bash scripts/deploy_admin.sh
 | [ ] Camera and gallery work on a low-cost phone with 2 GB memory; a photo survives when the phone closes the app meanwhile | M07 | Needs a real phone |
 | [ ] A work photo arrives over a slow connection (2G/3G), and "Try again" does not save it twice | M07 | The local connection is fast |
 | [ ] Worker photos open without login, and their folder cannot be listed | M07 | Uses the real storage |
+| [ ] Portal: every filter of "All workers" and the search by phone number work | M08 | The emulator needs no indexes |
+| [ ] The pictures of a suspended worker cannot be opened by an old link, and return after the suspension | M08 | Phones and Google keep copies for a while |
+| [ ] Two real workers were checked in person with the list in the portal, one of them with a prepared profile | M08 | Tests the work, not the program |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

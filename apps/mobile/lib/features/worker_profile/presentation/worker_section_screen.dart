@@ -7,6 +7,7 @@ import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/area_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/basics_form.dart';
@@ -14,6 +15,7 @@ import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/hour
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/photos_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/services_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/work_form.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/prepared_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_labels.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -164,10 +166,24 @@ class _BasicsLoaderState extends ConsumerState<_BasicsLoader> {
   /// next step would never open.
   late final bool _isNew = widget.profile == null;
 
+  /// Taken over from staff: the form then starts with the saved values.
+  bool _wasPrepared = false;
+
   @override
   Widget build(BuildContext context) {
     final WorkerProfile? profile = widget.profile;
-    if (_isNew || profile == null) {
+    if (_isNew && !_wasPrepared) {
+      final AsyncValue<PreparedProfile?> state = ref.watch(
+        preparedProfileProvider,
+      );
+      final PreparedProfile? prepared = state.value;
+      if (prepared != null) {
+        _wasPrepared = true;
+        return PreparedCard(prepared: prepared);
+      }
+      if (state.isLoading && !state.hasError) {
+        return WorkerSectionScreen._loading();
+      }
       return BasicsForm(
         key: const ValueKey<String>('basics'),
         initialName: ref.read(currentProfileProvider)?.displayName ?? '',
@@ -178,6 +194,14 @@ class _BasicsLoaderState extends ConsumerState<_BasicsLoader> {
         saveLabel: widget.saveLabel,
         onSaved: widget.onSaved,
       );
+    }
+    if (profile == null) {
+      final PreparedProfile? prepared = ref
+          .watch(preparedProfileProvider)
+          .value;
+      return prepared == null
+          ? WorkerSectionScreen._loading()
+          : PreparedCard(prepared: prepared);
     }
     return ref
         .watch(ownWhatsappProvider(profile.uid))

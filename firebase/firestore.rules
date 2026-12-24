@@ -89,6 +89,22 @@ service cloud.firestore {
       allow read: if true;
     }
 
+    // What staff have to decide. Kept in step by Cloud Functions.
+    match /worker_reviews/{workerId} {
+      allow read: if isAnyStaff();
+    }
+    // A profile that staff prepared. Only the login with exactly this number
+    // sees it, and takes it over with claimAssistedDraft.
+    match /assisted_drafts/{phone} {
+      allow get: if request.auth != null
+        && request.auth.token.get('phone_number', '') == phone;
+      allow read: if isAnyStaff();
+    }
+    // Staff find a worker by phone number.
+    match /{path=**}/private/{part} {
+      allow list: if isAnyStaff();
+    }
+
     // Everyone sees listed workers only. A search must itself ask for
     // isListed == true. All changes go through Cloud Functions.
     match /workers/{workerId} {

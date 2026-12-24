@@ -20,6 +20,8 @@ interface ChangeFormProps {
   savedNotice: string;
   isDanger?: boolean;
   canSave?: boolean;
+  /** Off when the fields of the form already say why. */
+  hasReason?: boolean;
   children?: ReactNode;
 }
 
@@ -31,6 +33,7 @@ export function ChangeForm({
   savedNotice,
   isDanger = false,
   canSave = true,
+  hasReason = true,
   children,
 }: ChangeFormProps) {
   const [reason, setReason] = useState("");
@@ -52,15 +55,17 @@ export function ChangeForm({
       }}
     >
       {children}
-      <TextField
-        label={en.reasonLabel}
-        hint={en.reasonHint}
-        required
-        minLength={3}
-        maxLength={200}
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-      />
+      {hasReason && (
+        <TextField
+          label={en.reasonLabel}
+          hint={en.reasonHint}
+          required
+          minLength={3}
+          maxLength={200}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      )}
       {save.isError && <Message kind="error">{errorMessage(save.error)}</Message>}
       <div className="flex justify-end gap-3">
         <Button kind="secondary" onClick={onClose}>
@@ -70,7 +75,7 @@ export function ChangeForm({
           type="submit"
           kind={isDanger ? "danger" : "primary"}
           isBusy={save.isPending}
-          disabled={!canSave || reason.trim().length < 3}
+          disabled={!canSave || (hasReason && reason.trim().length < 3)}
         >
           {save.isPending ? en.saving : saveLabel}
         </Button>

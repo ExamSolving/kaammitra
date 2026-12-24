@@ -4,5 +4,8 @@ const dateTime = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
+/** Whole rupees, as the app shows them. */
+export const formatRupees = (paise: number): string => `₹${(paise / 100).toLocaleString("en-IN")}`;
+
 /** India time, whatever the computer is set to. */
 export const formatDateTime = (date: Date | null): string => (date ? dateTime.format(date) : "–");

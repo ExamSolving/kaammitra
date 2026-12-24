@@ -7,6 +7,7 @@ import {
 } from "@firebase/rules-unit-testing";
 import {
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDoc,
@@ -331,6 +332,46 @@ describe("workers", () => {
   });
 });
 
+describe("work of staff on workers", () => {
+  const phone = "+919800000003";
+  const byPhone = (uid: string, number: string) =>
+    env.authenticatedContext(uid, { phone_number: number }).firestore();
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "worker_reviews/draft"), { kind: "new" });
+      await setDoc(doc(db, `assisted_drafts/${phone}`), { phone, displayName: "Sunil" });
+      await setDoc(doc(db, "workers/draft/private/contact"), { phone });
+    }),
+  );
+
+  it("shows the queue to staff only, and nobody writes to it", async () => {
+    await assertSucceeds(getDocs(collection(asStaff("moderator"), "worker_reviews")));
+    await assertFails(getDoc(doc(as("draft"), "worker_reviews/draft")));
+    await assertFails(setDoc(doc(asStaff("super_admin"), "worker_reviews/draft"), { kind: "appeal" }));
+  });
+
+  it("shows a prepared profile to staff and to the login with this number", async () => {
+    const path = `assisted_drafts/${phone}`;
+    await assertSucceeds(getDoc(doc(byPhone("sunil", phone), path)));
+    await assertSucceeds(getDoc(doc(byPhone("anita", "+919800000001"), "assisted_drafts/+919800000001")));
+    await assertFails(getDoc(doc(byPhone("anita", "+919800000001"), path)));
+    await assertFails(getDoc(doc(as("anita"), path)));
+    await assertFails(getDoc(doc(guest(), path)));
+    await assertFails(getDocs(collection(byPhone("sunil", phone), "assisted_drafts")));
+    await assertFails(updateDoc(doc(byPhone("sunil", phone), path), { displayName: "Other" }));
+    await assertSucceeds(getDocs(collection(asStaff("moderator"), "assisted_drafts")));
+  });
+
+  it("lets only staff find a worker by phone number", async () => {
+    const search = (db: ReturnType<typeof guest>) =>
+      getDocs(query(collectionGroup(db, "private"), where("phone", "==", phone)));
+    await assertSucceeds(search(asStaff("moderator")));
+    await assertFails(search(as("anita")));
+    await assertFails(search(guest()));
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 
@@ -343,5 +384,14 @@ describe("files", () => {
     await assertFails(listAll(ref(mine, "workers/draft/profile")));
     await assertFails(uploadString(ref(mine, "workers/draft/profile/new.jpg"), "picture"));
     await assertFails(uploadString(ref(mine, "uploads/draft/new.jpg"), "picture"));
+  });
+
+  it("cannot be opened during a suspension", async () => {
+    const held = "held/draft/profile/photo.jpg";
+    await env.withSecurityRulesDisabled(async (context) => {
+      await uploadString(ref(context.storage(), held), "picture");
+    });
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), held)));
+    await assertFails(getBytes(ref(env.authenticatedContext("draft").storage(), held)));
   });
 });

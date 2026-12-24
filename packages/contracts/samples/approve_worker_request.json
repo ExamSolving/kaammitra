@@ -1,0 +1,17 @@
+{
+  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "payload": {
+    "action": "approve",
+    "uid": "w_ramesh",
+    "checklist": {
+      "phoneReached": true,
+      "faceMatches": true,
+      "identitySeen": true,
+      "localityConfirmed": true,
+      "workConfirmed": true
+    },
+    "idType": "voter_id",
+    "method": "in_person",
+    "note": ""
+  }
+}

@@ -10,11 +10,15 @@ import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/availability_card.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/prepared_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_list.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/suspension_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/worker_summary.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_labels.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +29,7 @@ class WorkerProfileScreen extends ConsumerWidget {
     required this.onRegister,
     required this.onSubmit,
     required this.onEdit,
+    required this.onAppeal,
     super.key,
   });
 
@@ -32,6 +37,7 @@ class WorkerProfileScreen extends ConsumerWidget {
   final ValueChanged<WorkerSection> onRegister;
   final VoidCallback onSubmit;
   final ValueChanged<WorkerSection> onEdit;
+  final VoidCallback onAppeal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,8 +74,9 @@ class WorkerProfileScreen extends ConsumerWidget {
                   actionLabel: l10n.actionRetry,
                   onAction: () => ref.invalidate(ownWorkerProvider),
                 ),
-                data: (WorkerProfile? profile) =>
-                    profile == null ? invitation : _content(profile),
+                data: (WorkerProfile? profile) => profile == null
+                    ? _Invitation(child: invitation)
+                    : _content(profile),
               ),
       },
     );
@@ -85,6 +92,7 @@ class WorkerProfileScreen extends ConsumerWidget {
         _StatusCard(
           profile: profile,
           onContinue: next == null ? onSubmit : () => onRegister(next),
+          onAppeal: onAppeal,
         ),
         if (!profile.isBlocked) ...<Widget>[
           if (profile.verification == Verification.approved) ...<Widget>[
@@ -103,12 +111,42 @@ class WorkerProfileScreen extends ConsumerWidget {
   }
 }
 
+/// Staff may have prepared a profile for this phone number.
+class _Invitation extends ConsumerWidget {
+  const _Invitation({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<PreparedProfile?> state = ref.watch(
+      preparedProfileProvider,
+    );
+    final PreparedProfile? prepared = state.value;
+    if (prepared != null) {
+      return PreparedCard(prepared: prepared);
+    }
+    // After an error the normal registration is still possible.
+    return state.isLoading && !state.hasError
+        ? const Padding(
+            padding: EdgeInsets.all(AppSpacing.screen),
+            child: SkeletonGroup(child: Skeleton(height: 120)),
+          )
+        : child;
+  }
+}
+
 /// One sentence about where the profile stands, and the next step if any.
 class _StatusCard extends ConsumerWidget {
-  const _StatusCard({required this.profile, required this.onContinue});
+  const _StatusCard({
+    required this.profile,
+    required this.onContinue,
+    required this.onAppeal,
+  });
 
   final WorkerProfile profile;
   final VoidCallback onContinue;
+  final VoidCallback onAppeal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,55 +154,54 @@ class _StatusCard extends ConsumerWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final WorkerReview review =
         ref.watch(ownReviewProvider).value ?? const WorkerReview();
-    final String? message = review.message;
+    final String? answer = answerText(l10n, review);
     final bool isComplete = nextRegistrationStep(profile) == null;
+    if (profile.isBlocked) {
+      return SuspensionCard(review: review, onAppeal: onAppeal);
+    }
 
     final (
       IconData icon,
       Color color,
       String title,
       String body,
-    ) = profile.isBlocked
-        ? (
-            Icons.pause_circle_outline,
-            AppColors.error,
-            l10n.workerBlockedTitle,
-            l10n.errorAccountBlocked,
-          )
-        : switch (profile.verification) {
-            Verification.draft => (
-              Icons.edit_note,
-              AppColors.warningText,
-              l10n.workerDraftTitle,
-              isComplete ? l10n.workerDraftReady : l10n.workerDraftBody,
-            ),
-            Verification.submitted => (
-              Icons.hourglass_top,
-              AppColors.primary,
-              l10n.workerSubmittedTitle,
-              l10n.workerSubmittedBody,
-            ),
-            Verification.changesRequested => (
-              Icons.error_outline,
-              AppColors.warningText,
-              l10n.workerChangesTitle,
-              message ?? l10n.workerChangesBody,
-            ),
-            Verification.approved => (
-              Icons.verified_outlined,
-              AppColors.success,
-              l10n.workerApprovedTitle,
-              review.hasPendingChanges
-                  ? l10n.workerPending
-                  : l10n.workerApprovedBody,
-            ),
-            Verification.rejected => (
-              Icons.cancel_outlined,
-              AppColors.error,
-              l10n.workerRejectedTitle,
-              message ?? l10n.workerRejectedBody,
-            ),
-          };
+    ) = switch (profile.verification) {
+      Verification.draft => (
+        Icons.edit_note,
+        AppColors.warningText,
+        l10n.workerDraftTitle,
+        isComplete ? l10n.workerDraftReady : l10n.workerDraftBody,
+      ),
+      Verification.submitted => (
+        Icons.hourglass_top,
+        AppColors.primary,
+        l10n.workerSubmittedTitle,
+        l10n.workerSubmittedBody,
+      ),
+      Verification.changesRequested => (
+        Icons.error_outline,
+        AppColors.warningText,
+        l10n.workerChangesTitle,
+        answer ?? l10n.workerChangesBody,
+      ),
+      Verification.approved => (
+        Icons.verified_outlined,
+        AppColors.success,
+        l10n.workerApprovedTitle,
+        review.hasPendingChanges
+            ? l10n.workerPending
+            : <String>[
+                if (review.reasonCode != null) l10n.workerChangeRefused,
+                answer ?? l10n.workerApprovedBody,
+              ].join('\n'),
+      ),
+      Verification.rejected => (
+        Icons.cancel_outlined,
+        AppColors.error,
+        l10n.workerRejectedTitle,
+        <String>[?answer, l10n.workerRejectedBody].join('\n'),
+      ),
+    };
 
     return AppCard(
       child: Column(
@@ -179,7 +216,7 @@ class _StatusCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(body, style: text.bodyLarge),
-          if (profile.canSubmit && !profile.isBlocked) ...<Widget>[
+          if (profile.canSubmit) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: isComplete ? l10n.workerSubmitTitle : l10n.workerContinue,

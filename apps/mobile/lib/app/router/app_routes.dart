@@ -42,6 +42,7 @@ abstract final class AppRoutes {
   static const String workerMore = '/w/more';
   static String workerRegister(String step) => '/w/profile/register/$step';
   static const String workerSubmit = '/w/profile/submit';
+  static const String workerAppeal = '/w/profile/appeal';
   static String workerEdit(String section) => '/w/profile/edit/$section';
 
   /// Pages about one's own data. Guests must sign in first.

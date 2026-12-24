@@ -1,0 +1,23 @@
+{
+  "requestId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "payload": {
+    "action": "save",
+    "phone": "+919800000003",
+    "displayName": "सुनील यादव",
+    "languages": [
+      "hi",
+      "bho"
+    ],
+    "whatsappPhone": null,
+    "serviceIds": [
+      "plumber"
+    ],
+    "experienceYears": 8,
+    "visitChargePaise": null,
+    "startingPricePaise": 15000,
+    "about": "",
+    "homeAreaId": "up_kushinagar_padrauna_padrauna_town",
+    "radiusKm": 5,
+    "hasAgreed": true
+  }
+}

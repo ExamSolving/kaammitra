@@ -118,10 +118,11 @@ This is the complete list. Other documents refer to these names.
 | `setWorkerAvailability` | Callable | Available, busy, off, pause | M07 |
 | `saveWorkerPhoto` | Callable | Checks a picture, removes metadata, makes a thumbnail | M07 |
 | `deleteWorkerPhoto` | Callable | Removes a work photo and its files | M07 |
-| `reviewWorkerApplication` | Callable, staff | Approve, request changes, reject | M08 |
-| `setWorkerAccountStatus` | Callable, staff | Suspend, reinstate, ban | M08 |
+| `reviewWorkerApplication` | Callable, staff | Approve, request changes, reject; publish or refuse a later change | M08 |
+| `setWorkerAccountStatus` | Callable, staff | Suspend, reinstate, ban, refuse an appeal | M08 |
 | `requestReinstatement` | Callable | Worker appeal | M08 |
-| `createAssistedDraft` | Callable, staff | Draft profile to be claimed by phone number | M08 |
+| `createAssistedDraft` | Callable, staff | Prepares or deletes a profile for a phone number | M08 |
+| `claimAssistedDraft` | Callable | The login with this number takes it over as a draft | M08 |
 | `getWorkerContact` | Callable | Returns the phone number and records the contact | M09 |
 | `syncWorkerListing` | Firestore trigger | Rebuilds search keys and listing state | M09 |
 | `refreshRankScores` | Scheduled, nightly | Recalculates ranking | M09 |

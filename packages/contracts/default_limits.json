@@ -35,6 +35,10 @@
     "max": 30,
     "per": "day"
   },
+  "requestReinstatement": {
+    "max": 3,
+    "per": "day"
+  },
   "previewPromotion": {
     "max": 10,
     "per": "hour"

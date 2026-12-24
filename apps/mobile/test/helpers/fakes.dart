@@ -22,6 +22,7 @@ import 'package:kaammitra_mobile/features/customer_profile/domain/entities/addre
 import 'package:kaammitra_mobile/features/customer_profile/domain/repositories/address_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -430,6 +431,26 @@ class FakeWorkerRepository implements WorkerRepository {
   Stream<WorkerReview> watchReview(String uid) =>
       Stream<WorkerReview>.value(review);
 
+  PreparedProfile? prepared;
+  String? appealNote;
+
+  @override
+  Future<PreparedProfile?> getPrepared(String phone) async => prepared;
+
+  @override
+  Future<void> claimPrepared() => _change(
+    displayName: prepared?.displayName,
+    serviceIds: prepared?.serviceIds,
+    experienceYears: 8,
+    homeAreaId: 'padrauna',
+    radiusKm: 5,
+  );
+
+  @override
+  Future<void> appeal(String note) async {
+    appealNote = note;
+  }
+
   @override
   Future<String?> getWhatsappPhone(String uid) async => whatsappPhone;
 
@@ -468,6 +489,8 @@ class FakeWorkerRepository implements WorkerRepository {
       availableFrom: availableFrom,
       verification: verification ?? old?.verification ?? Verification.draft,
       isPaused: isPaused ?? old?.isPaused ?? false,
+      // Returning after a suspension is the same action as after a pause.
+      isBlocked: isPaused == null && (old?.isBlocked ?? false),
     );
     _profiles.add(profile);
     await Future<void>.delayed(const Duration(milliseconds: 50));

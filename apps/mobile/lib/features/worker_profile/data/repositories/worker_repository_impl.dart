@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_error_mapper.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_payloads.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_profile_model.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -16,6 +17,9 @@ typedef _Snapshot = DocumentSnapshot<Map<String, dynamic>>;
 
 class WorkerRepositoryImpl implements WorkerRepository {
   const WorkerRepositoryImpl(this._firestore, this._backend);
+
+  /// Without an answer the normal registration opens.
+  static const Duration _lookupTimeout = Duration(seconds: 6);
 
   /// A picture can take a while on a slow connection.
   static const Duration _uploadTimeout = Duration(minutes: 2);
@@ -162,6 +166,31 @@ class WorkerRepositoryImpl implements WorkerRepository {
   Future<void> submit({required String languageCode}) => _backend.call(
     'submitWorkerProfile',
     payload: WorkerPayloads.submit(languageCode: languageCode),
+  );
+
+  @override
+  Future<PreparedProfile?> getPrepared(String phone) async {
+    try {
+      final _Snapshot snapshot = await _firestore
+          .doc('assisted_drafts/$phone')
+          .get()
+          .timeout(_lookupTimeout);
+      final Map<String, dynamic>? data = snapshot.data();
+      return data == null
+          ? null
+          : WorkerProfileModel.preparedFromMap(data, now: DateTime.now());
+    } on Object catch (error) {
+      _rethrow(error);
+    }
+  }
+
+  @override
+  Future<void> claimPrepared() => _backend.call('claimAssistedDraft');
+
+  @override
+  Future<void> appeal(String note) => _backend.call(
+    'requestReinstatement',
+    payload: WorkerPayloads.appeal(note),
   );
 
   Future<bool> _save(Map<String, Object?> payload) async {

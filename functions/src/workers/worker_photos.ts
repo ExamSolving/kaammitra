@@ -3,8 +3,9 @@ import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { UserCallOptions } from "../core/secure_call.js";
 import { firebasePhotoFiles, makePhotos, type PhotoFiles } from "./photo_files.js";
+import { prepareQueue } from "./review_queue.js";
 import { WORKER_LIMITS } from "./worker_limits.js";
-import { readOwnWorker, workerRef } from "./worker_record.js";
+import { readOwnWorker, workerRef, type WorkerData } from "./worker_record.js";
 
 /** 3 MB as base64. The app sends about 200 KB. */
 const image = z.base64().min(100).max(4_200_000);
@@ -42,6 +43,11 @@ export const saveWorkerPhotoOptions = (files: PhotoFiles): UserCallOptions<typeo
       }
     }
 
+    const statusRef = db.doc(`workers/${uid}/private/status`);
+    const needsReview = input.purpose === "profile" && status === "approved";
+    const review = needsReview ? ((await tx.get(statusRef)).data() ?? {}) : {};
+    const saveQueue = needsReview ? await prepareQueue(context, uid, worker["homeAreaId"]) : null;
+
     const { full, thumb } = await makePhotos(Buffer.from(input.image, "base64"), input.purpose);
     // The same request always writes the same files, so running this block
     // again leaves nothing behind. Nobody can guess the request ID.
@@ -64,12 +70,18 @@ export const saveWorkerPhotoOptions = (files: PhotoFiles): UserCallOptions<typeo
     }
 
     const profilePhoto = { photoPath: photo.path, thumbPath: photo.thumbPath };
-    if (status === "approved") {
-      tx.set(
-        db.doc(`workers/${uid}/private/status`),
-        { pendingChanges: profilePhoto, updatedAt: now },
-        { merge: true },
-      );
+    if (saveQueue) {
+      const waiting = (review["pendingChanges"] ?? {}) as WorkerData;
+      const pendingChanges = { ...waiting, ...profilePhoto };
+      tx.update(statusRef, {
+        pendingChanges,
+        statusReasonCode: null,
+        messageToWorker: null,
+        updatedAt: now,
+      });
+      saveQueue(worker, { ...review, pendingChanges }, now);
+      // An earlier picture that nobody has looked at yet.
+      context.afterCommit(() => removeAll(files, [waiting["photoPath"], waiting["thumbPath"]]));
       return { photoId, isPending: true };
     }
     tx.update(workerRef(context), { ...profilePhoto, updatedAt: now });
@@ -104,7 +116,7 @@ export const deleteWorkerPhotoOptions = (
   },
 });
 
-async function removeAll(files: PhotoFiles, paths: unknown[]): Promise<void> {
+export async function removeAll(files: PhotoFiles, paths: unknown[]): Promise<void> {
   await Promise.all(
     paths.filter((path): path is string => typeof path === "string").map((path) => files.remove(path)),
   );

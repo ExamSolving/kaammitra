@@ -98,6 +98,8 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `workers/{id}` | Anyone if listed; owner; staff | None |
 | `workers/{id}/private/contact`, `status`, `entitlement` | Owner; staff | None |
 | `workers/{id}/private/verification` | Staff | None |
+| `worker_reviews/{id}` | Staff | None |
+| `assisted_drafts/{phone}` | Staff; the login with this number | None |
 | `workers/{id}/portfolio` | Anyone if visible; owner; staff | None |
 | `services`, `service_areas`, `app_config/public` | Anyone | None |
 | `enquiries`, `bookings` | Participants; staff | None |
@@ -126,6 +128,7 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | Path | Who can upload | Limits | Who can read |
 |---|---|---|---|
 | `workers/{uid}/profile/`, `portfolio/` | Functions | – | Public |
+| `held/{uid}/` | Functions, during a suspension | – | Nobody |
 | `enquiries/{enquiryId}/` | Functions | – | Participants; staff |
 | `reports/{reportId}/` | Functions | – | Staff |
 

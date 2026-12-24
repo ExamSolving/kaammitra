@@ -217,8 +217,8 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Screens | Worker status and appeal; admin queue, detail, checklist, assisted onboarding, suspend |
 | Features | Approve, request changes, reject, suspend, reinstate, ban, pending changes, claim a draft by OTP |
 | App files and folders | `features/worker_profile/`; admin `features/workers/` |
-| Firebase collections | `workers`, `workers/private`, `admin_users`, `audit_logs` |
-| Cloud Functions | `reviewWorkerApplication`, `setWorkerAccountStatus`, `requestReinstatement`, `createAssistedDraft` |
+| Firebase collections | `workers`, `workers/private`, `worker_reviews`, `assisted_drafts`, `admin_users`, `audit_logs` |
+| Cloud Functions | `reviewWorkerApplication`, `setWorkerAccountStatus`, `requestReinstatement`, `createAssistedDraft`, `claimAssistedDraft` |
 | Depends on | M05, M07 |
 | Tests | Every state change allowed and refused; time limit for moderators; audit entry for each decision |
 | Definition of done | Staff approve a real test worker in the field and a suspension removes a listing within a minute |

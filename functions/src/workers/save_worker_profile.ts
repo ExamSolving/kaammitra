@@ -1,32 +1,27 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
 import { personName } from "../users/profile.js";
-import { WORKER_LIMITS } from "./worker_limits.js";
+import { prepareQueue } from "./review_queue.js";
+import {
+  areaChanges,
+  areaFields,
+  indianMobile,
+  languages,
+  servicesChanges,
+  servicesFields,
+  workFields,
+} from "./worker_fields.js";
 import {
   DAYS,
   newWorker,
+  newWorkerStatus,
   requireGoodStanding,
   workerRef,
   type WorkerData,
 } from "./worker_record.js";
 
-/** Seven or more digits in a row, also with spaces, dashes or Hindi digits. */
-const PHONE_LIKE = /(?:[0-9\u0966-\u096f][\s().-]*){7,}/;
-const LINK_LIKE = /@|https?:|www\.|\.com\b|\.in\b/i;
-
-/** Contact details belong only where showing them is recorded and limited. */
-const publicText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .refine((text) => !PHONE_LIKE.test(text) && !LINK_LIKE.test(text));
-
-/** Whole rupees in paise, at most ₹10,000. Null means "ask me". */
-const price = z.int().min(0).max(1_000_000).multipleOf(100).nullable();
 const clock = z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/);
 const hours = z.tuple([clock, clock]).refine(([from, to]) => from < to);
 
@@ -35,31 +30,13 @@ const profileInput = z.discriminatedUnion("section", [
   z.strictObject({
     section: z.literal("basics"),
     displayName: personName,
-    languages: z.array(z.enum(["hi", "bho", "en", "ur"])).min(1).max(4),
+    languages,
     /** Null when the worker does not use WhatsApp. */
-    whatsappPhone: z.string().regex(/^\+91[6-9][0-9]{9}$/).nullable(),
+    whatsappPhone: indianMobile.nullable(),
   }),
-  z.strictObject({
-    section: z.literal("services"),
-    /** The first one is the main service. */
-    serviceIds: z
-      .array(z.string().regex(/^[a-z][a-z0-9_]{2,40}$/))
-      .min(1)
-      .max(WORKER_LIMITS.services)
-      .refine((ids) => new Set(ids).size === ids.length),
-  }),
-  z.strictObject({
-    section: z.literal("work"),
-    experienceYears: z.int().min(0).max(60),
-    visitChargePaise: price,
-    startingPricePaise: price,
-    about: publicText(300),
-  }),
-  z.strictObject({
-    section: z.literal("area"),
-    homeAreaId: z.string().regex(/^[a-z]{2}(_[a-z0-9]+){1,8}$/).max(80),
-    radiusKm: z.int().min(1).max(WORKER_LIMITS.radiusKm),
-  }),
+  z.strictObject({ section: z.literal("services"), ...servicesFields }),
+  z.strictObject({ section: z.literal("work"), ...workFields }),
+  z.strictObject({ section: z.literal("area"), ...areaFields }),
   z.strictObject({
     section: z.literal("hours"),
     /** A missing day means closed. */
@@ -90,22 +67,21 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
       throw new AppError("permission-denied");
     }
 
+    const statusRef = db.doc(`workers/${uid}/private/status`);
+    const status = saved ? ((await tx.get(statusRef)).data() ?? {}) : {};
     const changes = await publicChanges(context, input);
     const { live, pending } = splitForReview(saved, changes);
+    const saveQueue = await prepareQueue(
+      context,
+      uid,
+      live["homeAreaId"] ?? saved?.["homeAreaId"] ?? null,
+    );
 
     if (saved) {
       tx.update(ref, { ...live, updatedAt: now });
     } else {
       tx.create(ref, { ...newWorker(now), ...live });
-      tx.create(db.doc(`workers/${uid}/private/status`), {
-        statusReasonCode: null,
-        messageToWorker: null,
-        appealNote: null,
-        appealStatus: null,
-        pendingChanges: {},
-        updatedAt: now,
-        schemaVersion: 1,
-      });
+      tx.create(statusRef, newWorkerStatus(now));
       tx.update(db.doc(`users/${uid}`), { hasWorkerProfile: true, updatedAt: now });
     }
     if (input.section === "basics") {
@@ -116,20 +92,25 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
         schemaVersion: 1,
       });
     }
-    const waiting = {
-      ...pending,
+    if (saved?.["verificationStatus"] === "approved") {
       // Going back to the approved value withdraws the waiting change.
-      ...(saved?.["verificationStatus"] === "approved" &&
-        Object.fromEntries(
-          REVIEWED.filter((field) => field in live).map((field) => [field, FieldValue.delete()]),
-        )),
-    };
-    if (Object.keys(waiting).length > 0) {
-      tx.set(
-        db.doc(`workers/${uid}/private/status`),
-        { pendingChanges: waiting, updatedAt: now },
-        { merge: true },
+      const waiting = Object.fromEntries(
+        Object.entries((status["pendingChanges"] ?? {}) as WorkerData).filter(
+          ([field]) => !(REVIEWED.includes(field) && field in live),
+        ),
       );
+      status["pendingChanges"] = { ...waiting, ...pending };
+      if (REVIEWED.some((field) => field in changes)) {
+        tx.update(statusRef, {
+          pendingChanges: status["pendingChanges"],
+          // An answer about an earlier change is no longer true.
+          ...(Object.keys(pending).length > 0 && { statusReasonCode: null, messageToWorker: null }),
+          updatedAt: now,
+        });
+      }
+    }
+    if (saved) {
+      saveQueue({ ...saved, ...live }, status, now);
     }
     return { isPending: Object.keys(pending).length > 0 };
   },
@@ -137,38 +118,20 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
 
 /** Turns a section into the fields of the public record. */
 async function publicChanges(
-  { db, tx }: CallContext<ProfileInput>,
+  context: CallContext<ProfileInput>,
   input: ProfileInput,
 ): Promise<WorkerData> {
   switch (input.section) {
     case "basics":
       return { displayName: input.displayName, languages: input.languages };
-    case "services": {
-      const services = await Promise.all(
-        input.serviceIds.map(async (id) => (await tx.get(db.doc(`services/${id}`))).data()),
-      );
-      if (services.some((service) => service?.["isActive"] !== true)) {
-        throw new AppError("invalid-input", { fields: ["serviceIds"] });
-      }
-      return { serviceIds: input.serviceIds, primaryServiceId: input.serviceIds[0] };
-    }
+    case "services":
+      return servicesChanges(context, input.serviceIds);
     case "work": {
       const { section: _, ...work } = input;
       return work;
     }
-    case "area": {
-      const area = (await tx.get(db.doc(`service_areas/${input.homeAreaId}`))).data();
-      if (area?.["type"] !== "locality" || area["isActive"] !== true) {
-        throw new AppError("invalid-input", { fields: ["homeAreaId"] });
-      }
-      return {
-        homeAreaId: input.homeAreaId,
-        homeAreaName: area["name"],
-        // The middle of the place. The worker's own address is never public.
-        centroid: area["centroid"],
-        radiusKm: input.radiusKm,
-      };
-    }
+    case "area":
+      return areaChanges(context, input);
     case "hours":
       return { workingHours: input.workingHours };
   }

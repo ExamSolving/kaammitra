@@ -29,6 +29,7 @@
 | `reviews` | – | R1 |
 | `reports` | – | R1 |
 | `support_tickets` | `messages` | R1 |
+| `worker_reviews`, `assisted_drafts` | – | R1 |
 | `admin_users` | – | R1 |
 | `audit_logs` | – | R1 |
 | `app_config` | – | R1 |
@@ -234,10 +235,17 @@ erDiagram
   3. `searchKeys` array-contains, `isListed`, `startingPricePaise` ascending
   4. `searchKeys` array-contains, `isListed`, `availability`, `rankScore` descending
   5. `featuredKeys` array-contains, `isListed`, `rankScore` descending
-  6. Admin: `verificationStatus` + `updatedAt`; `accountStatus` + `createdAt`
+  6. Admin: `verificationStatus` + `createdAt`; `accountStatus` + `createdAt`; `private.phone` across all workers
 - **Filters:** experience, minimum rating and verified are applied on the phone to the loaded page in the pilot. "Nearest" sorts loaded results by distance. Add indexes only when lists are long enough to need them.
 - **Permissions:** anyone with a valid app can read a document where `isListed` is true. The worker and staff can read it in any state. Function writes.
 - **Security:** no phone, exact address, identity data or plan details. Queries must include `isListed == true` or the rules reject them.
+
+**Work of staff**
+
+| Collection | Fields | Access |
+|---|---|---|
+| `worker_reviews/{uid}` | `kind` (`new`, `changes`, `appeal`), `displayName`, `serviceIds`, `homeAreaId`, `zoneId`, `since` | Staff read. Function writes |
+| `assisted_drafts/{phone}` | The fields of a profile, `phone`, `whatsappPhone`, `createdBy`, `expireAt` (30 days) | Staff read; the login with exactly this number reads its own. Function writes |
 
 Agreement to be listed is stored as `users/{uid}/consents/worker_listing_1`.
 
@@ -246,8 +254,8 @@ Agreement to be listed is stored as `users/{uid}/consents/worker_listing_1`.
 | Path | Purpose and fields | Access |
 |---|---|---|
 | `private/contact` | `phone`, `altPhone`, `whatsappPhone`, `address`, `geo` | Worker and staff with `workers.review` read. Function writes. Customers get the phone only through `getWorkerContact` |
-| `private/verification` | `idType`, `idSeenAt`, `checkedBy`, `checklist` (map), `method` (`in_person` or `video`), `notes`, `rejectionReason`, `submittedAt` | Staff with `workers.review`. The worker sees status and reason through `private/status` |
-| `private/status` | `statusReasonCode`, `messageToWorker`, `appealNote`, `appealStatus`, `pendingChanges` (map) | Worker and staff read. Function writes |
+| `private/verification` | `idType`, `idSeenAt`, `checkedBy`, `checklist` (map), `method` (`in_person` or `video`), `notes`, `rejectionReason`, `submittedAt`, `decidedAt`, `suspendedBy`, `suspendedByRole`, `suspendedAt`, `assistedBy` | Staff with `workers.review`. The worker sees status and reason through `private/status` |
+| `private/status` | `statusReasonCode` (see `worker_reasons.json`), `messageToWorker`, `suspendedUntil`, `wasPaused`, `appealNote`, `appealStatus` (`open`, `refused`), `appealDecidedAt`, `pendingChanges` (map) | Worker and staff read. Function writes |
 | `private/entitlement` | `planId`, `tier`, `validUntil`, `graceUntil`, `limits` (map), `source`, `updatedAt` | Worker and staff read. **Function only writes** |
 | `portfolio/{photoId}` | `path`, `thumbPath`, `serviceId`, `caption`, `status` (`processing`, `visible`, `hidden`, `removed`), `sortOrder` | Public if `visible`. Function writes |
 | `stats_daily/{yyyy-mm-dd}` | `views`, `contacts`, `enquiries`, `accepted` | Worker with analytics rights and staff read. Function writes |

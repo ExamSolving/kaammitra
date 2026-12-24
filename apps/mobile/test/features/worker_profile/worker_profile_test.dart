@@ -10,7 +10,12 @@ import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_payl
 import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_profile_model.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_labels.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations_en.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations_hi.dart';
 
 import '../../helpers/fakes.dart';
 
@@ -61,6 +66,69 @@ void main() {
     expect(
       WorkerPayloads.submit(languageCode: 'hi'),
       _payload('submit_worker_profile'),
+    );
+  });
+
+  test('an appeal looks exactly like the agreed sample', () {
+    expect(
+      WorkerPayloads.appeal(
+        'The customer cancelled on the phone. I have the call list.',
+      ),
+      _payload('request_reinstatement'),
+    );
+  });
+
+  test('every reason of staff has a text in both languages', () {
+    for (final AppLocalizations l10n in <AppLocalizations>[
+      AppLocalizationsEn(),
+      AppLocalizationsHi(),
+    ]) {
+      for (final Object? codes in _contract('worker_reasons').values) {
+        for (final Object? code in codes! as List<Object?>) {
+          expect(
+            reasonText(l10n, code as String?),
+            code == 'other' ? isNull : isNotEmpty,
+            reason: code,
+          );
+        }
+      }
+    }
+  });
+
+  test('the answer of staff is read, with the waiting times', () {
+    final WorkerReview review =
+        WorkerProfileModel.reviewFromMap(<String, Object?>{
+          'statusReasonCode': 'no_show',
+          'messageToWorker': null,
+          'pendingChanges': <String, Object?>{},
+          'suspendedUntil': Timestamp.fromDate(DateTime(2027, 1, 20)),
+          'appealStatus': 'refused',
+          'appealDecidedAt': Timestamp.fromDate(DateTime(2027)),
+        });
+    expect(review.hasPendingChanges, isFalse);
+    expect(review.hasServed(DateTime(2027, 1, 19)), isFalse);
+    expect(review.hasServed(DateTime(2027, 1, 20)), isTrue);
+    expect(review.canAppeal(DateTime(2027, 1, 30)), isFalse);
+    expect(review.canAppeal(DateTime(2027, 2)), isTrue);
+    expect(const WorkerReview().hasServed(DateTime(2099)), isFalse);
+  });
+
+  test('a prepared profile that has expired is not offered', () {
+    final Map<String, Object?> data = <String, Object?>{
+      'displayName': 'Sunil',
+      'serviceIds': <Object?>['plumber'],
+      'expireAt': Timestamp.fromDate(DateTime(2027, 2)),
+    };
+    expect(
+      WorkerProfileModel.preparedFromMap(
+        data,
+        now: DateTime(2027),
+      )?.displayName,
+      'Sunil',
+    );
+    expect(
+      WorkerProfileModel.preparedFromMap(data, now: DateTime(2027, 2)),
+      isNull,
     );
   });
 

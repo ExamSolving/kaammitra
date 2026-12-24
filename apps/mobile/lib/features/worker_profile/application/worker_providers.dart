@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -76,3 +78,17 @@ final ownWhatsappProvider = FutureProvider.autoDispose.family<String?, String>(
   (ref, String uid) =>
       ref.watch(workerRepositoryProvider).getWhatsappPhone(uid),
 );
+
+/// Null when staff have not prepared anything for this phone number.
+final preparedProfileProvider = FutureProvider.autoDispose<PreparedProfile?>((
+  ref,
+) async {
+  final String? phone = ref.watch(
+    authUserProvider.select(
+      (AsyncValue<AuthUser?> login) => login.value?.phone,
+    ),
+  );
+  return phone == null || phone.isEmpty
+      ? null
+      : ref.watch(workerRepositoryProvider).getPrepared(phone);
+});

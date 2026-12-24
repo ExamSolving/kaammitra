@@ -4,6 +4,12 @@ type Data = Record<string, unknown>;
 interface FakeRef {
   path: string;
 }
+interface FakeQuery {
+  name: string;
+  field: string;
+  value: unknown;
+  max: number;
+}
 
 /**
  * A small in-memory stand-in for the parts of Firestore the core uses. It keeps
@@ -27,16 +33,28 @@ export class FakeFirestore {
   }
 
   collection(name: string) {
-    return { doc: () => this.doc(`${name}/auto${++this.nextId}`) };
+    return {
+      doc: () => this.doc(`${name}/auto${++this.nextId}`),
+      where: (field: string, _is: "==", value: unknown) => ({
+        limit: (max: number): FakeQuery => ({ name, field, value, max }),
+      }),
+    };
   }
 
   async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {
     for (let attempt = 1; ; attempt += 1) {
       const writes = new Map<string, Data | null>();
       const tx = {
-        get: async (ref: FakeRef) => {
+        get: async (ref: FakeRef | FakeQuery) => {
           if (writes.size > 0) {
             throw new Error("Firestore needs all reads before writes.");
+          }
+          if ("field" in ref) {
+            const docs = [...this.docs]
+              .filter(([path, data]) => path.split("/")[0] === ref.name && path.split("/").length === 2 && data[ref.field] === ref.value)
+              .slice(0, ref.max)
+              .map(([path, data]) => ({ id: path.split("/")[1], data: () => structuredClone(data) }));
+            return { docs };
           }
           const data = this.docs.get(ref.path);
           return { data: () => (data ? structuredClone(data) : undefined) };

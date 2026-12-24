@@ -3,7 +3,9 @@ import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
@@ -19,6 +21,13 @@ const WorkerProfile _complete = WorkerProfile(
   homeAreaId: 'padrauna',
   radiusKm: 5,
   verification: Verification.approved,
+);
+
+const WorkerProfile _suspended = WorkerProfile(
+  uid: 'u1',
+  displayName: 'Ramesh Kumar',
+  verification: Verification.approved,
+  isBlocked: true,
 );
 
 void main() {
@@ -195,6 +204,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(workers.profile?.isPaused, isTrue);
     expect(find.text('Your profile is hidden.'), findsOneWidget);
+  });
+
+  testWidgets('a prepared profile is taken over and continues with the photo', (
+    tester,
+  ) async {
+    final FakeWorkerRepository workers = FakeWorkerRepository()
+      ..prepared = const PreparedProfile(
+        displayName: 'Sunil Yadav',
+        serviceIds: <String>['plumber'],
+      );
+    await openProfile(tester, workers);
+    expect(find.text('Sunil Yadav'), findsOneWidget);
+    await tapText(tester, 'Check my profile');
+    await tapText(tester, 'Continue registration');
+    expect(find.text('Step 5 of 6'), findsOneWidget);
+  });
+
+  testWidgets('the worker reads what staff want to have changed', (
+    tester,
+  ) async {
+    final FakeWorkerRepository workers =
+        FakeWorkerRepository(
+            profile: const WorkerProfile(
+              uid: 'u1',
+              displayName: 'Ramesh Kumar',
+              verification: Verification.changesRequested,
+            ),
+          )
+          ..review = const WorkerReview(
+            reasonCode: 'photo_unclear',
+            message: 'Please take it outside',
+          );
+    await openProfile(tester, workers);
+    expect(
+      find.text('Your photo is not clear\nPlease take it outside'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a suspended worker sees the reason and can appeal', (
+    tester,
+  ) async {
+    final FakeWorkerRepository workers = FakeWorkerRepository(
+      profile: _suspended,
+    )..review = const WorkerReview(reasonCode: 'complaint');
+    await openProfile(tester, workers);
+    expect(find.text('A customer complained'), findsOneWidget);
+    // Nothing can be changed meanwhile.
+    expect(find.text('Working hours'), findsNothing);
+
+    await tapText(tester, 'Ask us to check again');
+    await tapText(tester, 'Send');
+    expect(find.text('Write at least a short sentence'), findsOneWidget);
+    await tester.enterText(field('appeal'), 'The customer cancelled by phone');
+    await tapText(tester, 'Send');
+    expect(workers.appealNote, 'The customer cancelled by phone');
+    expect(find.text('A customer complained'), findsOneWidget);
+  });
+
+  testWidgets('after the last day the worker returns alone', (tester) async {
+    final FakeWorkerRepository workers =
+        FakeWorkerRepository(profile: _suspended)
+          ..review = WorkerReview(
+            reasonCode: 'no_show',
+            suspendedUntil: DateTime(2020),
+          );
+    await openProfile(tester, workers);
+    expect(find.text('Ask us to check again'), findsNothing);
+    await tapText(tester, 'Show my profile again');
+    expect(workers.profile?.isBlocked, isFalse);
+    expect(find.text('Your profile is approved'), findsOneWidget);
   });
 
   testWidgets('a guest signs in before registering', (tester) async {

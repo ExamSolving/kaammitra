@@ -5,6 +5,9 @@ import { AppError } from "../core/errors.js";
 export interface PhotoFiles {
   save(path: string, content: Buffer): Promise<void>;
   remove(path: string): Promise<void>;
+  /** Nobody can open the worker's pictures until `show`. */
+  hide(workerId: string): Promise<void>;
+  show(workerId: string): Promise<void>;
 }
 
 /** The same bucket as in the app's google-services.json. */
@@ -25,7 +28,20 @@ export const firebasePhotoFiles: PhotoFiles = {
   async remove(path) {
     await bucket().file(path).delete({ ignoreNotFound: true });
   },
+  hide: (workerId) => moveAll(`workers/${workerId}/`, `held/${workerId}/`),
+  show: (workerId) => moveAll(`held/${workerId}/`, `workers/${workerId}/`),
 };
+
+/** Moves a folder. Running it again finishes what was interrupted. */
+async function moveAll(from: string, to: string): Promise<void> {
+  const [files] = await bucket().getFiles({ prefix: from });
+  await Promise.all(
+    files.map(async (file) => {
+      await file.copy(bucket().file(to + file.name.slice(from.length)));
+      await file.delete({ ignoreNotFound: true });
+    }),
+  );
+}
 
 export type PhotoPurpose = "profile" | "portfolio";
 

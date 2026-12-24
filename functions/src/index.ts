@@ -25,6 +25,12 @@ export { submitWorkerProfile } from "./workers/submit_worker_profile.js";
 export { setWorkerAvailability } from "./workers/set_worker_availability.js";
 export { deleteWorkerPhoto, saveWorkerPhoto } from "./workers/worker_photos.js";
 
+// M08: checking, suspension and prepared profiles
+export { reviewWorkerApplication } from "./workers/review_worker_application.js";
+export { setWorkerAccountStatus } from "./workers/set_worker_account_status.js";
+export { requestReinstatement } from "./workers/request_reinstatement.js";
+export { claimAssistedDraft, createAssistedDraft } from "./workers/assisted_drafts.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

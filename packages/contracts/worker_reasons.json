@@ -1,0 +1,12 @@
+{
+  "review": [
+    "photo_unclear",
+    "name_wrong",
+    "services_unclear",
+    "not_reachable",
+    "identity_missing",
+    "outside_area",
+    "other"
+  ],
+  "account": ["complaint", "no_show", "unsafe", "fake_details", "other"]
+}

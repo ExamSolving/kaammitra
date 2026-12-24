@@ -353,5 +353,36 @@
   "workerPauseTitle": "Hide your profile?",
   "workerPauseBody": "Customers cannot find you until you show it again. Nothing is deleted.",
   "workerPaused": "Your profile is hidden.",
-  "workerResume": "Show my profile again"
+  "workerResume": "Show my profile again",
+  "workerPreparedTitle": "We prepared your profile",
+  "workerPreparedBody": "Our team wrote this down with you. Check it, add your photo and send it.",
+  "workerPreparedUse": "Check my profile",
+  "workerChangeRefused": "Your last change was not accepted. The old version stays.",
+  "workerSuspendedUntil": "Customers cannot see you until {date}. After that you can return yourself.",
+  "@workerSuspendedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerSuspendedOpen": "Customers cannot see you until our team decides again.",
+  "workerServed": "The time is over. You can return now.",
+  "workerAppeal": "Ask us to check again",
+  "workerAppealBody": "Tell us what happened. A team member will read it.",
+  "workerAppealLabel": "What happened?",
+  "workerAppealError": "Write at least a short sentence",
+  "workerAppealSend": "Send",
+  "workerAppealOpen": "We have your request and are checking it.",
+  "workerAppealRefused": "We checked your request. The decision stays. You can ask again after 30 days.",
+  "reasonPhotoUnclear": "Your photo is not clear",
+  "reasonNameWrong": "The name is not the one on your ID",
+  "reasonServicesUnclear": "The chosen work does not fit your experience",
+  "reasonNotReachable": "We could not reach you by phone",
+  "reasonIdentityMissing": "We have not seen an ID yet",
+  "reasonOutsideArea": "Your place is outside our area for now",
+  "reasonComplaint": "A customer complained",
+  "reasonNoShow": "You did not come to agreed jobs",
+  "reasonUnsafe": "Unsafe behaviour was reported",
+  "reasonFakeDetails": "Some details are not true"
 }

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -53,9 +54,36 @@ abstract final class WorkerProfileModel {
         serviceId: _text(data['serviceId']) ?? '',
       );
 
+  /// The same as in functions/src/workers/request_reinstatement.ts.
+  static const Duration _appealPause = Duration(days: 30);
+
+  /// Null when it has expired; deleting it can take a day longer.
+  static PreparedProfile? preparedFromMap(
+    Map<String, Object?> data, {
+    required DateTime now,
+  }) {
+    final Object? expireAt = data['expireAt'];
+    return expireAt is Timestamp && expireAt.toDate().isAfter(now)
+        ? PreparedProfile(
+            displayName: _text(data['displayName']) ?? '',
+            serviceIds: _texts(data['serviceIds']),
+          )
+        : null;
+  }
+
   static WorkerReview reviewFromMap(Map<String, Object?>? data) {
     final Object? pending = data?['pendingChanges'];
+    final Object? suspendedUntil = data?['suspendedUntil'];
+    final Object? appealDecidedAt = data?['appealDecidedAt'];
     return WorkerReview(
+      reasonCode: _text(data?['statusReasonCode']),
+      suspendedUntil: suspendedUntil is Timestamp
+          ? suspendedUntil.toDate()
+          : null,
+      appeal: Appeal.values.asNameMap()[data?['appealStatus']],
+      appealAgainFrom: appealDecidedAt is Timestamp
+          ? appealDecidedAt.toDate().add(_appealPause)
+          : null,
       message: _text(data?['messageToWorker']),
       hasPendingChanges: pending is Map<Object?, Object?> && pending.isNotEmpty,
     );

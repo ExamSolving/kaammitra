@@ -11,6 +11,8 @@ import { AuditTable } from "./audit/audit_table";
 import { useAreas, useServices } from "./catalogue/api";
 import { useStaffList } from "./staff/api";
 import { useStaff } from "./staff_auth/session";
+import { useQueue } from "./workers/api";
+import { isLate, looksAfter } from "./workers/worker";
 
 const text = en.home;
 
@@ -33,12 +35,15 @@ export function HomeScreen() {
           </Link>
         </Message>
       )}
-      {canEdit && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Count href="/services" label={text.services} items={services.data} error={services.error} />
-          <Count href="/localities" label={text.localities} items={areas.data?.localities} error={areas.error} />
-        </div>
-      )}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Waiting />
+        {canEdit && (
+          <>
+            <Count href="/services" label={text.services} items={services.data} error={services.error} />
+            <Count href="/localities" label={text.localities} items={areas.data?.localities} error={areas.error} />
+          </>
+        )}
+      </div>
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xl text-navy">{text.recent}</h2>
@@ -49,6 +54,26 @@ export function HomeScreen() {
         <AuditTable entries={log.data} error={log.error} onRetry={() => void log.refetch()} />
       </section>
     </Page>
+  );
+}
+
+const CARD = "rounded-xl border border-border bg-surface p-5 shadow-card transition hover:border-primary";
+
+function Waiting() {
+  const me = useStaff();
+  const queue = useQueue();
+  const mine = queue.data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  const late = mine?.filter(({ since }) => isLate(since)).length ?? 0;
+  return (
+    <Link href="/workers" className={CARD}>
+      <span className="font-medium text-ink-muted">{text.waiting}</span>
+      <span className="my-1 block font-display text-4xl font-semibold text-navy">{mine?.length ?? "–"}</span>
+      <span className={`text-sm ${queue.error || late ? "text-warning-text" : "text-success"}`}>
+        {queue.error
+          ? errorMessage(queue.error)
+          : mine && (mine.length === 0 ? text.waitingNone : late ? text.waitingLate(late) : text.waitingInTime)}
+      </span>
+    </Link>
   );
 }
 
@@ -67,7 +92,7 @@ function Count({
   return (
     <Link
       href={href}
-      className="rounded-xl border border-border bg-surface p-5 shadow-card transition hover:border-primary"
+      className={CARD}
     >
       <span className="font-medium text-ink-muted">{label}</span>
       <span className="my-1 block font-display text-4xl font-semibold text-navy">

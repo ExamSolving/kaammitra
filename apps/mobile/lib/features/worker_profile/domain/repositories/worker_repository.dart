@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -57,4 +58,13 @@ abstract interface class WorkerRepository {
 
   /// Sends the profile to staff. The worker must have agreed.
   Future<void> submit({required String languageCode});
+
+  /// A profile that staff prepared for this phone number, or null.
+  Future<PreparedProfile?> getPrepared(String phone);
+
+  /// Turns the prepared profile into the worker's own draft.
+  Future<void> claimPrepared();
+
+  /// Asks staff to look at a suspension again.
+  Future<void> appeal(String note);
 }

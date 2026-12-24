@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { GeoPoint, getFirestore } from "firebase-admin/firestore";
+import { GeoPoint, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { geohash } from "../catalogue/geohash.js";
 import { DEFAULT_LIMITS } from "../core/settings.js";
+import { prepareQueue } from "../workers/review_queue.js";
 
 /** Staff logins for the local emulator only. They exist nowhere else. */
 const LOCAL_PASSWORD = "kaammitra-local";
@@ -20,6 +21,19 @@ function readSeed(name: string): SeedItem[] {
   return JSON.parse(readFileSync(path, "utf8")) as SeedItem[];
 }
 
+/** Local workers that were sent before module M08 existed. */
+async function fillReviewQueue(db: Firestore): Promise<void> {
+  const { docs } = await db.collection("workers").where("verificationStatus", "==", "submitted").get();
+  for (const { id, ref } of docs) {
+    await db.runTransaction(async (tx) => {
+      const worker = (await tx.get(ref)).data() ?? {};
+      const status = (await tx.get(ref.collection("private").doc("status"))).data() ?? {};
+      const saveQueue = await prepareQueue({ db, tx }, id, worker["homeAreaId"]);
+      saveQueue(worker, status, new Date());
+    });
+  }
+}
+
 /** Fills the local emulator with invented data. It refuses to run elsewhere. */
 async function seed(): Promise<void> {
   if (!process.env["FIRESTORE_EMULATOR_HOST"] || !process.env["FIREBASE_AUTH_EMULATOR_HOST"]) {
@@ -28,6 +42,7 @@ async function seed(): Promise<void> {
   initializeApp({ projectId: process.env["GCLOUD_PROJECT"] ?? "demo-kaammitra" });
   const db = getFirestore();
   if ((await db.doc("app_config/public").get()).exists) {
+    await fillReviewQueue(db);
     console.log("Your earlier local data is loaded. Add --fresh to start again.");
     return;
   }
