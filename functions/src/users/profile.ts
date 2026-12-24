@@ -57,6 +57,7 @@ export const bootstrapUserOptions: UserCallOptions<typeof bootstrapInput> = {
       language: input.language,
       activeMode: input.activeMode,
       homeAreaId: null,
+      defaultAddressId: null,
       hasWorkerProfile: false,
       accountStatus: "active",
       marketingOptIn: false,

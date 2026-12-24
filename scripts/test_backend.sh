@@ -62,6 +62,8 @@ if [[ "${1:-}" == "--serve" ]]; then
   sed 's#firebase/firestore.rules#firebase/firestore.local.rules#' firebase.json > firebase.local.json
   # What you enter is saved here when you stop with Ctrl+C.
   DATA=".emulator_data"
+  # Left behind when Ctrl+C is pressed twice while saving.
+  rm -rf firebase-export-*
   if [[ "${2:-}" == "--fresh" ]]; then
     rm -rf "$DATA"
   fi

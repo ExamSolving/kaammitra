@@ -4,6 +4,8 @@ abstract final class UserProfileModel {
   static UserProfile fromMap(String uid, Map<String, Object?> data) {
     final Object? name = data['displayName'];
     final Object? accepted = data['acceptedVersions'];
+    final Object? homeAreaId = data['homeAreaId'];
+    final Object? defaultAddressId = data['defaultAddressId'];
     int version(String id) {
       final Object? value = accepted is Map<Object?, Object?>
           ? accepted[id]
@@ -17,6 +19,9 @@ abstract final class UserProfileModel {
       isActive: data['accountStatus'] == 'active',
       privacyVersion: version('privacy'),
       termsVersion: version('terms'),
+      homeAreaId: homeAreaId is String ? homeAreaId : null,
+      defaultAddressId: defaultAddressId is String ? defaultAddressId : null,
+      marketingOptIn: data['marketingOptIn'] == true,
     );
   }
 

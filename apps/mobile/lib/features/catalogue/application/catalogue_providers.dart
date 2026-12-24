@@ -27,3 +27,18 @@ final activeAreasProvider = FutureProvider<List<ServiceArea>>(
       .watch(catalogueRepositoryProvider)
       .getActiveAreas(version: ref.watch(_catalogueVersionProvider)),
 );
+
+/// Null while loading and when the place is no longer served.
+final areaByIdProvider = Provider.autoDispose.family<ServiceArea?, String>((
+  ref,
+  String id,
+) {
+  final List<ServiceArea> areas =
+      ref.watch(activeAreasProvider).value ?? const <ServiceArea>[];
+  for (final ServiceArea area in areas) {
+    if (area.id == id) {
+      return area;
+    }
+  }
+  return null;
+});

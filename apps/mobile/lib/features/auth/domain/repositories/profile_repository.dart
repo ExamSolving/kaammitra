@@ -1,3 +1,4 @@
+import 'package:kaammitra_mobile/core/utils/save_status.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 
 /// Every method throws an `AppFailure` on error.
@@ -25,5 +26,13 @@ abstract interface class ProfileRepository {
     String uid, {
     required String languageCode,
     required String activeMode,
+  });
+
+  /// Changes only the values that are given.
+  Future<SaveStatus> updateDetails(
+    String uid, {
+    String? displayName,
+    String? homeAreaId,
+    bool? marketingOptIn,
   });
 }

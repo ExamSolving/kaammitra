@@ -13,6 +13,34 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
 
+    // The same rule as in functions/src/users/profile.ts: letters of any
+    // script, so nobody can publish a phone number or link as a name.
+    function isName(value) {
+      return value is string && value.size() >= 2 && value.size() <= 60
+        && value.matches("^[\\p{L}\\p{M}][\\p{L}\\p{M} .'\\x{200c}\\x{200d}-]*$");
+    }
+    function isAreaId(value) {
+      return value is string && value.size() <= 80
+        && value.matches('^[a-z]{2}(_[a-z0-9]+){1,8}$');
+    }
+    function isAreaIdOrNull(value) {
+      return value == null || isAreaId(value);
+    }
+    function isAddress(data) {
+      return data.keys().hasAll(['label', 'line1', 'landmark', 'areaId', 'pincode',
+               'geo', 'updatedAt', 'schemaVersion'])
+        && data.keys().hasOnly(['label', 'line1', 'landmark', 'areaId', 'pincode',
+             'geo', 'updatedAt', 'schemaVersion'])
+        && data.label in ['home', 'work', 'other']
+        && data.line1 is string && data.line1.size() >= 3 && data.line1.size() <= 120
+        && data.landmark is string && data.landmark.size() <= 80
+        && isAreaId(data.areaId)
+        && data.pincode is string && data.pincode.matches('^[1-9][0-9]{5}$')
+        && (data.geo == null || data.geo is latlng)
+        && data.updatedAt == request.time
+        && data.schemaVersion == 1;
+    }
+
     // The authenticator app was used for this login. scripts/test_backend.sh
     // skips this check on the local emulator, which has no authenticator.
     function usedSecondFactor() {
@@ -65,10 +93,26 @@ service cloud.firestore {
       // own display preferences, and nothing that affects trust or money.
       allow update: if isOwner(uid)
         && resource.data.accountStatus == 'active'
-        && changesOnly(['language', 'activeMode', 'updatedAt'])
+        && changesOnly(['displayName', 'language', 'activeMode', 'homeAreaId',
+             'defaultAddressId', 'marketingOptIn', 'updatedAt'])
+        && isName(request.resource.data.displayName)
         && request.resource.data.language in ['hi', 'en']
         && request.resource.data.activeMode in ['customer', 'worker']
+        && isAreaIdOrNull(request.resource.data.get('homeAreaId', null))
+        && request.resource.data.get('defaultAddressId', null)
+             in [null, '1', '2', '3', '4', '5']
+        && request.resource.data.get('marketingOptIn', false) is bool
         && request.resource.data.updatedAt == request.time;
+
+      // Rules cannot count documents. The five fixed IDs are the limit. Staff
+      // cannot open addresses, and a worker gets a copy only after accepting.
+      match /addresses/{slot} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && slot in ['1', '2', '3', '4', '5']
+          && get(/databases/$(database)/documents/users/$(uid)).data.accountStatus == 'active'
+          && isAddress(request.resource.data);
+      }
 
       match /consents/{consentId} {
         allow read: if isOwner(uid);

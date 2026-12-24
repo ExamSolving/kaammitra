@@ -30,7 +30,9 @@ class CatalogueRepositoryImpl implements CatalogueRepository {
       version,
       ServiceCategoryModel.fromMap,
     );
-    return services.where((ServiceCategory service) => service.isActive).toList()
+    return services
+        .where((ServiceCategory service) => service.isActive)
+        .toList()
       ..sort(
         (ServiceCategory a, ServiceCategory b) =>
             a.sortOrder.compareTo(b.sortOrder),

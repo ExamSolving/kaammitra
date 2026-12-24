@@ -27,9 +27,7 @@ class IndianPhone {
 
   /// Shows a number as "+91 98000 00001".
   static String format(String e164) {
-    final Match? match = RegExp(
-      r'^\+91([0-9]{5})([0-9]{5})$',
-    ).firstMatch(e164);
+    final Match? match = RegExp(r'^\+91([0-9]{5})([0-9]{5})$').firstMatch(e164);
     return match == null ? e164 : '+91 ${match[1]} ${match[2]}';
   }
 }

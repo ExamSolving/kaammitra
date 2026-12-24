@@ -28,6 +28,8 @@ bash scripts/deploy_admin.sh
 | [ ] A changed or copied app is refused | M02 | Same |
 | [ ] The app shows a new catalogue after a change in the portal | M04 | Test it with a real phone |
 | [ ] Approximate location works outdoors in Padrauna | M04 | Needs a real phone there |
+| [ ] "Add exact location" is correct within about 20 m at three houses; it also behaves well with only approximate permission | M06 | Needs real GPS |
+| [ ] An address saved without internet arrives later | M06 | Test with airplane mode |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

@@ -18,8 +18,13 @@ import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_screen.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/login_screen.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/welcome_screen.dart';
+import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
+import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/area_picker_screen.dart';
 import 'package:kaammitra_mobile/features/customer_home/presentation/customer_home_screen.dart';
+import 'package:kaammitra_mobile/features/customer_profile/presentation/address_form_screen.dart';
+import 'package:kaammitra_mobile/features/customer_profile/presentation/address_list_screen.dart';
+import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_name_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,8 +71,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AppRoutes.customerHome,
             Builder(
               builder: (BuildContext context) => CustomerHomeScreen(
-                onChooseArea: () =>
-                    unawaited(context.push<void>(AppRoutes.area)),
+                onChooseArea: () => unawaited(_chooseHomeArea(context, ref)),
               ),
             ),
           ),
@@ -85,6 +89,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               title: (AppLocalizations l10n) => l10n.navProfile,
               location: AppRoutes.customerProfile,
             ),
+            routes: _customerProfileRoutes,
           ),
         ],
       ),
@@ -127,12 +132,60 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-StatefulShellBranch _branch(String path, Widget screen) {
+Future<ServiceArea?> _chooseArea(BuildContext context, String? selectedId) =>
+    context.push<ServiceArea>(AppRoutes.chooseArea(selectedId));
+
+/// The place for searching workers, remembered on this phone.
+Future<void> _chooseHomeArea(BuildContext context, Ref ref) async {
+  final ServiceArea? area = await _chooseArea(
+    context,
+    ref.read(selectedAreaIdProvider),
+  );
+  if (area != null) {
+    ref.read(selectedAreaIdProvider.notifier).select(area);
+  }
+}
+
+final List<RouteBase> _customerProfileRoutes = <RouteBase>[
+  GoRoute(
+    path: 'name',
+    builder: (BuildContext context, GoRouterState state) =>
+        EditNameScreen(onDone: () => context.pop()),
+  ),
+  GoRoute(
+    path: 'addresses',
+    builder: (BuildContext context, GoRouterState state) => AddressListScreen(
+      onAdd: () => context.go(AppRoutes.newAddress),
+      onEdit: (String id) => context.go(AppRoutes.editAddress(id)),
+      onBack: () => context.pop(),
+    ),
+    routes: <RouteBase>[
+      for (final String path in <String>['new', ':id'])
+        GoRoute(
+          path: path,
+          builder: (BuildContext context, GoRouterState state) =>
+              AddressFormScreen(
+                addressId: state.pathParameters['id'],
+                onChooseArea: (String? selectedId) =>
+                    _chooseArea(context, selectedId),
+                onDone: () => context.pop(),
+              ),
+        ),
+    ],
+  ),
+];
+
+StatefulShellBranch _branch(
+  String path,
+  Widget screen, {
+  List<RouteBase> routes = const <RouteBase>[],
+}) {
   return StatefulShellBranch(
     routes: <RouteBase>[
       GoRoute(
         path: path,
         builder: (BuildContext context, GoRouterState state) => screen,
+        routes: routes,
       ),
     ],
   );
@@ -171,6 +224,7 @@ List<RouteBase> _accountRoutes(Ref ref) {
       builder: (BuildContext context, GoRouterState state) => WelcomeScreen(
         activeMode: ref.read(appPreferencesProvider).mode.name,
         onOpenNotice: (String id) => openNotice(context, id),
+        onChooseArea: () => unawaited(_chooseHomeArea(context, ref)),
       ),
     ),
     GoRoute(
@@ -190,18 +244,17 @@ List<RouteBase> _accountRoutes(Ref ref) {
     GoRoute(
       path: AppRoutes.area,
       builder: (BuildContext context, GoRouterState state) => AreaPickerScreen(
-        onDone: () => context.canPop()
-            ? context.pop()
-            : context.go(AppRoutes.start),
+        selectedId: state.uri.queryParameters['selected'],
+        onDone: (ServiceArea? area) =>
+            context.canPop() ? context.pop(area) : context.go(AppRoutes.start),
       ),
     ),
     GoRoute(
       path: '${AppRoutes.legalPrefix}:id',
       builder: (BuildContext context, GoRouterState state) => LegalScreen(
         noticeId: state.pathParameters['id']!,
-        onBack: () => context.canPop()
-            ? context.pop()
-            : context.go(AppRoutes.start),
+        onBack: () =>
+            context.canPop() ? context.pop() : context.go(AppRoutes.start),
       ),
     ),
   ];

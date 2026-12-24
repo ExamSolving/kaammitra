@@ -79,10 +79,15 @@ void main() {
   });
 
   test('login errors have clear meanings', () {
-    expect(mapAuthErrorCode('invalid-verification-code'),
-        isA<WrongCodeFailure>());
+    expect(
+      mapAuthErrorCode('invalid-verification-code'),
+      isA<WrongCodeFailure>(),
+    );
     expect(mapAuthErrorCode('session-expired'), isA<CodeExpiredFailure>());
-    expect(mapAuthErrorCode('too-many-requests'), isA<TooManyRequestsFailure>());
+    expect(
+      mapAuthErrorCode('too-many-requests'),
+      isA<TooManyRequestsFailure>(),
+    );
     expect(mapAuthErrorCode('operation-not-allowed'), isA<UnexpectedFailure>());
   });
 

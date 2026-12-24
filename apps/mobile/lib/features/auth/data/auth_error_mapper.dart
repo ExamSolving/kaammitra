@@ -11,9 +11,8 @@ AppFailure mapAuthError(Object error) {
 
 AppFailure mapAuthErrorCode(String code) {
   return switch (code) {
-    'invalid-phone-number' || 'missing-phone-number' => InvalidPhoneFailure(
-      code,
-    ),
+    'invalid-phone-number' ||
+    'missing-phone-number' => InvalidPhoneFailure(code),
     'invalid-verification-code' ||
     'missing-verification-code' => WrongCodeFailure(code),
     'session-expired' ||

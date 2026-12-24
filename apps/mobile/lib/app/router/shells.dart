@@ -85,8 +85,10 @@ class _ShellScaffold extends StatelessWidget {
         child: NavigationBar(
           selectedIndex: shell.currentIndex,
           // Tapping the open tab again returns to its first page.
-          onDestinationSelected: (int index) =>
-              shell.goBranch(index, initialLocation: index == shell.currentIndex),
+          onDestinationSelected: (int index) => shell.goBranch(
+            index,
+            initialLocation: index == shell.currentIndex,
+          ),
           destinations: destinations,
         ),
       ),

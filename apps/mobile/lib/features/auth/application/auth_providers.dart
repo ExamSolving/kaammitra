@@ -46,3 +46,11 @@ final sessionProvider = Provider<Session>((ref) {
   }
   return SignedInSession(user: user, profile: profile.value);
 });
+
+/// Null for guests, while loading, and before the profile is completed.
+final currentProfileProvider = Provider<UserProfile?>(
+  (ref) => switch (ref.watch(sessionProvider)) {
+    SignedInSession(:final UserProfile? profile) => profile,
+    _ => null,
+  },
+);

@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 /// and orange for workers. Dark mode is planned for later and only needs new values.
 abstract final class AppTheme {
   static ThemeData light({required bool isWorkerMode}) {
-    final Color accent = isWorkerMode ? AppColors.orangeDeep : AppColors.primary;
+    final Color accent = isWorkerMode
+        ? AppColors.orangeDeep
+        : AppColors.primary;
     final Color accentSoft = isWorkerMode
         ? AppColors.orangeSoft
         : AppColors.primarySoft;

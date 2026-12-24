@@ -14,9 +14,8 @@ AppFailure mapBackendError({required String status, Object? details}) {
       'app-not-verified' => UnverifiedAppFailure(code),
       'profile-required' => ProfileRequiredFailure(code),
       'account-blocked' => AccountBlockedFailure(code),
-      'permission-denied' || 'second-factor-required' => PermissionFailure(
-        code,
-      ),
+      'permission-denied' ||
+      'second-factor-required' => PermissionFailure(code),
       'invalid-input' => InvalidInputFailure(code, _fields(values['fields'])),
       'too-many-requests' => TooManyRequestsFailure(
         code,
@@ -31,9 +30,9 @@ AppFailure mapBackendError({required String status, Object? details}) {
   return switch (status) {
     // Android reports a lost connection as "internal". Our own functions
     // always add a code, so without one the call did not get through.
-    'unavailable' || 'deadline-exceeded' || 'internal' => OfflineFailure(
-      status,
-    ),
+    'unavailable' ||
+    'deadline-exceeded' ||
+    'internal' => OfflineFailure(status),
     'unauthenticated' => SignInRequiredFailure(status),
     'permission-denied' => PermissionFailure(status),
     'not-found' => DataFailure(status),

@@ -60,8 +60,10 @@ void main() {
 
   test('maintenance comes before everything and ends by itself', () {
     const AppConfig maintenance = AppConfig(maintenance: true);
-    expect(go('/start', preferences: firstLaunch, config: maintenance),
-        AppRoutes.maintenance);
+    expect(
+      go('/start', preferences: firstLaunch, config: maintenance),
+      AppRoutes.maintenance,
+    );
     expect(go(AppRoutes.maintenance, config: maintenance), isNull);
     expect(go(AppRoutes.maintenance), AppRoutes.customerHome);
   });
@@ -78,8 +80,19 @@ void main() {
     expect(go(AppRoutes.welcome), AppRoutes.customerHome);
   });
 
+  test('private pages ask a guest to sign in and then open', () {
+    const String login = '/login?from=%2Fc%2Fprofile%2Faddresses';
+    expect(go(AppRoutes.addresses), login);
+    expect(go(login, session: _signedIn()), AppRoutes.addresses);
+    expect(go(AppRoutes.addresses, session: _signedIn()), isNull);
+    expect(go(AppRoutes.customerProfile), isNull);
+  });
+
   test('after login the person returns to where they were', () {
-    expect(go('/login?from=%2Fc%2Fprofile', session: _signedIn()), '/c/profile');
+    expect(
+      go('/login?from=%2Fc%2Fprofile', session: _signedIn()),
+      '/c/profile',
+    );
     expect(go('/login', session: _signedIn()), AppRoutes.customerHome);
   });
 
@@ -103,6 +116,7 @@ void main() {
     );
     expect(go('/welcome?from=%2Fc%2Fprofile', session: isNew), isNull);
     expect(go('/legal/privacy', session: isNew), isNull);
+    expect(go(AppRoutes.area, session: isNew), isNull);
   });
 
   test('changed terms must be accepted first', () {

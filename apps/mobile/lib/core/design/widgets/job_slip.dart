@@ -7,20 +7,48 @@ import 'package:material_ui/material_ui.dart';
 
 /// What a slip shows. Enquiry and booking states are mapped to these.
 enum JobSlipStatus {
-  waiting(Icons.schedule, AppColors.amber, AppColors.warningText,
-      AppColors.warningSoft),
-  accepted(Icons.check, AppColors.primary, AppColors.primary,
-      AppColors.primarySoft),
-  inProgress(Icons.handyman, AppColors.orange, AppColors.orangeDeep,
-      AppColors.orangeSoft),
-  needsConfirmation(Icons.help_outline, AppColors.amber, AppColors.warningText,
-      AppColors.warningSoft),
-  completed(Icons.done_all, AppColors.success, AppColors.success,
-      AppColors.successSoft),
-  closed(Icons.close, AppColors.borderStrong, AppColors.inkMuted,
-      AppColors.canvas),
-  disputed(Icons.error_outline, AppColors.error, AppColors.error,
-      AppColors.errorSoft);
+  waiting(
+    Icons.schedule,
+    AppColors.amber,
+    AppColors.warningText,
+    AppColors.warningSoft,
+  ),
+  accepted(
+    Icons.check,
+    AppColors.primary,
+    AppColors.primary,
+    AppColors.primarySoft,
+  ),
+  inProgress(
+    Icons.handyman,
+    AppColors.orange,
+    AppColors.orangeDeep,
+    AppColors.orangeSoft,
+  ),
+  needsConfirmation(
+    Icons.help_outline,
+    AppColors.amber,
+    AppColors.warningText,
+    AppColors.warningSoft,
+  ),
+  completed(
+    Icons.done_all,
+    AppColors.success,
+    AppColors.success,
+    AppColors.successSoft,
+  ),
+  closed(
+    Icons.close,
+    AppColors.borderStrong,
+    AppColors.inkMuted,
+    AppColors.canvas,
+  ),
+  disputed(
+    Icons.error_outline,
+    AppColors.error,
+    AppColors.error,
+    AppColors.errorSoft,
+  );
 
   const JobSlipStatus(this.icon, this.strip, this.foreground, this.background);
 

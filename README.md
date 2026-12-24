@@ -4,7 +4,7 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M04: services and localities |
+| `apps/mobile` | Flutter Android app | M06: customer profile and addresses |
 | `apps/admin` | Next.js admin portal | M05: staff, services, localities, settings, audit log |
 | `apps/website` | Next.js public site | Not created yet |
 | `functions` | Cloud Functions, the only backend | M05: login, services, localities, staff and settings |

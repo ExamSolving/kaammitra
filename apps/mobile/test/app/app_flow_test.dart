@@ -12,6 +12,8 @@ import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
+import 'package:kaammitra_mobile/features/customer_profile/domain/entities/address.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +26,7 @@ void main() {
     FakeCatalogueRepository? catalogue,
     FakeAuthRepository? auth,
     FakeProfileRepository? profiles,
+    FakeAddressRepository? addresses,
     LocationService location = const FakeLocationService(),
   }) async {
     // Size of a small, common Android phone.
@@ -47,6 +50,9 @@ void main() {
             profiles ?? FakeProfileRepository(),
           ),
           locationServiceProvider.overrideWithValue(location),
+          addressRepositoryProvider.overrideWithValue(
+            addresses ?? FakeAddressRepository(),
+          ),
           legalRepositoryProvider.overrideWithValue(
             const FakeLegalRepository(),
           ),
@@ -279,5 +285,281 @@ void main() {
     await tester.enterText(find.byType(TextField), 'xyz');
     await tester.pumpAndSettle();
     expect(find.text('Plumber'), findsNothing);
+  });
+
+  group('addresses', () {
+    late FakeProfileRepository profiles;
+    late FakePreferencesStore store;
+
+    setUp(() {
+      profiles = FakeProfileRepository(
+        profile: const UserProfile(
+          uid: 'u1',
+          displayName: 'Anita',
+          isActive: true,
+          privacyVersion: 1,
+          termsVersion: 1,
+          homeAreaId: 'padrauna',
+        ),
+      );
+      store = returning()..values[PreferenceKeys.areaId] = 'padrauna';
+    });
+
+    Future<FakeAddressRepository> openList(
+      WidgetTester tester, {
+      List<Address> saved = const <Address>[],
+      LocationService location = const FakeLocationService(),
+    }) async {
+      final FakeAddressRepository addresses = FakeAddressRepository(
+        profiles: profiles,
+        addresses: saved,
+      );
+      await pumpApp(
+        tester,
+        store: store,
+        auth: FakeAuthRepository(
+          user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+        ),
+        profiles: profiles,
+        addresses: addresses,
+        location: location,
+      );
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My addresses'));
+      await tester.pumpAndSettle();
+      return addresses;
+    }
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      // The message about the last change can cover a button.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the first address uses the chosen place and becomes main', (
+      tester,
+    ) async {
+      final FakeAddressRepository addresses = await openList(tester);
+      await tapText(tester, 'Add address');
+
+      // Nothing is saved without a house or street.
+      await tapText(tester, 'Save address');
+      expect(find.text('Write at least the house or street'), findsOneWidget);
+      expect(addresses.addresses, isEmpty);
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('line1')),
+        ' House 12, Tilak Nagar ',
+      );
+      await tapText(tester, 'Save address');
+
+      expect(find.text('House 12, Tilak Nagar'), findsOneWidget);
+      expect(find.text('Main address'), findsOneWidget);
+      expect(addresses.addresses.single.areaId, 'padrauna');
+      expect(addresses.addresses.single.pincode, '274304');
+      expect(profiles.profile?.defaultAddressId, '1');
+    });
+
+    testWidgets('a sixth address cannot be added', (tester) async {
+      await openList(
+        tester,
+        saved: <Address>[
+          for (final String slot in Address.slots) testAddress(slot),
+        ],
+      );
+      await tester.scrollUntilVisible(
+        find.textContaining('You can save 5 addresses'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Add address'), findsNothing);
+    });
+
+    testWidgets('deleting the main address moves the mark', (tester) async {
+      final FakeAddressRepository addresses = await openList(
+        tester,
+        saved: <Address>[
+          testAddress('1', line1: 'First house'),
+          testAddress('2', line1: 'Second house'),
+        ],
+      );
+      await tapText(tester, 'Use as main address');
+      expect(profiles.profile?.defaultAddressId, '2');
+
+      await tester.tap(find.text('Edit').last);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Delete address');
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(addresses.addresses.single.line1, 'First house');
+      expect(profiles.profile?.defaultAddressId, '1');
+    });
+
+    testWidgets('another place for an address keeps the home place', (
+      tester,
+    ) async {
+      await openList(tester);
+      await tapText(tester, 'Add address');
+      await tapText(tester, 'Padrauna');
+      await tester.tap(find.text('Ramkola'));
+      await tester.pumpAndSettle();
+
+      // The PIN code follows the place.
+      expect(find.text('Ramkola'), findsOneWidget);
+      expect(find.text('274305'), findsOneWidget);
+      expect(store.values[PreferenceKeys.areaId], 'padrauna');
+    });
+
+    testWidgets('the exact location is saved only near the chosen place', (
+      tester,
+    ) async {
+      final FakeAddressRepository addresses = await openList(
+        tester,
+        saved: <Address>[testAddress('1')],
+        // Gorakhpur, about 60 km away.
+        location: const FakeLocationService(
+          position: GeoPosition(26.76, 83.37),
+        ),
+      );
+      await tapText(tester, 'Edit');
+      await tapText(tester, 'Add exact location');
+      expect(find.textContaining('You are far from'), findsOneWidget);
+      await tapText(tester, 'Save address');
+      expect(addresses.addresses.single.position, isNull);
+    });
+
+    testWidgets('an error keeps what was typed', (tester) async {
+      final FakeAddressRepository addresses = await openList(tester);
+      addresses.error = const PermissionFailure('test');
+      await tapText(tester, 'Add address');
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('line1')),
+        'House 12',
+      );
+      await tapText(tester, 'Save address');
+      expect(find.text('House 12'), findsOneWidget);
+      expect(addresses.addresses, isEmpty);
+    });
+
+    testWidgets('the form works in Hindi with text at twice the size', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      store.values[PreferenceKeys.languageCode] = 'hi';
+      await pumpApp(
+        tester,
+        store: store,
+        auth: FakeAuthRepository(
+          user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+        ),
+        profiles: profiles,
+      );
+      await tester.tap(find.text('प्रोफ़ाइल').last);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'मेरे पते');
+      await tapText(tester, 'पता जोड़ें');
+      expect(tester.takeException(), isNull);
+      expect(find.text('मकान, गली या मोहल्ला'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the place of a guest is kept in the account after login', (
+    tester,
+  ) async {
+    final FakeProfileRepository profiles = FakeProfileRepository(
+      profile: const UserProfile(
+        uid: 'u1',
+        displayName: 'Anita',
+        isActive: true,
+        privacyVersion: 1,
+        termsVersion: 1,
+      ),
+    );
+    await pumpApp(
+      tester,
+      store: returning()..values[PreferenceKeys.areaId] = 'ramkola',
+      auth: FakeAuthRepository(
+        user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+      ),
+      profiles: profiles,
+    );
+    expect(profiles.profile?.homeAreaId, 'ramkola');
+  });
+
+  testWidgets('a new phone gets the place of the account', (tester) async {
+    final FakePreferencesStore store = returning();
+    await pumpApp(
+      tester,
+      store: store,
+      auth: FakeAuthRepository(
+        user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+      ),
+      profiles: FakeProfileRepository(
+        profile: const UserProfile(
+          uid: 'u1',
+          displayName: 'Anita',
+          isActive: true,
+          privacyVersion: 1,
+          termsVersion: 1,
+          homeAreaId: 'ramkola',
+        ),
+      ),
+    );
+    expect(store.values[PreferenceKeys.areaId], 'ramkola');
+    expect(find.text('Ramkola'), findsOneWidget);
+  });
+
+  testWidgets('the name and the choice about offers can be changed', (
+    tester,
+  ) async {
+    final FakeProfileRepository profiles = FakeProfileRepository(
+      profile: const UserProfile(
+        uid: 'u1',
+        displayName: 'Anita',
+        isActive: true,
+        privacyVersion: 1,
+        termsVersion: 1,
+      ),
+    );
+    await pumpApp(
+      tester,
+      store: returning(),
+      auth: FakeAuthRepository(
+        user: const AuthUser(uid: 'u1', phone: '+919800000001'),
+      ),
+      profiles: profiles,
+    );
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change name'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Call 9800000001');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(profiles.profile?.displayName, 'Anita');
+
+    await tester.enterText(find.byType(TextField), 'Anita Gupta');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(profiles.profile?.displayName, 'Anita Gupta');
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Offers and news'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Offers and news'));
+    await tester.pumpAndSettle();
+    expect(profiles.profile?.marketingOptIn, isTrue);
   });
 }

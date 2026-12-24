@@ -19,6 +19,7 @@ String failureMessage(AppLocalizations l10n, Object error) {
     CodeExpiredFailure() => l10n.errorCodeExpired,
     LocationDeniedFailure() => l10n.errorLocationDenied,
     LocationUnavailableFailure() => l10n.errorLocationUnavailable,
+    LocationInexactFailure() => l10n.errorLocationInexact,
     _ => l10n.errorUnexpected,
   };
 }

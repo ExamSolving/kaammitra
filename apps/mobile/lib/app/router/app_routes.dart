@@ -9,8 +9,14 @@ abstract final class AppRoutes {
   static const String consent = '/consent';
   static const String blocked = '/blocked';
 
-  /// Choose the locality.
+  /// Choose a locality. Closes with the chosen one.
   static const String area = '/area';
+  static String chooseArea(String? selectedId) => selectedId == null
+      ? area
+      : Uri(
+          path: area,
+          queryParameters: <String, String>{'selected': selectedId},
+        ).toString();
 
   static const String legalPrefix = '/legal/';
   static String legal(String noticeId) => '$legalPrefix$noticeId';
@@ -23,6 +29,13 @@ abstract final class AppRoutes {
   static const String customerJobs = '/c/jobs';
   static const String customerSaved = '/c/saved';
   static const String customerProfile = '/c/profile';
+
+  /// Pages about one's own data. Guests must sign in first.
+  static const String customerPrivatePrefix = '/c/profile/';
+  static const String editName = '/c/profile/name';
+  static const String addresses = '/c/profile/addresses';
+  static const String newAddress = '/c/profile/addresses/new';
+  static String editAddress(String id) => '$addresses/$id';
 
   static const String workerPrefix = '/w/';
   static const String workerDashboard = '/w/dashboard';

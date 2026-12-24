@@ -15,8 +15,9 @@ Map<String, Object?> _contract(String name) =>
 
 void main() {
   test('every backend error code has its own meaning in the app', () {
-    for (final MapEntry<String, Object?> entry
-        in _contract('error_codes.json').entries) {
+    for (final MapEntry<String, Object?> entry in _contract(
+      'error_codes.json',
+    ).entries) {
       final AppFailure failure = mapBackendError(
         status: entry.value! as String,
         details: <Object?, Object?>{'code': entry.key},
@@ -46,6 +47,7 @@ void main() {
       CodeExpiredFailure(''),
       LocationDeniedFailure(''),
       LocationUnavailableFailure(''),
+      LocationInexactFailure(''),
       UnexpectedFailure(''),
     ];
     for (final Locale locale in AppLocalizations.supportedLocales) {
@@ -92,10 +94,9 @@ void main() {
       'samples/core_check_request.json',
     );
     expect(
-      buildEnvelope(
-        <String, Object?>{'message': 'Namaste'},
-        sample['requestId']! as String,
-      ),
+      buildEnvelope(<String, Object?>{
+        'message': 'Namaste',
+      }, sample['requestId']! as String),
       sample,
     );
 

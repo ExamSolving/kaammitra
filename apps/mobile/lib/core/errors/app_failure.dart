@@ -84,3 +84,8 @@ final class LocationDeniedFailure extends AppFailure {
 final class LocationUnavailableFailure extends AppFailure {
   const LocationUnavailableFailure(super.debugMessage);
 }
+
+/// The position is too vague to save as an address.
+final class LocationInexactFailure extends AppFailure {
+  const LocationInexactFailure(super.debugMessage);
+}

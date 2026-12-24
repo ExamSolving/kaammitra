@@ -14,17 +14,22 @@ import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/core/utils/text_search.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
-import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Choose a place by name, village, PIN code or phone location.
 class AreaPickerScreen extends ConsumerStatefulWidget {
-  const AreaPickerScreen({required this.onDone, super.key});
+  const AreaPickerScreen({
+    required this.selectedId,
+    required this.onDone,
+    super.key,
+  });
 
-  /// Called after a choice and by the back arrow.
-  final VoidCallback onDone;
+  final String? selectedId;
+
+  /// Receives the choice, or null from the back arrow.
+  final ValueChanged<ServiceArea?> onDone;
 
   @override
   ConsumerState<AreaPickerScreen> createState() => _AreaPickerScreenState();
@@ -58,7 +63,7 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
     if (position != null) {
       final ServiceArea? nearest = nearestArea(position, areas);
       if (nearest != null) {
-        _select(nearest);
+        widget.onDone(nearest);
         return;
       }
       message = AppLocalizations.of(context).areaTooFar;
@@ -70,16 +75,14 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
     });
   }
 
-  void _select(ServiceArea area) {
-    ref.read(selectedAreaIdProvider.notifier).select(area);
-    widget.onDone();
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: BrandAppBar(title: l10n.areaChoose, onBack: widget.onDone),
+      appBar: BrandAppBar(
+        title: l10n.areaChoose,
+        onBack: () => widget.onDone(null),
+      ),
       body: ref
           .watch(activeAreasProvider)
           .when(
@@ -102,7 +105,6 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
   Widget _content(AppLocalizations l10n, List<ServiceArea> areas) {
     final TextTheme text = Theme.of(context).textTheme;
     final String language = Localizations.localeOf(context).languageCode;
-    final String? selectedId = ref.watch(selectedAreaIdProvider);
     final GeoPosition? position = _position;
     final String? message = _message;
 
@@ -151,8 +153,8 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
                 : l10n.areaDistance(
                     area.centroid.distanceKmTo(position).round(),
                   ),
-            isSelected: area.id == selectedId,
-            onTap: () => _select(area),
+            isSelected: area.id == widget.selectedId,
+            onTap: () => widget.onDone(area),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

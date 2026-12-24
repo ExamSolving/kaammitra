@@ -37,8 +37,7 @@ class LegalScreen extends ConsumerWidget {
             data: (LegalNotice notice) => ListView(
               padding: const EdgeInsets.all(AppSpacing.xl),
               children: <Widget>[
-                for (final LegalSection section
-                    in notice.sections) ...<Widget>[
+                for (final LegalSection section in notice.sections) ...<Widget>[
                   Text(
                     section.title.resolve(language),
                     style: text.titleMedium,

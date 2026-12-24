@@ -88,6 +88,7 @@ erDiagram
 | `language` | string | `hi` or `en` |
 | `activeMode` | string | `customer` or `worker`; a preference, not a permission |
 | `homeAreaId` | string or null | Default locality |
+| `defaultAddressId` | string or null | Main address, `1` to `5` |
 | `hasWorkerProfile` | boolean | Function |
 | `accountStatus` | string | `active`, `suspended`, `banned`, `deleted`; Function |
 | `marketingOptIn` | boolean | Default false |
@@ -103,6 +104,7 @@ erDiagram
   "language": "hi",
   "activeMode": "customer",
   "homeAreaId": "up_kushinagar_padrauna_station",
+  "defaultAddressId": "1",
   "hasWorkerProfile": false,
   "accountStatus": "active",
   "marketingOptIn": false,
@@ -114,14 +116,14 @@ erDiagram
 
 - **Relationships:** one optional `workers` document with the same ID.
 - **Indexes:** `accountStatus` + `createdAt` descending (admin list).
-- **Permissions:** the owner reads. The owner updates only `displayName`, `photoPath`, `language`, `activeMode`, `homeAreaId`, `marketingOptIn` and `lastActiveAt`. Staff with `customers.view` read. Created by Function.
+- **Permissions:** the owner reads. The owner updates only `displayName`, `photoPath`, `language`, `activeMode`, `homeAreaId`, `defaultAddressId`, `marketingOptIn` and `lastActiveAt`. Staff with `customers.view` read. Created by Function.
 - **Security:** never readable by other users. Names needed elsewhere are copied by Functions.
 
 **Subcollections of `users`**
 
 | Path | ID | Fields | Access |
 |---|---|---|---|
-| `addresses/{id}` | auto, maximum 5 | `label`, `line1`, `landmark`, `areaId`, `pincode`, `geo` (geopoint or null), `isDefault` | Owner reads and writes. Staff cannot browse addresses |
+| `addresses/{id}` | `1` to `5`; the fixed IDs are the limit | `label` (`home`, `work`, `other`), `line1`, `landmark`, `areaId`, `pincode`, `geo` (geopoint or null) | Owner reads and writes. Staff cannot browse addresses |
 | `favourites/{workerId}` | worker ID, prevents duplicates | `workerName`, `serviceId`, `addedAt` | Owner reads, creates, deletes |
 | `devices/{installationId}` | Firebase installation ID | `fcmToken`, `platform`, `appVersion`, `lastSeenAt` | Owner writes. Functions read. Removed after 60 inactive days |
 | `consents/{noticeId_version}` | fixed | `noticeId`, `version`, `language`, `acceptedAt`, `withdrawnAt`, `isAdult` | Owner reads. Function writes |

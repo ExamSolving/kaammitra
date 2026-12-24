@@ -44,9 +44,7 @@ class RatingLabel extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String value = rating.toStringAsFixed(1);
     return Semantics(
-      label: count == 0
-          ? l10n.ratingNone
-          : l10n.ratingSemantics(value, count),
+      label: count == 0 ? l10n.ratingNone : l10n.ratingSemantics(value, count),
       excludeSemantics: true,
       child: _IconLabel(
         icon: count == 0 ? Icons.star_border : Icons.star,

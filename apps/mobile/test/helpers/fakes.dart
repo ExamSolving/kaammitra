@@ -7,6 +7,7 @@ import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
+import 'package:kaammitra_mobile/core/utils/save_status.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -15,6 +16,8 @@ import 'package:kaammitra_mobile/features/catalogue/data/data_sources/catalogue_
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/repositories/catalogue_repository.dart';
+import 'package:kaammitra_mobile/features/customer_profile/domain/entities/address.dart';
+import 'package:kaammitra_mobile/features/customer_profile/domain/repositories/address_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
 
@@ -97,7 +100,7 @@ class FakeLocationService implements LocationService {
   final Exception? error;
 
   @override
-  Future<GeoPosition> currentPosition() async =>
+  Future<GeoPosition> currentPosition({bool isExact = false}) async =>
       position ?? (throw error ?? const LocationDeniedFailure('test'));
 }
 
@@ -232,6 +235,45 @@ class FakeProfileRepository implements ProfileRepository {
     ),
   );
 
+  /// Like the server: keeps every value that is not given.
+  void change({
+    String? displayName,
+    String? homeAreaId,
+    String? Function()? defaultAddressId,
+    bool? marketingOptIn,
+  }) {
+    final UserProfile old = profile!;
+    _emit(
+      UserProfile(
+        uid: old.uid,
+        displayName: displayName ?? old.displayName,
+        isActive: old.isActive,
+        privacyVersion: old.privacyVersion,
+        termsVersion: old.termsVersion,
+        homeAreaId: homeAreaId ?? old.homeAreaId,
+        defaultAddressId: defaultAddressId == null
+            ? old.defaultAddressId
+            : defaultAddressId(),
+        marketingOptIn: marketingOptIn ?? old.marketingOptIn,
+      ),
+    );
+  }
+
+  @override
+  Future<SaveStatus> updateDetails(
+    String uid, {
+    String? displayName,
+    String? homeAreaId,
+    bool? marketingOptIn,
+  }) async {
+    change(
+      displayName: displayName,
+      homeAreaId: homeAreaId,
+      marketingOptIn: marketingOptIn,
+    );
+    return SaveStatus.saved;
+  }
+
   @override
   Future<void> savePreferences(
     String uid, {
@@ -247,3 +289,78 @@ class FakeLegalRepository implements LegalRepository {
   Future<LegalNotice> getNotice(String id) async =>
       LegalNotice(id: id, sections: const <LegalSection>[]);
 }
+
+class FakeAddressRepository implements AddressRepository {
+  FakeAddressRepository({this.profiles, List<Address>? addresses})
+    : addresses = <Address>[...?addresses];
+
+  /// Holds the choice of the main address.
+  final FakeProfileRepository? profiles;
+  List<Address> addresses;
+
+  /// When set, the next changes fail with this error.
+  Exception? error;
+  SaveStatus status = SaveStatus.saved;
+  final StreamController<List<Address>> _changes =
+      StreamController<List<Address>>.broadcast();
+
+  @override
+  Stream<List<Address>> watch(String uid) async* {
+    yield addresses;
+    yield* _changes.stream;
+  }
+
+  SaveStatus _finish(List<Address> value) {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    addresses = value..sort((Address a, Address b) => a.id.compareTo(b.id));
+    _changes.add(addresses);
+    return status;
+  }
+
+  @override
+  Future<SaveStatus> save(
+    String uid,
+    Address address, {
+    required bool isMain,
+  }) async {
+    final SaveStatus result = _finish(<Address>[
+      ...addresses.where((Address other) => other.id != address.id),
+      address,
+    ]);
+    if (isMain) {
+      profiles?.change(defaultAddressId: () => address.id);
+    }
+    return result;
+  }
+
+  @override
+  Future<SaveStatus> setMain(String uid, String addressId) async {
+    profiles?.change(defaultAddressId: () => addressId);
+    return status;
+  }
+
+  @override
+  Future<SaveStatus> delete(
+    String uid,
+    String addressId, {
+    required String? nextMainId,
+  }) async {
+    final SaveStatus result = _finish(
+      addresses.where((Address other) => other.id != addressId).toList(),
+    );
+    profiles?.change(defaultAddressId: () => nextMainId);
+    return result;
+  }
+}
+
+Address testAddress(String id, {String line1 = 'House 12'}) => Address(
+  id: id,
+  label: AddressLabel.home,
+  line1: line1,
+  landmark: '',
+  areaId: 'padrauna',
+  pincode: '274304',
+);

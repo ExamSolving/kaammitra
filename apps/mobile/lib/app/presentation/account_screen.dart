@@ -18,6 +18,7 @@ import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,10 +51,31 @@ class AccountScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _setMarketing(
+    BuildContext context,
+    WidgetRef ref,
+    String uid, {
+    required bool isAllowed,
+  }) async {
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .updateDetails(uid, marketingOptIn: isAllowed);
+    } on Object catch (error) {
+      if (context.mounted) {
+        showNotice(
+          context,
+          failureMessage(AppLocalizations.of(context), error),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
+    final UserProfile? profile = ref.watch(currentProfileProvider);
     final Session session = ref.watch(sessionProvider);
     final bool isWorker =
         ref.watch(appPreferencesProvider).mode == AppMode.worker;
@@ -85,6 +107,27 @@ class AccountScreen extends ConsumerWidget {
             onSignIn: () =>
                 context.go(AppRoutes.withReturn(AppRoutes.login, location)),
           ),
+          if (profile != null && !isWorker) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: <Widget>[
+                  _LinkRow(
+                    icon: Icons.edit_outlined,
+                    label: l10n.profileEditName,
+                    onTap: () => context.go(AppRoutes.editName),
+                  ),
+                  const Divider(height: 1, color: AppColors.border),
+                  _LinkRow(
+                    icon: Icons.location_on_outlined,
+                    label: l10n.addressesTitle,
+                    onTap: () => context.go(AppRoutes.addresses),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: isWorker
@@ -110,6 +153,21 @@ class AccountScreen extends ConsumerWidget {
             isSelected: language == 'en',
             onTap: () => preferences.setLanguage('en'),
           ),
+          if (profile != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.lg),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.profileMarketing, style: text.bodyLarge),
+              subtitle: Text(
+                l10n.profileMarketingBody,
+                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              ),
+              value: profile.marketingOptIn,
+              onChanged: (bool value) => unawaited(
+                _setMarketing(context, ref, profile.uid, isAllowed: value),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: l10n.legalPrivacy,
@@ -135,6 +193,29 @@ class AccountScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      minTileHeight: 56,
+      leading: Icon(icon, color: AppColors.inkMuted),
+      title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
+      trailing: const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+      onTap: onTap,
     );
   }
 }

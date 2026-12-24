@@ -65,19 +65,16 @@ void main() {
 
   test('without published changes the server is never asked', () async {
     final FakeCatalogueDataSource remote = FakeCatalogueDataSource(<Object?>[]);
-    await repository(<Object?>[_service('a', 1)], remote).getActiveServices(
-      version: 0,
-    );
+    await repository(<Object?>[
+      _service('a', 1),
+    ], remote).getActiveServices(version: 0);
     expect(remote.calls, 0);
   });
 
   test('offline, the lists inside the app are used', () async {
     final CatalogueRepositoryImpl catalogue = repository(
       <Object?>[_service('a', 1)],
-      FakeCatalogueDataSource(
-        <Object?>[],
-        error: const OfflineFailure('test'),
-      ),
+      FakeCatalogueDataSource(<Object?>[], error: const OfflineFailure('test')),
     );
     expect(await names(catalogue), <String>['a']);
     expect(reporter.errors, hasLength(1));

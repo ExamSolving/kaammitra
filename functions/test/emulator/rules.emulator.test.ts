@@ -10,12 +10,14 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  GeoPoint,
   getDocs,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
@@ -161,9 +163,29 @@ describe("users", () => {
     { acceptedVersions: { privacy: 9, terms: 9 } },
     { role: "super_admin" },
     { language: "xx" },
+    { displayName: "Call 9800000001" },
+    { displayName: "A" },
+    { displayName: "x".repeat(61) },
+    { homeAreaId: "Padrauna!" },
+    { defaultAddressId: "6" },
+    { marketingOptIn: "yes" },
     { activeMode: "admin" },
   ])("refuses the change %j", async (change) => {
     await assertFails(
+      updateDoc(doc(as("anita"), "users/anita"), { ...change, updatedAt: serverTimestamp() }),
+    );
+  });
+
+  it.each([
+    { displayName: "Anita Gupta" },
+    { displayName: "अनीता गुप्ता" },
+    { displayName: "क्\u200dषमा D'Souza" },
+    { homeAreaId: "up_kushinagar_padrauna_padrauna_town" },
+    { homeAreaId: null },
+    { defaultAddressId: "1" },
+    { marketingOptIn: true },
+  ])("lets the owner save %j", async (change) => {
+    await assertSucceeds(
       updateDoc(doc(as("anita"), "users/anita"), { ...change, updatedAt: serverTimestamp() }),
     );
   });
@@ -179,5 +201,72 @@ describe("users", () => {
     await assertSucceeds(getDoc(doc(as("anita"), path)));
     await assertFails(getDoc(doc(as("other"), path)));
     await assertFails(setDoc(doc(as("anita"), path), { version: 2 }));
+  });
+});
+
+describe("addresses", () => {
+  const address = {
+    label: "home",
+    line1: "House 12, Tilak Nagar",
+    landmark: "",
+    areaId: "up_kushinagar_padrauna_padrauna_town",
+    pincode: "274304",
+    geo: null,
+    updatedAt: serverTimestamp(),
+    schemaVersion: 1,
+  };
+  const path = (slot: string, uid = "anita") => `users/${uid}/addresses/${slot}`;
+
+  it("lets the owner add, read, change and delete five addresses, never a sixth", async () => {
+    const db = as("anita");
+    for (const slot of ["1", "2", "3", "4", "5"]) {
+      await assertSucceeds(setDoc(doc(db, path(slot)), address));
+    }
+    await assertFails(setDoc(doc(db, path("6")), address));
+    await assertFails(setDoc(doc(db, path("home")), address));
+    await assertSucceeds(getDocs(collection(db, "users/anita/addresses")));
+    await assertSucceeds(
+      setDoc(doc(db, path("2")), { ...address, geo: new GeoPoint(26.9, 83.97) }),
+    );
+    await assertSucceeds(deleteDoc(doc(db, path("5"))));
+  });
+
+  it("saves an address and the choice of the main one together", async () => {
+    const db = as("anita");
+    const batch = writeBatch(db);
+    batch.set(doc(db, path("1")), address);
+    batch.update(doc(db, "users/anita"), { defaultAddressId: "1", updatedAt: serverTimestamp() });
+    await assertSucceeds(batch.commit());
+  });
+
+  it("is hidden from everybody else, staff included", async () => {
+    await env.withSecurityRulesDisabled((context) =>
+      setDoc(doc(context.firestore(), path("1")), address),
+    );
+    for (const db of [guest(), as("other"), asStaff("super_admin")]) {
+      await assertFails(getDoc(doc(db, path("1"))));
+      await assertFails(getDocs(collection(db, "users/anita/addresses")));
+      await assertFails(setDoc(doc(db, path("2")), address));
+      await assertFails(deleteDoc(doc(db, path("1"))));
+    }
+  });
+
+  it("cannot be added by a blocked account", async () => {
+    await assertFails(setDoc(doc(as("blocked"), path("1", "blocked")), address));
+  });
+
+  it.each([
+    { label: "secret" },
+    { line1: "" },
+    { line1: "x".repeat(121) },
+    { landmark: "x".repeat(81) },
+    { landmark: null },
+    { areaId: "somewhere" },
+    { pincode: "27430" },
+    { geo: "26.9,83.9" },
+    { phone: "+919800000001" },
+    { updatedAt: new Date(0) },
+  ])("refuses the wrong value %j", async (change) => {
+    await assertFails(setDoc(doc(as("anita"), path("1")), { ...address, ...change }));
   });
 });

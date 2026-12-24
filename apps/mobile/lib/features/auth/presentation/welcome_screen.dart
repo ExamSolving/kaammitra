@@ -10,21 +10,25 @@ import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
+import 'package:kaammitra_mobile/features/auth/domain/entities/person_name.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_tiles.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/area_bar.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// After the first login: name, age and consent.
+/// After the first login: name, place, age and consent. The place is optional.
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({
     required this.activeMode,
     required this.onOpenNotice,
+    required this.onChooseArea,
     super.key,
   });
 
   /// `customer` or `worker`, as chosen on the first screen.
   final String activeMode;
   final ValueChanged<String> onOpenNotice;
+  final VoidCallback onChooseArea;
 
   @override
   ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -44,11 +48,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     super.dispose();
   }
 
-  /// The same rule as in functions/src/users/profile.ts.
-  bool get _isNameValid => RegExp(
-    r"^[\p{L}\p{M}][\p{L}\p{M} .'\u200c\u200d-]{1,59}$",
-    unicode: true,
-  ).hasMatch(_name.text.trim());
+  bool get _isNameValid => isPersonName(_name.text);
 
   Future<void> _submit() async {
     if (!_isNameValid || !_isAdult || !_agrees) {
@@ -95,61 +95,65 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-          Text(l10n.welcomeTitle, style: text.titleLarge),
-          const SizedBox(height: AppSpacing.xl),
-          AppTextField(
-            key: const ValueKey<String>('name'),
-            label: l10n.welcomeNameLabel,
-            controller: _name,
-            helper: l10n.welcomeNameHelper,
-            error: _showErrors && !_isNameValid ? l10n.welcomeNameError : null,
-            isEnabled: !_isBusy,
-            keyboardType: TextInputType.name,
-            autofillHints: const <String>[AutofillHints.name],
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(60),
-            ],
-            onChanged: (_) {
-              if (_showErrors) {
-                setState(() {});
-              }
-            },
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.welcomePrivacySummary, style: text.bodyLarge),
-          const SizedBox(height: AppSpacing.md),
-          NoticeLinks(onOpenNotice: widget.onOpenNotice),
-          const SizedBox(height: AppSpacing.md),
-          ConsentTile(
-            label: l10n.welcomeAdult,
-            isChecked: _isAdult,
-            onChanged: _isBusy
-                ? null
-                : (bool value) => setState(() => _isAdult = value),
-          ),
-          ConsentTile(
-            label: l10n.welcomeAgree,
-            isChecked: _agrees,
-            onChanged: _isBusy
-                ? null
-                : (bool value) => setState(() => _agrees = value),
-          ),
-          if (_showErrors && !(_isAdult && _agrees))
-            _ErrorText(l10n.welcomeConsentError),
-          if (failure != null) _ErrorText(failureMessage(l10n, failure)),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: l10n.actionContinue,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_submit()),
-          ),
-          AppButton(
-            label: l10n.accountSignOut,
-            kind: AppButtonKind.text,
-            onPressed: _isBusy
-                ? null
-                : () => unawaited(ref.read(authRepositoryProvider).signOut()),
-          ),
+            Text(l10n.welcomeTitle, style: text.titleLarge),
+            const SizedBox(height: AppSpacing.xl),
+            AppTextField(
+              key: const ValueKey<String>('name'),
+              label: l10n.welcomeNameLabel,
+              controller: _name,
+              helper: l10n.welcomeNameHelper,
+              error: _showErrors && !_isNameValid
+                  ? l10n.welcomeNameError
+                  : null,
+              isEnabled: !_isBusy,
+              keyboardType: TextInputType.name,
+              autofillHints: const <String>[AutofillHints.name],
+              inputFormatters: <TextInputFormatter>[
+                LengthLimitingTextInputFormatter(60),
+              ],
+              onChanged: (_) {
+                if (_showErrors) {
+                  setState(() {});
+                }
+              },
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            AreaBar(onTap: widget.onChooseArea),
+            const SizedBox(height: AppSpacing.xl),
+            Text(l10n.welcomePrivacySummary, style: text.bodyLarge),
+            const SizedBox(height: AppSpacing.md),
+            NoticeLinks(onOpenNotice: widget.onOpenNotice),
+            const SizedBox(height: AppSpacing.md),
+            ConsentTile(
+              label: l10n.welcomeAdult,
+              isChecked: _isAdult,
+              onChanged: _isBusy
+                  ? null
+                  : (bool value) => setState(() => _isAdult = value),
+            ),
+            ConsentTile(
+              label: l10n.welcomeAgree,
+              isChecked: _agrees,
+              onChanged: _isBusy
+                  ? null
+                  : (bool value) => setState(() => _agrees = value),
+            ),
+            if (_showErrors && !(_isAdult && _agrees))
+              _ErrorText(l10n.welcomeConsentError),
+            if (failure != null) _ErrorText(failureMessage(l10n, failure)),
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: l10n.actionContinue,
+              isLoading: _isBusy,
+              onPressed: () => unawaited(_submit()),
+            ),
+            AppButton(
+              label: l10n.accountSignOut,
+              kind: AppButtonKind.text,
+              onPressed: _isBusy
+                  ? null
+                  : () => unawaited(ref.read(authRepositoryProvider).signOut()),
+            ),
           ],
         ),
       ),

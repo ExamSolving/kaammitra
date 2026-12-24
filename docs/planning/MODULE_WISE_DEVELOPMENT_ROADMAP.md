@@ -150,7 +150,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Item | Detail |
 |---|---|
 | Purpose | Provide the services and places used by search, profiles and jobs. |
-| Screens | Locality picker, service list (the map pin moved to M06); admin catalogue and locality screens |
+| Screens | Locality picker, service list (exact position without a map: M06); admin catalogue and locality screens |
 | Features | Language names, search words, aliases, optional GPS, nearest locality, cached catalogue |
 | App files and folders | `features/catalogue/`, `core/services/location_service.dart`; admin `features/catalogue/` |
 | Firebase collections | `services`, `service_areas`, `app_config` |
@@ -183,7 +183,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 |---|---|
 | Purpose | Store the details needed to send an enquiry. |
 | Screens | Short onboarding, profile, edit profile, address list and form, settings |
-| Features | Name, photo, default locality, up to 5 addresses, language, marketing choice |
+| Features | Name, default locality, up to 5 addresses with optional exact position, language, marketing choice. Photo with M07 |
 | App files and folders | `features/customer_profile/` |
 | Firebase collections | `users`, `users/addresses` |
 | Cloud Functions | `processUploadedImage` (built in M07; until then no photo) |

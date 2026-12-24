@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_error_mapper.dart';
+import 'package:kaammitra_mobile/core/firebase/confirm_write.dart';
+import 'package:kaammitra_mobile/core/utils/save_status.dart';
 import 'package:kaammitra_mobile/features/auth/data/models/user_profile_model.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/auth/domain/repositories/profile_repository.dart';
@@ -83,7 +85,21 @@ class FirestoreProfileRepository implements ProfileRepository {
     }
   }
 
-  static Object _map(Object error) => error is FirebaseException
-      ? mapBackendError(status: error.code)
-      : error;
+  @override
+  Future<SaveStatus> updateDetails(
+    String uid, {
+    String? displayName,
+    String? homeAreaId,
+    bool? marketingOptIn,
+  }) => confirmWrite(
+    _firestore.doc('users/$uid').update(<String, Object?>{
+      'displayName': ?displayName,
+      'homeAreaId': ?homeAreaId,
+      'marketingOptIn': ?marketingOptIn,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }),
+  );
+
+  static Object _map(Object error) =>
+      error is FirebaseException ? mapBackendError(status: error.code) : error;
 }

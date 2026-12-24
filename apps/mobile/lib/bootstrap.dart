@@ -25,6 +25,8 @@ import 'package:kaammitra_mobile/features/catalogue/application/catalogue_provid
 import 'package:kaammitra_mobile/features/catalogue/data/data_sources/bundled_catalogue_data_source.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/data_sources/firestore_catalogue_data_source.dart';
 import 'package:kaammitra_mobile/features/catalogue/data/repositories/catalogue_repository_impl.dart';
+import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
+import 'package:kaammitra_mobile/features/customer_profile/data/repositories/firestore_address_repository.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
 
@@ -71,6 +73,9 @@ Future<void> bootstrap() async {
             FirebaseFirestore.instance,
             ref.watch(backendClientProvider),
           ),
+        ),
+        addressRepositoryProvider.overrideWith(
+          (ref) => FirestoreAddressRepository(FirebaseFirestore.instance),
         ),
         legalRepositoryProvider.overrideWithValue(
           BundledLegalRepository(rootBundle),

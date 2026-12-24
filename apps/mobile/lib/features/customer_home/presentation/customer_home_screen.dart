@@ -102,10 +102,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       ],
     );
     if (found.isEmpty) {
-      return MessageView(
-        icon: Icons.search_off,
-        message: l10n.serviceNotFound,
-      );
+      return MessageView(icon: Icons.search_off, message: l10n.serviceNotFound);
     }
     return _TileGrid(
       tiles: <Widget>[

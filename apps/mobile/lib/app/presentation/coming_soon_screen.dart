@@ -28,9 +28,7 @@ class ComingSoonScreen extends ConsumerWidget {
     return Scaffold(
       appBar: BrandAppBar(
         title: title,
-        actions: <Widget>[
-          if (isWorker) ModePill(label: l10n.workerModeLabel),
-        ],
+        actions: <Widget>[if (isWorker) ModePill(label: l10n.workerModeLabel)],
       ),
       body: MessageView(icon: icon, message: l10n.comingSoonBody),
     );

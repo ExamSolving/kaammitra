@@ -33,65 +33,65 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       // Dark status bar icons on the light background.
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.screen),
-          children: <Widget>[
-            const SizedBox(height: AppSpacing.md),
-            const Center(child: BrandLogo()),
-            const SizedBox(height: AppSpacing.xl),
-            Text(l10n.startLanguageTitle, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            // Each language is always written in its own script.
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: ChoiceCard(
-                    title: 'हिन्दी',
-                    isSelected: language == 'hi',
-                    onTap: () => controller.setLanguage('hi'),
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.screen),
+            children: <Widget>[
+              const SizedBox(height: AppSpacing.md),
+              const Center(child: BrandLogo()),
+              const SizedBox(height: AppSpacing.xl),
+              Text(l10n.startLanguageTitle, style: text.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              // Each language is always written in its own script.
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: ChoiceCard(
+                      title: 'हिन्दी',
+                      isSelected: language == 'hi',
+                      onTap: () => controller.setLanguage('hi'),
+                    ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ChoiceCard(
-                    title: 'English',
-                    isSelected: language == 'en',
-                    onTap: () => controller.setLanguage('en'),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: ChoiceCard(
+                      title: 'English',
+                      isSelected: language == 'en',
+                      onTap: () => controller.setLanguage('en'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(l10n.startModeTitle, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceCard(
-              icon: Icons.search,
-              title: l10n.modeCustomerTitle,
-              body: l10n.modeCustomerBody,
-              isSelected: _mode == AppMode.customer,
-              onTap: () => setState(() => _mode = AppMode.customer),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ChoiceCard(
-              icon: Icons.handyman_outlined,
-              title: l10n.modeWorkerTitle,
-              body: l10n.modeWorkerBody,
-              accent: AppColors.orangeDeep,
-              accentSoft: AppColors.orangeSoft,
-              isSelected: _mode == AppMode.worker,
-              onTap: () => setState(() => _mode = AppMode.worker),
-            ),
-          ],
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(l10n.startModeTitle, style: text.titleMedium),
+              const SizedBox(height: AppSpacing.sm),
+              ChoiceCard(
+                icon: Icons.search,
+                title: l10n.modeCustomerTitle,
+                body: l10n.modeCustomerBody,
+                isSelected: _mode == AppMode.customer,
+                onTap: () => setState(() => _mode = AppMode.customer),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              ChoiceCard(
+                icon: Icons.handyman_outlined,
+                title: l10n.modeWorkerTitle,
+                body: l10n.modeWorkerBody,
+                accent: AppColors.orangeDeep,
+                accentSoft: AppColors.orangeSoft,
+                isSelected: _mode == AppMode.worker,
+                onTap: () => setState(() => _mode = AppMode.worker),
+              ),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(AppSpacing.screen),
-        child: AppButton(
-          label: l10n.actionContinue,
-          onPressed: () => controller.completeStart(_mode),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.all(AppSpacing.screen),
+          child: AppButton(
+            label: l10n.actionContinue,
+            onPressed: () => controller.completeStart(_mode),
+          ),
         ),
-      ),
       ),
     );
   }

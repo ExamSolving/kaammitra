@@ -44,7 +44,10 @@ String? resolveRedirect({
 
   String? goTo(String target) {
     final bool isAllowed =
-        location == target || location.startsWith(AppRoutes.legalPrefix);
+        location == target ||
+        // Both are opened from the welcome screen.
+        location == AppRoutes.area ||
+        location.startsWith(AppRoutes.legalPrefix);
     if (isAllowed) {
       return null;
     }
@@ -72,6 +75,9 @@ String? resolveRedirect({
     case GuestSession():
       if (AppRoutes.accountSteps.contains(location)) {
         return home;
+      }
+      if (location.startsWith(AppRoutes.customerPrivatePrefix) && !isWorker) {
+        return AppRoutes.withReturn(AppRoutes.login, location);
       }
     case SessionLoading() || SessionProblem():
       break;

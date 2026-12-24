@@ -39,7 +39,10 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     } on Object catch (error) {
       if (mounted) {
         setState(() => _isBusy = false);
-        showNotice(context, failureMessage(AppLocalizations.of(context), error));
+        showNotice(
+          context,
+          failureMessage(AppLocalizations.of(context), error),
+        );
       }
     }
   }

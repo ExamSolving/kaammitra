@@ -11,12 +11,14 @@ class SelectedAreaController extends Notifier<String?> {
   String? build() =>
       ref.watch(preferencesStoreProvider).getString(PreferenceKeys.areaId);
 
-  void select(ServiceArea area) {
-    state = area.id;
+  void select(ServiceArea area) => selectId(area.id);
+
+  void selectId(String areaId) {
+    state = areaId;
     unawaited(
       ref
           .read(preferencesStoreProvider)
-          .setString(PreferenceKeys.areaId, area.id),
+          .setString(PreferenceKeys.areaId, areaId),
     );
   }
 }
@@ -29,12 +31,5 @@ final selectedAreaIdProvider =
 /// Null until a place is chosen, or when that place is no longer served.
 final selectedAreaProvider = Provider<ServiceArea?>((ref) {
   final String? id = ref.watch(selectedAreaIdProvider);
-  final List<ServiceArea> areas =
-      ref.watch(activeAreasProvider).value ?? const <ServiceArea>[];
-  for (final ServiceArea area in areas) {
-    if (area.id == id) {
-      return area;
-    }
-  }
-  return null;
+  return id == null ? null : ref.watch(areaByIdProvider(id));
 });
