@@ -104,8 +104,8 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `workers/{id}/portfolio` | Anyone if visible; owner; staff | None |
 | `services`, `service_areas`, `app_config/public` | Anyone | None |
 | `enquiries`, `bookings` | Participants; staff | None |
-| `enquiries/{id}/private/address` | Customer only | None |
-| `bookings/{id}/private/contact` | Participants until `visibleUntil`; staff | None |
+| `enquiries/{id}/customer_only/address` | Customer only | None |
+| `bookings/{id}/contact/details` | Participants until `visibleUntil` | None |
 | `reviews` | Anyone if published; author; staff | None |
 | `plans` | Anyone if active; staff | None |
 | `payments`, `subscriptions`, `featured_slots` | Owning worker; staff | None |
@@ -130,7 +130,7 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 |---|---|---|---|
 | `workers/{uid}/profile/`, `portfolio/` | Functions | – | Public |
 | `held/{uid}/` | Functions, during a suspension | – | Nobody |
-| `enquiries/{enquiryId}/` | Functions | – | Participants; staff |
+| `enquiries/{customerId}/` | Functions | – | Whoever knows the random name; it is only in the enquiry |
 | `reports/{reportId}/` | Functions | – | Staff |
 
 No app can write to the storage. Folders cannot be listed.

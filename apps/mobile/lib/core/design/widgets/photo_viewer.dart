@@ -1,27 +1,32 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
-import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Work photos on the whole screen. Swipe for the next one, pinch to zoom.
+/// Photos on the whole screen. Swipe for the next one, pinch to zoom.
 Future<void> showPhotos(
   BuildContext context, {
-  required List<WorkerPhoto> photos,
+  required List<String> paths,
   required int first,
+  required String label,
 }) => showDialog<void>(
   context: context,
   builder: (BuildContext context) => Dialog.fullscreen(
-    child: _PhotoViewer(photos: photos, first: first),
+    child: _PhotoViewer(paths: paths, first: first, label: label),
   ),
 );
 
 class _PhotoViewer extends StatefulWidget {
-  const _PhotoViewer({required this.photos, required this.first});
+  const _PhotoViewer({
+    required this.paths,
+    required this.first,
+    required this.label,
+  });
 
-  final List<WorkerPhoto> photos;
+  final List<String> paths;
   final int first;
+  final String label;
 
   @override
   State<_PhotoViewer> createState() => _PhotoViewerState();
@@ -40,10 +45,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String counter = l10n.photoCounter(
-      _current + 1,
-      widget.photos.length,
-    );
+    final String counter = l10n.photoCounter(_current + 1, widget.paths.length);
     return ColoredBox(
       color: AppColors.ink,
       child: SafeArea(
@@ -53,12 +55,12 @@ class _PhotoViewerState extends State<_PhotoViewer> {
               controller: _pages,
               onPageChanged: (int page) => setState(() => _current = page),
               children: <Widget>[
-                for (final WorkerPhoto photo in widget.photos)
+                for (final String path in widget.paths)
                   InteractiveViewer(
                     maxScale: 4,
                     child: AppPhoto(
-                      path: photo.path,
-                      semanticLabel: l10n.photoWork,
+                      path: path,
+                      semanticLabel: widget.label,
                       fit: BoxFit.contain,
                     ),
                   ),

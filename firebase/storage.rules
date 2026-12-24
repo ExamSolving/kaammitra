@@ -1,12 +1,17 @@
 rules_version = '2';
 
-// Nobody uploads files directly. saveWorkerPhoto checks every picture, removes
-// its hidden details and saves a new one. The names cannot be guessed, and the
-// folder cannot be listed.
+// Nobody uploads files directly. saveWorkerPhoto and saveEnquiryPhoto check
+// every picture, remove its hidden details and save a new one. The names cannot
+// be guessed, and no folder can be listed.
 service firebase.storage {
   match /b/{bucket}/o {
     match /workers/{workerId}/{purpose}/{file} {
       allow get: if purpose in ['profile', 'portfolio'];
+    }
+    // Pictures of a problem at home. Only the two people of the enquiry know
+    // the random name.
+    match /enquiries/{customerId}/{file} {
+      allow get: if true;
     }
   }
 }

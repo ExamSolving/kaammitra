@@ -44,6 +44,34 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "We checked your request", body: "The decision stays. Open your profile for details." },
     hi: { title: "हमने आपकी माँग जाँच ली", body: "फ़ैसला वही रहेगा। जानकारी प्रोफ़ाइल में देखें।" },
   },
+  enquiry_received: {
+    en: { title: "New job request", body: "Open it and answer soon, so the customer does not wait." },
+    hi: { title: "काम का नया अनुरोध", body: "खोलकर जल्दी जवाब दें, ताकि ग्राहक को इंतज़ार न करना पड़े।" },
+  },
+  enquiry_urgent: {
+    en: { title: "Urgent job request", body: "A customer needs help quickly. Open it and answer now." },
+    hi: { title: "ज़रूरी काम का अनुरोध", body: "ग्राहक को जल्दी मदद चाहिए। खोलकर अभी जवाब दें।" },
+  },
+  enquiry_accepted: {
+    en: { title: "Your request was accepted", body: "Open it to call the worker and agree on the details." },
+    hi: { title: "आपका अनुरोध मान लिया गया", body: "कारीगर से बात करके बाक़ी बातें तय करने के लिए खोलें।" },
+  },
+  enquiry_declined: {
+    en: { title: "The worker cannot come", body: "Open it to find another worker." },
+    hi: { title: "कारीगर नहीं आ सकते", body: "दूसरा कारीगर ढूँढने के लिए खोलें।" },
+  },
+  enquiry_expired: {
+    en: { title: "No answer in time", body: "The worker did not reply. Open it to find another one." },
+    hi: { title: "समय पर जवाब नहीं मिला", body: "कारीगर ने जवाब नहीं दिया। दूसरा कारीगर ढूँढने के लिए खोलें।" },
+  },
+  enquiry_missed: {
+    en: { title: "You missed a job request", body: "Quick answers bring you more work." },
+    hi: { title: "काम का एक अनुरोध छूट गया", body: "जल्दी जवाब देने से ज़्यादा काम मिलता है।" },
+  },
+  enquiry_cancelled: {
+    en: { title: "A job request was cancelled", body: "The customer does not need an answer any more." },
+    hi: { title: "काम का अनुरोध रद्द हुआ", body: "ग्राहक को अब जवाब की ज़रूरत नहीं है।" },
+  },
 } as const satisfies Record<string, { en: Text; hi: Text }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TEXTS;

@@ -10,6 +10,7 @@ class AppNotification {
     required this.kind,
     required this.createdAt,
     required this.isRead,
+    this.targetId = '',
   });
 
   final String id;
@@ -18,6 +19,9 @@ class AppNotification {
 
   /// What it is about, for example "worker". Decides which page opens.
   final String kind;
+
+  /// The ID of what it is about.
+  final String targetId;
   final DateTime createdAt;
   final bool isRead;
 }

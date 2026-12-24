@@ -53,5 +53,6 @@ class FirebasePushService implements PushService {
   static PushTap _tap(RemoteMessage message) => PushTap(
     notificationId: '${message.data['notificationId'] ?? ''}',
     kind: '${message.data['kind'] ?? ''}',
+    targetId: '${message.data['id'] ?? ''}',
   );
 }

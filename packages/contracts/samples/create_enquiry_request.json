@@ -1,0 +1,13 @@
+{
+  "requestId": "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90",
+  "payload": {
+    "workerId": "w_ramesh",
+    "serviceId": "plumber",
+    "description": "The kitchen tap is leaking.",
+    "photoIds": ["photo-id-number-0001"],
+    "preferredDate": "2027-01-15",
+    "timeSlot": "evening",
+    "isUrgent": false,
+    "addressId": "1"
+  }
+}

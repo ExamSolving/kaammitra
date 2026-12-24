@@ -77,6 +77,7 @@ class JobSlip extends StatefulWidget {
     required this.service,
     required this.person,
     required this.timeText,
+    this.statusLabel,
     this.actionLabel,
     this.onAction,
     this.onTap,
@@ -88,6 +89,9 @@ class JobSlip extends StatefulWidget {
   final String service;
   final String person;
   final String timeText;
+
+  /// More exact than the usual word for the [status].
+  final String? statusLabel;
   final String? actionLabel;
   final VoidCallback? onAction;
   final VoidCallback? onTap;
@@ -159,7 +163,7 @@ class _JobSlipState extends State<JobSlip> {
                       child: _Stamp(
                         key: ValueKey<JobSlipStatus>(widget.status),
                         status: widget.status,
-                        label: widget.status.label(l10n),
+                        label: widget.statusLabel ?? widget.status.label(l10n),
                       ),
                     ),
                     Text(

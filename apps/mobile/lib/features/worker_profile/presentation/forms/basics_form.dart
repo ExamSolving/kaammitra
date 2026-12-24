@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/person_name.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';

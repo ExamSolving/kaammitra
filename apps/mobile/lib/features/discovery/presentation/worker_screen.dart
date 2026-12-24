@@ -8,6 +8,7 @@ import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/photo_viewer.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
@@ -19,7 +20,6 @@ import 'package:kaammitra_mobile/features/discovery/application/discovery_provid
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/contact_bar.dart';
-import 'package:kaammitra_mobile/features/discovery/presentation/widgets/photo_viewer.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/save_worker_button.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_texts.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -30,6 +30,7 @@ class WorkerScreen extends ConsumerWidget {
   const WorkerScreen({
     required this.workerId,
     required this.onSignIn,
+    required this.onEnquire,
     required this.onBack,
     this.serviceId,
     super.key,
@@ -40,6 +41,9 @@ class WorkerScreen extends ConsumerWidget {
   /// What the customer searched for. Null when opened from another list.
   final String? serviceId;
   final VoidCallback onSignIn;
+
+  /// Opens the form for an enquiry.
+  final VoidCallback onEnquire;
   final VoidCallback onBack;
 
   @override
@@ -146,6 +150,7 @@ class WorkerScreen extends ConsumerWidget {
                   .resolve(language) ??
               '',
           onSignIn: onSignIn,
+          onEnquire: onEnquire,
         ),
       ],
     );
@@ -300,7 +305,14 @@ class _WorkPhotos extends ConsumerWidget {
                 button: true,
                 child: InkWell(
                   onTap: () => unawaited(
-                    showPhotos(context, photos: photos, first: index),
+                    showPhotos(
+                      context,
+                      paths: <String>[
+                        for (final WorkerPhoto photo in photos) photo.path,
+                      ],
+                      first: index,
+                      label: l10n.photoWork,
+                    ),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.input),

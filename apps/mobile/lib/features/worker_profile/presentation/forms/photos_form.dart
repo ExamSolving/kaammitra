@@ -7,6 +7,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
@@ -17,7 +18,6 @@ import 'package:kaammitra_mobile/features/worker_profile/application/worker_prov
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
-import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 

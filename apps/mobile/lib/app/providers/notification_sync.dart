@@ -66,16 +66,26 @@ void _openTappedMessages(Ref ref) {
       .read(pushServiceProvider)
       .taps()
       .listen(
-        (PushTap tap) => _open(ref, tap.notificationId, tap.kind),
+        (PushTap tap) => _open(
+          ref,
+          tap.notificationId,
+          kind: tap.kind,
+          targetId: tap.targetId,
+        ),
         onError: (Object error, StackTrace stack) =>
             reporter.record(error, stack, fatal: false),
       );
   ref.onDispose(taps.cancel);
 }
 
-void _open(Ref ref, String notificationId, String kind) {
+void _open(
+  Ref ref,
+  String notificationId, {
+  required String kind,
+  required String targetId,
+}) {
   final GoRouter router = ref.read(appRouterProvider);
-  if (!openNotificationTarget(ref, router, kind)) {
+  if (!openNotificationTarget(ref, router, kind, targetId)) {
     unawaited(router.push<void>(AppRoutes.notifications));
   }
   if (notificationId.isNotEmpty) {
@@ -114,7 +124,12 @@ void _announceNewMessages(Ref ref) {
             item: newest,
             onOpen: () {
               messenger.hideCurrentSnackBar();
-              _open(ref, newest.id, newest.kind);
+              _open(
+                ref,
+                newest.id,
+                kind: newest.kind,
+                targetId: newest.targetId,
+              );
             },
           ),
         ),

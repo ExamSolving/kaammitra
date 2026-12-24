@@ -21,7 +21,8 @@ AppFailure mapBackendError({required String status, Object? details}) {
         code,
         _duration(values['retryAfterSeconds']),
       ),
-      'request-conflict' || 'not-allowed-now' => ConflictFailure(code),
+      'request-conflict' ||
+      'not-allowed-now' => ConflictFailure(code, _fields(values['fields'])),
       'not-found' => DataFailure(code),
       _ => UnexpectedFailure(code),
     };

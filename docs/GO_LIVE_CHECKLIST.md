@@ -48,6 +48,10 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] The same after a night with battery saving on | M10 | Some brands stop apps |
 | [ ] A tap on the message opens the right page; it is in the phone's language and shows the KaamMitra icon | M10 | Same |
 | [ ] After signing out, no message arrives on that phone | M10 | Same |
+| [ ] Two real phones: send an enquiry with photos, accept it, call each other, open the map | M11 | The whole way with real messages |
+| [ ] An enquiry without an answer is closed within 15 minutes after its end, and both people get a message | M11 | Nothing runs on a schedule locally |
+| [ ] The job list opens for customer and worker | M11 | The live project needs the indexes |
+| [ ] `deleteOldEnquiryPhotos` ran at night (Firebase console > Functions > Logs) | M11 | Same |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

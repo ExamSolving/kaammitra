@@ -60,7 +60,10 @@ final class TooManyRequestsFailure extends AppFailure {
 
 /// The item changed in the meantime, so this action no longer fits.
 final class ConflictFailure extends AppFailure {
-  const ConflictFailure(super.debugMessage);
+  const ConflictFailure(super.debugMessage, [this.fields = const <String>[]]);
+
+  /// What it was about, for example `openEnquiries`.
+  final List<String> fields;
 }
 
 final class InvalidPhoneFailure extends AppFailure {

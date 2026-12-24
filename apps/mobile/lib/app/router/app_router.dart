@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/presentation/account_screen.dart';
-import 'package:kaammitra_mobile/app/presentation/coming_soon_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/gallery_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/not_found_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/start_screen.dart';
@@ -29,9 +28,13 @@ import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_nam
 import 'package:kaammitra_mobile/features/discovery/presentation/results_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/saved_workers_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_screen.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_form_screen.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_screen.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/job_list_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/notifications_screen.dart';
+import 'package:kaammitra_mobile/features/worker_dashboard/presentation/worker_dashboard_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
@@ -94,7 +97,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           _branch(
             AppRoutes.customerJobs,
-            const ComingSoonScreen(section: AppSection.jobs),
+            _jobList(isWorker: false),
+            routes: <RouteBase>[_jobRoute(isWorker: false)],
           ),
           _branch(
             AppRoutes.customerSaved,
@@ -132,11 +136,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: <StatefulShellBranch>[
           _branch(
             AppRoutes.workerDashboard,
-            const ComingSoonScreen(section: AppSection.dashboard),
+            Builder(
+              builder: (BuildContext context) => WorkerDashboardScreen(
+                onOpenJob: (String id) => context.go(AppRoutes.workerJob(id)),
+                onOpenProfile: () => context.go(AppRoutes.workerProfile),
+                onImprove: (WorkerSection section) =>
+                    context.go(AppRoutes.workerEdit(section.name)),
+                onOpenNotifications: () =>
+                    context.push<void>(AppRoutes.notifications),
+              ),
+            ),
           ),
           _branch(
             AppRoutes.workerJobs,
-            const ComingSoonScreen(section: AppSection.jobs),
+            _jobList(isWorker: true),
+            routes: <RouteBase>[_jobRoute(isWorker: true)],
           ),
           _branch(
             AppRoutes.workerProfile,
@@ -195,7 +209,84 @@ GoRoute _workerRoute() => GoRoute(
     workerId: state.pathParameters['id']!,
     serviceId: state.uri.queryParameters['service'],
     onSignIn: () =>
-        context.go(AppRoutes.withReturn(AppRoutes.login, state.uri.toString())),
+        context.go(AppRoutes.withReturn(AppRoutes.login, _workerPage(state))),
+    onEnquire: () => context.go(_workerPage(state, '/enquiry')),
+    onBack: () => context.pop(),
+  ),
+  routes: <RouteBase>[
+    GoRoute(
+      path: 'enquiry',
+      builder: (BuildContext context, GoRouterState state) => EnquiryFormScreen(
+        workerId: state.pathParameters['id']!,
+        serviceId: state.uri.queryParameters['service'],
+        onAddAddress: () => context.go(_workerPage(state, '/enquiry/address')),
+        onSent: (String id) {
+          final GoRouter router = GoRouter.of(context)
+            // Leaves the form first, otherwise it would still be open in this
+            // tab.
+            ..go(_workerPage(state));
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => router.go(AppRoutes.customerJob(id)),
+          );
+        },
+        onBack: () => context.pop(),
+      ),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'address',
+          builder: (BuildContext context, GoRouterState state) =>
+              AddressFormScreen(
+                addressId: null,
+                onChooseArea: (String? selectedId) =>
+                    _chooseArea(context, selectedId),
+                onDone: () => context.pop(),
+              ),
+        ),
+      ],
+    ),
+  ],
+);
+
+/// The address of the worker's page itself, also while a page above it is
+/// open, with an optional page above it.
+String _workerPage(GoRouterState state, [String above = '']) {
+  final String worker = '/worker/${state.pathParameters['id']}';
+  final String path = state.uri.path;
+  return state.uri
+      .replace(
+        path: path.substring(0, path.indexOf(worker) + worker.length) + above,
+      )
+      .toString();
+}
+
+Widget _jobList({required bool isWorker}) => Builder(
+  builder: (BuildContext context) => JobListScreen(
+    isWorker: isWorker,
+    onOpen: (String id) => context.go(
+      isWorker ? AppRoutes.workerJob(id) : AppRoutes.customerJob(id),
+    ),
+    onSignIn: () => context.go(
+      AppRoutes.withReturn(
+        AppRoutes.login,
+        isWorker ? AppRoutes.workerJobs : AppRoutes.customerJobs,
+      ),
+    ),
+    onFindWorker: isWorker ? null : () => context.go(AppRoutes.customerHome),
+    onOpenNotifications: () => context.push<void>(AppRoutes.notifications),
+  ),
+);
+
+GoRoute _jobRoute({required bool isWorker}) => GoRoute(
+  path: ':id',
+  builder: (BuildContext context, GoRouterState state) => EnquiryScreen(
+    // A message can lead from one enquiry to another.
+    key: ValueKey<String>(state.pathParameters['id']!),
+    enquiryId: state.pathParameters['id']!,
+    isWorker: isWorker,
+    onOpenWorker: (String workerId, String serviceId) =>
+        context.go(AppRoutes.resultWorker(serviceId, workerId)),
+    onFindOthers: (String serviceId) =>
+        context.go(AppRoutes.results(serviceId)),
     onBack: () => context.pop(),
   ),
 );
@@ -374,8 +465,12 @@ List<RouteBase> _accountRoutes(Ref ref) {
       path: AppRoutes.notifications,
       builder: (BuildContext context, GoRouterState state) =>
           NotificationsScreen(
-            onOpen: (AppNotification item) =>
-                openNotificationTarget(ref, GoRouter.of(context), item.kind),
+            onOpen: (AppNotification item) => openNotificationTarget(
+              ref,
+              GoRouter.of(context),
+              item.kind,
+              item.targetId,
+            ),
             onSignIn: () => context.go(AppRoutes.login),
             onBack: () =>
                 context.canPop() ? context.pop() : context.go(AppRoutes.start),

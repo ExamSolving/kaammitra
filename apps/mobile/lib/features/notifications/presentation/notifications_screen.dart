@@ -135,6 +135,8 @@ class _NotificationCard extends StatelessWidget {
           IconBadge(
             icon: switch (item.kind) {
               'worker' => Icons.badge_outlined,
+              'sent_enquiry' ||
+              'received_enquiry' => Icons.receipt_long_outlined,
               _ => Icons.notifications_outlined,
             },
             size: 44,

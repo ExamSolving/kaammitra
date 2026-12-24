@@ -42,6 +42,12 @@ export {
 // M10: push messages
 export { sendPush } from "./core/push_trigger.js";
 
+// M11: enquiries
+export { createEnquiry } from "./jobs/create_enquiry.js";
+export { cancelEnquiry, respondToEnquiry } from "./jobs/answer_enquiry.js";
+export { saveEnquiryPhoto } from "./jobs/enquiry_photos.js";
+export { deleteOldEnquiryPhotos, expireEnquiries } from "./jobs/enquiry_jobs.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

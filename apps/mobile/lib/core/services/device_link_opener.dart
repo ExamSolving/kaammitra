@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
+import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DeviceLinkOpener implements LinkOpener {
@@ -11,6 +12,15 @@ class DeviceLinkOpener implements LinkOpener {
   @override
   Future<bool> whatsapp(String phone, {required String text}) =>
       _open(whatsappLink(phone, text));
+
+  /// Google Maps, or its web page when the app is missing.
+  @override
+  Future<bool> directions(GeoPosition place) => _open(
+    Uri.https('www.google.com', '/maps/dir/', <String, String>{
+      'api': '1',
+      'destination': '${place.latitude},${place.longitude}',
+    }),
+  );
 
   /// The official link. Without WhatsApp it opens a page in the browser.
   static Uri whatsappLink(String phone, String text) => Uri(

@@ -460,6 +460,63 @@ describe("work of staff on workers", () => {
   });
 });
 
+describe("enquiries and bookings", () => {
+  const job = { customerId: "anita", workerId: "ramesh", participants: ["anita", "ramesh"] };
+  const hour = 60 * 60 * 1000;
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "enquiries/e1"), { ...job, status: "pending" });
+      await setDoc(doc(db, "enquiries/e1/customer_only/address"), { customerId: "anita", line1: "House 4" });
+      await setDoc(doc(db, "bookings/e1"), { ...job, status: "confirmed" });
+      await setDoc(doc(db, "bookings/e1/contact/details"), {
+        ...job,
+        visibleUntil: new Date(Date.now() + hour),
+      });
+      await setDoc(doc(db, "bookings/old/contact/details"), {
+        ...job,
+        visibleUntil: new Date(Date.now() - hour),
+      });
+    }),
+  );
+  const mine = (uid: string, field: string, value = uid) =>
+    getDocs(query(collection(as(uid), "enquiries"), where(field, "==", value)));
+
+  it("are read by the two people and staff, and written by nobody", async () => {
+    for (const path of ["enquiries/e1", "bookings/e1"]) {
+      await assertSucceeds(getDoc(doc(as("anita"), path)));
+      await assertSucceeds(getDoc(doc(as("ramesh"), path)));
+      await assertSucceeds(getDoc(doc(asStaff("moderator"), path)));
+      await assertFails(getDoc(doc(as("other"), path)));
+      await assertFails(getDoc(doc(guest(), path)));
+      await assertFails(updateDoc(doc(as("ramesh"), path), { status: "accepted" }));
+      await assertFails(updateDoc(doc(as("anita"), path), { status: "cancelled" }));
+    }
+  });
+
+  it("can be listed only by one's own ID", async () => {
+    await assertSucceeds(mine("anita", "customerId"));
+    await assertSucceeds(mine("ramesh", "workerId"));
+    await assertFails(mine("other", "customerId", "anita"));
+    await assertFails(getDocs(collection(as("anita"), "enquiries")));
+  });
+
+  it("hide the address from the worker and staff before an answer", async () => {
+    const path = "enquiries/e1/customer_only/address";
+    await assertSucceeds(getDoc(doc(as("anita"), path)));
+    await assertFails(getDoc(doc(as("ramesh"), path)));
+    await assertFails(getDoc(doc(asStaff("super_admin"), path)));
+    await assertFails(getDocs(collectionGroup(asStaff("super_admin"), "customer_only")));
+  });
+
+  it("show phone numbers to the two people, for a limited time", async () => {
+    await assertSucceeds(getDoc(doc(as("anita"), "bookings/e1/contact/details")));
+    await assertSucceeds(getDoc(doc(as("ramesh"), "bookings/e1/contact/details")));
+    await assertFails(getDoc(doc(as("other"), "bookings/e1/contact/details")));
+    await assertFails(getDoc(doc(as("anita"), "bookings/old/contact/details")));
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 

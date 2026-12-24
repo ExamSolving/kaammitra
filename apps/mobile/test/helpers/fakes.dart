@@ -26,6 +26,10 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worke
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/discovery_repository.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/saved_worker_repository.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/repositories/job_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
@@ -722,6 +726,12 @@ class FakeLinkOpener implements LinkOpener {
     opened.add('whatsapp $phone $text');
     return canOpen;
   }
+
+  @override
+  Future<bool> directions(GeoPosition place) async {
+    opened.add('directions ${place.latitude}');
+    return canOpen;
+  }
 }
 
 class FakePushService implements PushService {
@@ -816,8 +826,133 @@ class FakeNotificationRepository implements NotificationRepository {
             title: item.title,
             body: item.body,
             kind: item.kind,
+            targetId: item.targetId,
             createdAt: item.createdAt,
             isRead: item.isRead || notificationIds.contains(item.id),
           ),
       ]);
+}
+
+Enquiry testEnquiry({
+  String id = 'enquiry1',
+  EnquiryStatus status = EnquiryStatus.pending,
+  DateTime? expiresAt,
+  DeclineReason? declineReason,
+}) {
+  final DateTime now = DateTime.now();
+  return Enquiry(
+    id: id,
+    customerId: 'anita',
+    workerId: 'ramesh',
+    customerName: 'Anita',
+    workerName: 'Ramesh Kumar',
+    serviceId: 'plumber',
+    areaId: 'padrauna',
+    description: 'The kitchen tap is leaking.',
+    day: DateTime(now.year, now.month, now.day + 1),
+    slot: TimeSlot.morning,
+    status: status,
+    expiresAt: expiresAt ?? now.add(const Duration(hours: 5)),
+    declineReason: declineReason,
+  );
+}
+
+/// Both sides see the same enquiries, like on the server.
+class FakeJobRepository implements JobRepository {
+  FakeJobRepository([this.items = const <Enquiry>[]]);
+
+  List<Enquiry> items;
+  final List<EnquiryDraft> drafts = <EnquiryDraft>[];
+  final List<String> requests = <String>[];
+  CancelReason? cancelReason;
+
+  /// When set, the next changes fail with this error.
+  Exception? error;
+  bool isExisting = false;
+  final StreamController<List<Enquiry>> _changes =
+      StreamController<List<Enquiry>>.broadcast();
+
+  void _check() {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+  }
+
+  void _emit(List<Enquiry> value) {
+    items = value;
+    _changes.add(value);
+  }
+
+  Stream<List<Enquiry>> _watch() async* {
+    yield items;
+    yield* _changes.stream;
+  }
+
+  @override
+  Stream<List<Enquiry>> watchSent(String uid) => _watch();
+
+  @override
+  Stream<List<Enquiry>> watchReceived(String uid) => _watch();
+
+  @override
+  Stream<Enquiry?> watchEnquiry(String id) => _watch().map(
+    (List<Enquiry> all) =>
+        all.where((Enquiry item) => item.id == id).firstOrNull,
+  );
+
+  @override
+  Future<JobContact?> getContact(String id) async => const JobContact(
+    customerPhone: '+919800000001',
+    workerPhone: '+919800000002',
+    line1: 'House 12',
+    landmark: '',
+    pincode: '274304',
+    position: GeoPosition(26.9, 83.97),
+  );
+
+  @override
+  Future<String> savePhoto(Uint8List image, {required String requestId}) async {
+    _check();
+    return requestId;
+  }
+
+  @override
+  Future<({String id, bool isExisting})> send(
+    EnquiryDraft draft, {
+    required String requestId,
+  }) async {
+    requests.add(requestId);
+    _check();
+    drafts.add(draft);
+    _emit(<Enquiry>[testEnquiry(), ...items]);
+    return (id: 'enquiry1', isExisting: isExisting);
+  }
+
+  Future<void> _set(
+    String id,
+    EnquiryStatus status, [
+    DeclineReason? reason,
+  ]) async {
+    _check();
+    _emit(<Enquiry>[
+      for (final Enquiry item in items)
+        item.id == id
+            ? testEnquiry(id: id, status: status, declineReason: reason)
+            : item,
+    ]);
+  }
+
+  @override
+  Future<void> accept(String id) => _set(id, EnquiryStatus.accepted);
+
+  @override
+  Future<void> decline(String id, DeclineReason reason) =>
+      _set(id, EnquiryStatus.declined, reason);
+
+  @override
+  Future<void> cancel(String id, CancelReason reason) {
+    cancelReason = reason;
+    return _set(id, EnquiryStatus.cancelled);
+  }
 }

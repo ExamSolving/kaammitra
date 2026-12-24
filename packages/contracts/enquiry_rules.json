@@ -1,0 +1,15 @@
+{
+  "maxOpen": 5,
+  "maxPhotos": 3,
+  "daysAhead": 14,
+  "minDescription": 10,
+  "maxDescription": 500,
+  "workingHoursToAnswer": 12,
+  "slots": {
+    "morning": { "from": 8, "to": 12 },
+    "afternoon": { "from": 12, "to": 16 },
+    "evening": { "from": 16, "to": 20 }
+  },
+  "declineReasons": ["busy", "too_far", "not_my_work", "other"],
+  "cancelReasons": ["found_other", "not_needed", "mistake", "other"]
+}

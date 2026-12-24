@@ -21,7 +21,6 @@
   "workerModeLabel": "कामगार मोड",
   "homeServicesTitle": "आपको क्या काम करवाना है?",
   "homeServicesEmpty": "सेवाएँ जल्द ही यहाँ दिखेंगी।",
-  "comingSoonBody": "यह हिस्सा बन रहा है। अगले अपडेट में खुलेगा।",
   "pageNotFound": "यह पेज उपलब्ध नहीं है।",
   "errorOffline": "इंटरनेट नहीं है। कनेक्शन देखकर फिर कोशिश करें।",
   "errorData": "जानकारी नहीं खुल पाई। फिर कोशिश करें।",
@@ -337,5 +336,164 @@
   "pushCardAction": "सूचनाएँ चालू करें",
   "pushOffTitle": "सूचनाएँ बंद हैं",
   "pushOffBody": "फ़ोन की सेटिंग में KaamMitra के नीचे “सूचनाएँ” में इन्हें चालू कर सकते हैं। तब तक सभी सूचनाएँ ऐप के अंदर मिलेंगी।",
-  "pushOffAction": "सेटिंग खोलें"
+  "pushOffAction": "सेटिंग खोलें",
+  "enquirySend": "काम का अनुरोध भेजें",
+  "enquiryTitle": "काम का अनुरोध",
+  "enquiryTo": "{name} के लिए",
+  "@enquiryTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryService": "काम",
+  "enquiryProblem": "क्या समस्या है?",
+  "enquiryProblemHint": "जैसे: रसोई का नल टपक रहा है",
+  "enquiryProblemError": "काम को एक छोटे वाक्य में लिखें",
+  "enquiryPhotos": "फ़ोटो ({count} तक, ज़रूरी नहीं)",
+  "@enquiryPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enquiryPhotosNote": "फ़ोटो से कारीगर सही सामान ला सकता है।",
+  "enquiryPhoto": "समस्या की फ़ोटो",
+  "enquiryPhotoError": "फ़ोटो फिर भेजें या हटाएँ",
+  "enquiryWhen": "कारीगर कब आए?",
+  "dayToday": "आज",
+  "dayTomorrow": "कल",
+  "dayOther": "दूसरा दिन",
+  "slotMorning": "सुबह, 8–12",
+  "slotAfternoon": "दोपहर, 12–4",
+  "slotEvening": "शाम, 4–8",
+  "enquiryUrgent": "ज़रूरी",
+  "enquiryUrgentSwitch": "काम ज़रूरी है, जल्दी चाहिए",
+  "enquiryWhere": "काम कहाँ है?",
+  "enquiryNoAddress": "काम का पता जोड़ें",
+  "enquiryPrivacy": "जब तक कारीगर स्वीकार नहीं करता, उसे सिर्फ़ आपका पहला नाम, इलाका और यह जानकारी दिखेगी। उसके बाद आपका नंबर और पूरा पता भी दिखेगा।",
+  "enquirySent": "भेज दिया गया। कारीगर का जवाब आते ही हम बताएँगे।",
+  "enquiryExisting": "इस काम का एक अनुरोध पहले से खुला है। यह रहा।",
+  "enquiryDailyLimit": "आज आप बहुत अनुरोध भेज चुके हैं। कल फिर कोशिश करें।",
+  "enquiryTooManyOpen": "आपके 5 अनुरोध खुले हैं। जवाब का इंतज़ार करें या एक रद्द करें।",
+  "enquiryTooFar": "यह कारीगर इस पते पर नहीं आता। दूसरा पता या कारीगर चुनें।",
+  "enquiryAddressWaiting": "यह पता अभी भेजा नहीं गया है। इंटरनेट देखकर फिर कोशिश करें।",
+  "enquiryTimeOver": "यह समय अब मुमकिन नहीं है। बाद का समय चुनें।",
+  "enquiryMissing": "यह अनुरोध उपलब्ध नहीं है।",
+  "enquiryStatusNew": "नया",
+  "enquiryStatusDeclined": "मना किया",
+  "enquiryStatusExpired": "जवाब नहीं मिला",
+  "enquiryStatusCancelled": "रद्द",
+  "enquiryPendingCustomer": "{name} इस समय तक जवाब दे सकते हैं: {time}",
+  "@enquiryPendingCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryPendingWorker": "इस समय से पहले जवाब दें: {time}। स्वीकार करने के बाद नंबर और पता दिखेगा।",
+  "@enquiryPendingWorker": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryAcceptedCustomer": "{name} ने स्वीकार कर लिया। फ़ोन करके बाक़ी बातें और रेट तय करें।",
+  "@enquiryAcceptedCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryAcceptedWorker": "आपने यह काम स्वीकार किया है। जाने से पहले ग्राहक को फ़ोन करें।",
+  "enquiryDeclinedCustomer": "{name} यह काम नहीं कर सकते।",
+  "@enquiryDeclinedCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedBusy": "{name} के पास उस समय खाली वक़्त नहीं है।",
+  "@enquiryDeclinedBusy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedFar": "{name} के लिए यह जगह बहुत दूर है।",
+  "@enquiryDeclinedFar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedWork": "{name} इस तरह का काम नहीं करते।",
+  "@enquiryDeclinedWork": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedWorker": "आपने इस काम के लिए मना किया।",
+  "enquiryExpiredCustomer": "{name} ने समय पर जवाब नहीं दिया।",
+  "@enquiryExpiredCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryExpiredWorker": "जवाब देने का समय खत्म हो गया।",
+  "enquiryCancelledCustomer": "आपने यह अनुरोध रद्द किया।",
+  "enquiryCancelledWorker": "ग्राहक ने रद्द कर दिया। जवाब की ज़रूरत नहीं है।",
+  "enquiryOthers": "ये कारीगर उपलब्ध हैं",
+  "enquiryFindOthers": "दूसरा कारीगर ढूँढें",
+  "enquiryAccept": "काम स्वीकार करें",
+  "enquiryAcceptTitle": "यह काम स्वीकार करें?",
+  "enquiryAcceptBody": "ग्राहक आप पर भरोसा करेगा। आप दोनों को एक-दूसरे का नंबर दिखेगा।",
+  "enquiryDecline": "मैं नहीं आ सकता",
+  "enquiryDeclineTitle": "आप क्यों नहीं आ सकते?",
+  "declineBusy": "समय नहीं है",
+  "declineFar": "बहुत दूर है",
+  "declineWork": "यह मेरा काम नहीं है",
+  "declineOther": "दूसरा कारण",
+  "enquiryCancel": "अनुरोध रद्द करें",
+  "enquiryCancelTitle": "आप क्यों रद्द कर रहे हैं?",
+  "cancelFound": "दूसरा कारीगर मिल गया",
+  "cancelNotNeeded": "अब काम की ज़रूरत नहीं है",
+  "cancelMistake": "ग़लती से भेज दिया",
+  "cancelOther": "दूसरा कारण",
+  "jobsGuest": "अपने अनुरोध और काम देखने के लिए साइन इन करें।",
+  "jobsEmptyCustomer": "आपके अनुरोध यहाँ दिखेंगे। शुरू करने के लिए कारीगर ढूँढें।",
+  "jobsEmptyWorker": "ग्राहकों के अनुरोध यहाँ दिखेंगे।",
+  "jobsFindWorker": "कारीगर ढूँढें",
+  "jobsOpen": "चालू",
+  "jobsEarlier": "पहले के",
+  "jobAddress": "काम का पता",
+  "jobDirections": "रास्ता देखें",
+  "jobNoMap": "कोई मैप ऐप नहीं खुल पाया।",
+  "jobContactGone": "इस काम का नंबर और पता अब नहीं दिखाया जाता।",
+  "dashboardNew": "नए अनुरोध",
+  "dashboardNewEmpty": "अभी कुछ नया नहीं है। ग्राहक का अनुरोध आते ही हम बताएँगे।",
+  "dashboardUpcoming": "आने वाले काम",
+  "dashboardUpcomingEmpty": "आप जो काम स्वीकार करेंगे, वह यहाँ दिखेगा।",
+  "dashboardNotLive": "प्रोफ़ाइल मंज़ूर होते ही अनुरोध यहाँ आने लगेंगे।",
+  "dashboardToProfile": "मेरी प्रोफ़ाइल पर जाएँ",
+  "tipTitle": "ज़्यादा काम पाएँ",
+  "tipPhotos": "अपने काम की कम से कम 2 फ़ोटो जोड़ें।",
+  "tipPrice": "लिखें कि आपका काम किस रेट से शुरू होता है।",
+  "tipAbout": "अपने काम के बारे में एक वाक्य लिखें।",
+  "tipAction": "अभी जोड़ें"
 }

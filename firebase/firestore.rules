@@ -105,6 +105,38 @@ service cloud.firestore {
       allow list: if isAnyStaff();
     }
 
+    // The two people of a job, and staff. Everything is written by Cloud
+    // Functions. A list must ask for one's own ID.
+    function isPartOfJob() {
+      return request.auth != null
+        && (resource.data.customerId == request.auth.uid
+          || resource.data.workerId == request.auth.uid);
+    }
+    match /enquiries/{enquiryId} {
+      allow read: if isPartOfJob() || isAnyStaff();
+
+      // Not even staff or the worker see the address before an answer.
+      match /customer_only/{part} {
+        allow get: if isOwner(resource.data.customerId);
+      }
+      match /events/{eventId} {
+        allow read: if isAnyStaff();
+      }
+    }
+    match /bookings/{bookingId} {
+      allow read: if isPartOfJob() || isAnyStaff();
+
+      // Phone numbers and address, for a limited time.
+      match /contact/{part} {
+        allow get: if request.auth != null
+          && request.auth.uid in resource.data.participants
+          && request.time < resource.data.visibleUntil;
+      }
+      match /events/{eventId} {
+        allow read: if isAnyStaff();
+      }
+    }
+
     // Everyone sees listed workers only. A search must itself ask for
     // isListed == true. All changes go through Cloud Functions.
     match /workers/{workerId} {

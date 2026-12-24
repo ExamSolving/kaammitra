@@ -2,10 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A tapped message. It says only which page to open.
 class PushTap {
-  const PushTap({required this.notificationId, required this.kind});
+  const PushTap({
+    required this.notificationId,
+    required this.kind,
+    this.targetId = '',
+  });
 
   final String notificationId;
   final String kind;
+  final String targetId;
 }
 
 /// Messages on the phone's own notification bar. They are only a prompt; the

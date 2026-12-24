@@ -17,12 +17,13 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_detai
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Call and WhatsApp, always visible at the bottom of a worker's page.
+/// Enquiry, call and WhatsApp, always visible at the bottom of a worker's page.
 class ContactBar extends ConsumerStatefulWidget {
   const ContactBar({
     required this.worker,
     required this.serviceName,
     required this.onSignIn,
+    required this.onEnquire,
     super.key,
   });
 
@@ -33,6 +34,7 @@ class ContactBar extends ConsumerStatefulWidget {
 
   /// Guests sign in first and come back to this worker.
   final VoidCallback onSignIn;
+  final VoidCallback onEnquire;
 
   @override
   ConsumerState<ContactBar> createState() => _ContactBarState();
@@ -101,9 +103,7 @@ class _ContactBarState extends ConsumerState<ContactBar> {
           child: AppButton(
             label: label,
             icon: icon,
-            kind: channel == ContactChannel.call
-                ? AppButtonKind.primary
-                : AppButtonKind.secondary,
+            kind: AppButtonKind.secondary,
             isLoading: _busy == channel,
             onPressed: _busy == null
                 ? () => unawaited(_contact(channel))
@@ -126,6 +126,14 @@ class _ContactBarState extends ConsumerState<ContactBar> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
+                  AppButton(
+                    label: l10n.enquirySend,
+                    icon: Icons.receipt_long_outlined,
+                    onPressed: ref.watch(currentProfileProvider) == null
+                        ? widget.onSignIn
+                        : widget.onEnquire,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Row(
                     children: <Widget>[
                       button(

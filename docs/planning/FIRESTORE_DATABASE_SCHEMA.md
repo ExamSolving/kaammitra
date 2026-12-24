@@ -24,7 +24,7 @@
 | `workers` | `private`, `portfolio`, `stats_daily` (R2) | R1 |
 | `services` | – | R1 |
 | `service_areas` | – | R1 |
-| `enquiries` | `private`, `events` | R1 |
+| `enquiries` | `customer_only`, `events` | R1 |
 | `bookings` | `private`, `events` | R1 |
 | `reviews` | – | R1 |
 | `reports` | – | R1 |
@@ -381,10 +381,10 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 }
 ```
 
-- **Relationships:** customer, worker, one optional booking. `private/address` holds `addressText`, `landmark` and `geo`. `events/{autoId}` holds the history: `type`, `actorId`, `actorRole`, `at`, `note`.
-- **Indexes:** `customerId` + `createdAt` desc; `workerId` + `status` + `createdAt` desc; `status` + `expiresAt`; `zoneId` + `status` + `createdAt`.
+- **Relationships:** customer, worker, one optional booking. `customer_only/address` holds `customerId`, `line1`, `landmark`, `areaId`, `pincode` and `geo`. `events/{autoId}` holds the history: `type`, `actorId`, `actorRole`, `at`, `note`.
+- **Indexes:** `customerId` + `createdAt` desc; `workerId` + `createdAt` desc; `status` + `expiresAt`. From M15: `zoneId` + `status` + `createdAt`.
 - **Permissions:** the two participants and staff with `enquiries.view` read. Function writes.
-- **Security:** the enquiry itself shows only the locality. The exact address is saved in `private/address`, which only the customer can read, and is copied to the booking's private contact document when the worker accepts. Descriptions are checked for phone numbers and abusive words.
+- **Security:** the enquiry itself shows only the locality. The exact address is saved in `customer_only/address`, which only the customer can read, and is copied to the booking's private contact document when the worker accepts. Descriptions are checked for phone numbers and abusive words.
 
 ### 3.7 `bookings`
 
@@ -437,9 +437,9 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 ```
 
 - **Relationships:** enquiry, customer, worker, one optional review. `events/{autoId}` as for enquiries.
-- **Private subdocument** `private/contact`: `customerPhone`, `workerPhone`, `address`, `geo`, `visibleUntil`. Visible until 7 days after the job ends.
+- **Private subdocument** `contact/details`: `participants`, `customerPhone`, `workerPhone`, `line1`, `landmark`, `areaId`, `pincode`, `geo`, `visibleUntil`. Visible until 7 days after the job ends.
 - **Indexes:** `customerId` + `createdAt` desc; `workerId` + `status` + `scheduledDate`; `status` + `autoCompleteAt`; `status` + `updatedAt`; `zoneId` + `status` + `createdAt`.
-- **Permissions:** participants and staff with `bookings.view` read. For `private/contact`, participants read only before `visibleUntil`, and staff need `bookings.resolve`. Function writes.
+- **Permissions:** participants and staff with `bookings.view` read. For `contact/details`, participants read only before `visibleUntil`, and staff need `bookings.resolve`. Function writes.
 - **Security:** each action is checked against the caller's part in the booking and its current status.
 
 ### 3.8 `reviews`

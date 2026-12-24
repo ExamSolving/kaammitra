@@ -21,7 +21,6 @@
   "workerModeLabel": "Worker mode",
   "homeServicesTitle": "What work do you need done?",
   "homeServicesEmpty": "Services will appear here soon.",
-  "comingSoonBody": "We are building this part. It will open in a later update.",
   "pageNotFound": "This page is not available.",
   "errorOffline": "No internet. Check your connection and try again.",
   "errorData": "This information could not be loaded. Please try again.",
@@ -517,5 +516,164 @@
   "pushCardAction": "Turn on notifications",
   "pushOffTitle": "Notifications are off",
   "pushOffBody": "You can allow them in your phone's settings for KaamMitra, under Notifications. Until then you find all messages inside the app.",
-  "pushOffAction": "Open settings"
+  "pushOffAction": "Open settings",
+  "enquirySend": "Send enquiry",
+  "enquiryTitle": "Enquiry",
+  "enquiryTo": "To {name}",
+  "@enquiryTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryService": "Work",
+  "enquiryProblem": "What is the problem?",
+  "enquiryProblemHint": "For example: the kitchen tap is leaking",
+  "enquiryProblemError": "Describe the work in a short sentence",
+  "enquiryPhotos": "Photos (up to {count}, optional)",
+  "@enquiryPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "enquiryPhotosNote": "A photo helps the worker bring the right parts.",
+  "enquiryPhoto": "Photo of the problem",
+  "enquiryPhotoError": "Send the photo again, or remove it",
+  "enquiryWhen": "When should the worker come?",
+  "dayToday": "Today",
+  "dayTomorrow": "Tomorrow",
+  "dayOther": "Another day",
+  "slotMorning": "Morning, 8–12",
+  "slotAfternoon": "Afternoon, 12–4",
+  "slotEvening": "Evening, 4–8",
+  "enquiryUrgent": "Urgent",
+  "enquiryUrgentSwitch": "It is urgent",
+  "enquiryWhere": "Where is the work?",
+  "enquiryNoAddress": "Add the address of the work",
+  "enquiryPrivacy": "Until the worker accepts, only your first name, the area and these details are visible. After that the worker also sees your number and the full address.",
+  "enquirySent": "Sent. We will tell you when the worker answers.",
+  "enquiryExisting": "You already have an open enquiry for this work. Here it is.",
+  "enquiryDailyLimit": "You have sent many enquiries today. Please try again tomorrow.",
+  "enquiryTooManyOpen": "You have 5 open enquiries. Wait for an answer or cancel one.",
+  "enquiryTooFar": "This worker does not come to this address. Choose another address or worker.",
+  "enquiryAddressWaiting": "This address has not been sent yet. Check your internet and try again.",
+  "enquiryTimeOver": "This time is no longer possible. Choose a later one.",
+  "enquiryMissing": "This enquiry is not available.",
+  "enquiryStatusNew": "New",
+  "enquiryStatusDeclined": "Declined",
+  "enquiryStatusExpired": "No answer",
+  "enquiryStatusCancelled": "Cancelled",
+  "enquiryPendingCustomer": "{name} can answer until: {time}",
+  "@enquiryPendingCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryPendingWorker": "Please answer before: {time}. You see the number and the address after you accept.",
+  "@enquiryPendingWorker": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryAcceptedCustomer": "{name} accepted. Call to agree on the details and the price.",
+  "@enquiryAcceptedCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryAcceptedWorker": "You accepted this work. Call the customer before you go.",
+  "enquiryDeclinedCustomer": "{name} cannot take this work.",
+  "@enquiryDeclinedCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedBusy": "{name} has no time then.",
+  "@enquiryDeclinedBusy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedFar": "It is too far for {name}.",
+  "@enquiryDeclinedFar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedWork": "{name} does not do this kind of work.",
+  "@enquiryDeclinedWork": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryDeclinedWorker": "You declined this work.",
+  "enquiryExpiredCustomer": "{name} did not reply in time.",
+  "@enquiryExpiredCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enquiryExpiredWorker": "The time to answer is over.",
+  "enquiryCancelledCustomer": "You cancelled this enquiry.",
+  "enquiryCancelledWorker": "The customer cancelled. No answer is needed.",
+  "enquiryOthers": "These workers are available",
+  "enquiryFindOthers": "Find another worker",
+  "enquiryAccept": "Accept work",
+  "enquiryAcceptTitle": "Accept this work?",
+  "enquiryAcceptBody": "The customer will count on you. You both see each other's number.",
+  "enquiryDecline": "I cannot come",
+  "enquiryDeclineTitle": "Why can you not come?",
+  "declineBusy": "No time",
+  "declineFar": "Too far",
+  "declineWork": "Not my kind of work",
+  "declineOther": "Another reason",
+  "enquiryCancel": "Cancel enquiry",
+  "enquiryCancelTitle": "Why do you cancel?",
+  "cancelFound": "I found another worker",
+  "cancelNotNeeded": "The work is no longer needed",
+  "cancelMistake": "I sent it by mistake",
+  "cancelOther": "Another reason",
+  "jobsGuest": "Sign in to see your enquiries and jobs.",
+  "jobsEmptyCustomer": "Your enquiries appear here. Find a worker to begin.",
+  "jobsEmptyWorker": "Enquiries from customers appear here.",
+  "jobsFindWorker": "Find a worker",
+  "jobsOpen": "Open",
+  "jobsEarlier": "Earlier",
+  "jobAddress": "Address of the work",
+  "jobDirections": "Show the way",
+  "jobNoMap": "No map app could be opened.",
+  "jobContactGone": "Number and address are no longer shown for this work.",
+  "dashboardNew": "New enquiries",
+  "dashboardNewEmpty": "Nothing new at the moment. We will tell you as soon as a customer writes.",
+  "dashboardUpcoming": "Upcoming work",
+  "dashboardUpcomingEmpty": "Work that you accept appears here.",
+  "dashboardNotLive": "Enquiries arrive here as soon as your profile is approved.",
+  "dashboardToProfile": "Go to my profile",
+  "tipTitle": "Get more work",
+  "tipPhotos": "Add at least 2 photos of your work.",
+  "tipPrice": "Write from which price your work starts.",
+  "tipAbout": "Write a sentence about your work.",
+  "tipAction": "Add now"
 }

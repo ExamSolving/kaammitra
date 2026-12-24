@@ -22,6 +22,10 @@ AppNotification? notificationFromData(
         {'kind': final String kind} => kind,
         _ => '',
       },
+      targetId: switch (data['target']) {
+        {'id': final String id} => id,
+        _ => '',
+      },
       createdAt: createdAt.toDate(),
       isRead: hasPendingWrites || data['readAt'] != null,
     );

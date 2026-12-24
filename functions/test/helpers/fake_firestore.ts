@@ -20,8 +20,12 @@ class FakeQuery {
   private then(step: (found: [string, Data][]) => [string, Data][]) {
     return new FakeQuery(this.docs, this.path, [...this.steps, step]);
   }
-  where(field: string, _is: "==", value: unknown) {
-    return this.then((found) => found.filter(([, data]) => data[field] === value));
+  where(field: string, is: "==" | "<=", value: unknown) {
+    return this.then((found) =>
+      found.filter(([, data]) =>
+        is === "==" ? data[field] === value : Number(data[field]) <= Number(value),
+      ),
+    );
   }
   orderBy(field: string, direction: "asc" | "desc" = "asc") {
     const sign = direction === "desc" ? -1 : 1;

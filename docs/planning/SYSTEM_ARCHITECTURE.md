@@ -131,7 +131,9 @@ This is the complete list. Other documents refer to these names.
 | `createEnquiry` | Callable | Validates, checks duplicates, notifies | M11 |
 | `respondToEnquiry` | Callable | Accept or decline; creates the booking | M11 |
 | `cancelEnquiry` | Callable | Customer cancels before a response | M11 |
-| `expireEnquiries` | Scheduled, 15 min | Expiry and suggestions | M11 |
+| `saveEnquiryPhoto` | Callable | Checks and cleans a picture of the problem | M11 |
+| `expireEnquiries` | Scheduled, 15 min | Closes enquiries without an answer | M11 |
+| `deleteOldEnquiryPhotos` | Scheduled, daily | Deletes pictures after 111 days | M11 |
 | `updateBookingStatus` | Callable | Start, done, confirm, dispute, reschedule | M12 |
 | `cancelBooking` | Callable | Cancel with a reason | M12 |
 | `autoCompleteBookings` | Scheduled, hourly | Completes after 72 hours | M12 |

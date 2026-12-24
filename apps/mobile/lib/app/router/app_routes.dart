@@ -40,6 +40,7 @@ abstract final class AppRoutes {
   static String homeWorker(String workerId) => '/c/home/worker/$workerId';
   static String savedWorker(String workerId) => '/c/saved/worker/$workerId';
   static const String customerJobs = '/c/jobs';
+  static String customerJob(String id) => '$customerJobs/$id';
   static const String customerSaved = '/c/saved';
   static const String customerProfile = '/c/profile';
 
@@ -51,6 +52,7 @@ abstract final class AppRoutes {
   static const String workerPrefix = '/w/';
   static const String workerDashboard = '/w/dashboard';
   static const String workerJobs = '/w/jobs';
+  static String workerJob(String id) => '$workerJobs/$id';
   static const String workerProfile = '/w/profile';
   static const String workerMore = '/w/more';
   static String workerRegister(String step) => '/w/profile/register/$step';
@@ -61,6 +63,8 @@ abstract final class AppRoutes {
   /// Pages about one's own data. Guests must sign in first.
   static const Set<String> privatePrefixes = <String>{
     '/c/profile/',
+    '/c/jobs/',
+    '/w/jobs/',
     '/w/profile/',
   };
 

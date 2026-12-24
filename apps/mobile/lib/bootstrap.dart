@@ -36,6 +36,8 @@ import 'package:kaammitra_mobile/features/customer_profile/data/repositories/fir
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_discovery_repository.dart';
 import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_saved_worker_repository.dart';
+import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
+import 'package:kaammitra_mobile/features/jobs/data/repositories/firestore_job_repository.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
 import 'package:kaammitra_mobile/features/notifications/application/device_registrar.dart';
@@ -110,6 +112,12 @@ Future<void> bootstrap() async {
         ),
         savedWorkerRepositoryProvider.overrideWith(
           (ref) => FirestoreSavedWorkerRepository(FirebaseFirestore.instance),
+        ),
+        jobRepositoryProvider.overrideWith(
+          (ref) => FirestoreJobRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
+          ),
         ),
         pushServiceProvider.overrideWithValue(const FirebasePushService()),
         deviceRepositoryProvider.overrideWith(
