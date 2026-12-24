@@ -3,6 +3,8 @@
 What the apps and Cloud Functions agree on. Dart and TypeScript cannot share classes, so both sides test against the files here.
 
 - `error_codes.json`: every error code, with the Firebase status it is sent as.
+- `staff_permissions.json`: the lowest staff role for each permission. The admin portal uses it to show or hide pages; the backend decides.
+- `default_limits.json`: limits for each account until staff change them.
 - `samples/`: example requests and responses.
 
 Every call sends `{"requestId": "...", "payload": {...}}`. A retry must reuse the same `requestId`, so that an action never happens twice.

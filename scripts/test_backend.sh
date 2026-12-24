@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the backend on this computer. It never touches the live project.
 #   bash scripts/test_backend.sh          type check, unit and emulator tests
-#   bash scripts/test_backend.sh --serve  start the emulators with sample data
+#   bash scripts/test_backend.sh --serve  start the emulators; data is kept
+#   bash scripts/test_backend.sh --serve --fresh  start again with sample data
 set -euo pipefail
 
 FIREBASE_TOOLS="firebase-tools@15.40.0"
@@ -55,9 +56,23 @@ export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 
 if [[ "${1:-}" == "--serve" ]]; then
+  # The local login has no authenticator app, so the local copy of the database
+  # rules skips that one check. Both files are written again at every start.
+  sed "s/return 'sign_in_second_factor' in .*/return true;/" firebase/firestore.rules > firebase/firestore.local.rules
+  sed 's#firebase/firestore.rules#firebase/firestore.local.rules#' firebase.json > firebase.local.json
+  # What you enter is saved here when you stop with Ctrl+C.
+  DATA=".emulator_data"
+  if [[ "${2:-}" == "--fresh" ]]; then
+    rm -rf "$DATA"
+  fi
+  IMPORT=()
+  if [[ -f "$DATA/firebase-export-metadata.json" ]]; then
+    IMPORT=(--import "$DATA")
+  fi
   step "Starting the emulators. Open http://127.0.0.1:4000. Stop with Ctrl+C"
-  npx --yes "$FIREBASE_TOOLS" emulators:exec --ui --project "$SERVE_PROJECT" \
+  npx --yes "$FIREBASE_TOOLS" emulators:exec --config firebase.local.json --ui --project "$SERVE_PROJECT" \
     --only auth,firestore,functions,storage \
+    ${IMPORT[@]+"${IMPORT[@]}"} --export-on-exit "$DATA" \
     'npm --prefix functions run seed && echo "Ready. Login codes appear here and at http://127.0.0.1:4000/auth" && sleep 86400'
 else
   step "Emulator tests"

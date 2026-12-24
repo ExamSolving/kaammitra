@@ -1,0 +1,46 @@
+{
+  "bootstrapUser": {
+    "max": 10,
+    "per": "day"
+  },
+  "recordConsent": {
+    "max": 20,
+    "per": "day"
+  },
+  "createEnquiry": {
+    "max": 10,
+    "per": "day"
+  },
+  "getWorkerContact": {
+    "max": 15,
+    "per": "day"
+  },
+  "createReport": {
+    "max": 5,
+    "per": "day"
+  },
+  "uploadImage": {
+    "max": 40,
+    "per": "day"
+  },
+  "saveWorkerProfile": {
+    "max": 20,
+    "per": "day"
+  },
+  "previewPromotion": {
+    "max": 10,
+    "per": "hour"
+  },
+  "createPurchaseOrder": {
+    "max": 10,
+    "per": "hour"
+  },
+  "createSupportTicket": {
+    "max": 5,
+    "per": "day"
+  },
+  "coreCheck": {
+    "max": 30,
+    "per": "hour"
+  }
+}

@@ -5,8 +5,9 @@ Your Local Worker, Just One Tap Away.
 | Folder | Contents | Status |
 |---|---|---|
 | `apps/mobile` | Flutter Android app | M04: services and localities |
-| `apps/admin`, `apps/website` | Next.js admin portal and public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M04: login, services and localities |
+| `apps/admin` | Next.js admin portal | M05: staff, services, localities, settings, audit log |
+| `apps/website` | Next.js public site | Not created yet |
+| `functions` | Cloud Functions, the only backend | M05: login, services, localities, staff and settings |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |
@@ -33,6 +34,30 @@ bash scripts/test_backend.sh --serve  # run a local backend with sample data
 ```
 
 This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use the local backend from the Android emulator, run `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. A real phone uses the live project.
+
+## Everyday work (free, nothing is live)
+
+```bash
+bash scripts/dev.sh           # local backend and admin portal; stop with Ctrl+C
+bash scripts/dev.sh --fresh   # the same, but start again with sample data
+```
+
+- Portal: http://localhost:3000, `super_admin@example.com` with the password `kaammitra-local`
+- Data and logins: http://127.0.0.1:4000
+- App, in a second Terminal window with the Android emulator running: `cd apps/mobile && flutter run --dart-define=EMULATOR_HOST=10.0.2.2`
+
+What you enter is kept after Ctrl+C. The Firebase project can stay on the free Spark plan during development. `docs/GO_LIVE_CHECKLIST.md` lists what must be checked on the live project before the launch.
+
+## Admin portal
+
+```bash
+bash scripts/test_backend.sh --serve   # first Terminal window: local backend
+bash scripts/test_admin.sh --serve     # second window: open http://localhost:3000
+bash scripts/test_admin.sh             # check everything
+bash scripts/deploy_admin.sh           # publish
+```
+
+Local logins are printed by the first command. For the live portal, follow `docs/ADMIN_PORTAL_SETUP.md` once.
 
 ## Where code goes
 

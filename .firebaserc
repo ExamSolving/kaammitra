@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "kaammitra-c4b5f"
+  },
+  "targets": {
+    "kaammitra-c4b5f": {
+      "hosting": {
+        "admin": [
+          "kaammitra-c4b5f-admin"
+        ]
+      }
+    }
   }
 }

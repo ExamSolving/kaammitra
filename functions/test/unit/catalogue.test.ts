@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { z } from "zod";
 import areas from "../../../apps/mobile/assets/seed/service_areas.json" with { type: "json" };
 import services from "../../../apps/mobile/assets/seed/services.json" with { type: "json" };
-import { convert } from "../../../scripts/import_localities.mjs";
+import { convert } from "../../../packages/catalogue/localities.mjs";
 import { upsertServiceAreaOptions, upsertServiceOptions } from "../../src/catalogue/catalogue.js";
 import { geohash } from "../../src/catalogue/geohash.js";
 import { AppError } from "../../src/core/errors.js";

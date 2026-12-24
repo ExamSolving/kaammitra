@@ -189,8 +189,7 @@ A guest who taps "Send enquiry" returns to the same worker after login. Notifica
 apps/admin/
 ├── src/
 │   ├── app/                        App Router: pages and layouts only
-│   │   ├── login/
-│   │   └── (portal)/               Signed-in layout with side navigation
+│   │   └── (portal)/               Shows the login, or the side navigation
 │   │       ├── page.tsx            Overview
 │   │       ├── workers/            List, view, verification queue
 │   │       ├── customers/
@@ -220,8 +219,8 @@ apps/admin/
 | Rendering | Static build with client components, because every page is behind a login |
 | Data | Firebase web SDK for permitted reads; Cloud Functions for every change |
 | Server state | TanStack Query for caching, loading and retry |
-| Tables | TanStack Table with paging from Firestore |
-| Forms | React Hook Form with validation from `packages/contracts` |
+| Tables | Own `DataTable`. Add TanStack Table when a screen needs sorting or column choice |
+| Forms | Plain React forms; the backend validates. Add React Hook Form for the first long form (M07 or M08) |
 | Styling | Tailwind CSS using KaamMitra tokens, with accessible base components |
 | Language level | TypeScript in strict mode |
 

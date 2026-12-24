@@ -170,7 +170,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Features | Invitations, roles, zones, disable, permission-based menu, reason dialog, shared table |
 | App files and folders | None. Next.js: `apps/admin/src/app/`, `lib/`, `components/`, `features/staff_auth/`, `features/staff/` |
 | Firebase collections | `admin_users`, `audit_logs`, `app_config` |
-| Cloud Functions | `manageStaff`, `updateAppConfig` |
+| Cloud Functions | `manageStaff`, `startStaffSession`, `updateAppConfig` |
 | Depends on | M02, M04 |
 | Tests | Permission matrix for all three roles; disabled staff lose access; nobody can change their own role |
 | Definition of done | All staff roles are tested and the catalogue can be managed from the web |

@@ -11,9 +11,11 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
@@ -43,12 +45,28 @@ beforeEach(async () => {
     await setDoc(doc(db, "users/anita/consents/privacy_1"), { version: 1 });
     await setDoc(doc(db, "app_config/public"), { maintenance: false });
     await setDoc(doc(db, "app_config/private"), { appCheckMode: "enforce" });
+    for (const role of ["moderator", "admin", "super_admin"]) {
+      await setDoc(doc(db, `admin_users/${role}`), { role, status: "active", zoneIds: [] });
+      await setDoc(doc(db, `audit_logs/by_${role}`), { actorId: role, at: new Date() });
+    }
+    await setDoc(doc(db, "admin_users/gone"), { role: "super_admin", status: "disabled" });
+    await setDoc(doc(db, "admin_users/new"), { role: "super_admin", status: "invited" });
   });
 });
 afterAll(() => env.cleanup());
 
 const guest = () => env.unauthenticatedContext().firestore();
 const as = (uid: string) => env.authenticatedContext(uid).firestore();
+/** A staff login with an authenticator app, some hours ago. */
+function asStaff(uid: string, hours = 1) {
+  const firebase = {
+    sign_in_provider: "password" as const,
+    identities: {},
+    sign_in_second_factor: "totp",
+  };
+  const authTime = Math.floor(Date.now() / 1000) - hours * 3600;
+  return env.authenticatedContext(uid, { auth_time: authTime, firebase }).firestore();
+}
 
 describe("app_config", () => {
   it("gives everyone the public settings only", async () => {
@@ -56,6 +74,48 @@ describe("app_config", () => {
     await assertFails(getDoc(doc(as("anita"), "app_config/private")));
     await assertFails(getDocs(collection(as("anita"), "app_config")));
     await assertFails(setDoc(doc(as("anita"), "app_config/public"), { maintenance: true }));
+  });
+});
+
+describe("staff data", () => {
+  it("gives staff records and private settings to Super Admins only", async () => {
+    for (const path of ["admin_users/admin", "app_config/private"]) {
+      await assertSucceeds(getDoc(doc(asStaff("super_admin"), path)));
+      await assertFails(getDoc(doc(asStaff("admin"), path)));
+      await assertFails(getDoc(doc(asStaff("moderator"), path)));
+      await assertFails(getDoc(doc(as("anita"), path)));
+      await assertFails(getDoc(doc(guest(), path)));
+    }
+    await assertSucceeds(getDocs(collection(asStaff("super_admin"), "admin_users")));
+  });
+
+  it("shows the whole audit log to admins, and moderators only their own actions", async () => {
+    await assertSucceeds(getDocs(collection(asStaff("super_admin"), "audit_logs")));
+    await assertSucceeds(getDocs(collection(asStaff("admin"), "audit_logs")));
+    const log = collection(asStaff("moderator"), "audit_logs");
+    await assertFails(getDocs(log));
+    await assertSucceeds(getDocs(query(log, where("actorId", "==", "moderator"))));
+    await assertFails(getDocs(query(log, where("actorId", "==", "admin"))));
+  });
+
+  it("refuses disabled and invited staff, old logins and logins without a second factor", async () => {
+    await assertFails(getDocs(collection(asStaff("gone"), "audit_logs")));
+    await assertFails(getDocs(collection(asStaff("new"), "audit_logs")));
+    await assertFails(getDocs(collection(asStaff("super_admin", 13), "audit_logs")));
+    const passwordOnly = env.authenticatedContext("super_admin", {
+      auth_time: Math.floor(Date.now() / 1000),
+    });
+    await assertFails(getDocs(collection(passwordOnly.firestore(), "audit_logs")));
+  });
+
+  it("can never be changed from a browser, not even by a Super Admin", async () => {
+    const db = asStaff("super_admin");
+    await assertFails(updateDoc(doc(db, "admin_users/super_admin"), { role: "admin" }));
+    await assertFails(setDoc(doc(db, "admin_users/friend"), { role: "admin", status: "active" }));
+    await assertFails(setDoc(doc(db, "app_config/private"), { appCheckMode: "monitor" }));
+    await assertFails(setDoc(doc(db, "services/new"), { isActive: true }));
+    await assertFails(setDoc(doc(db, "audit_logs/new"), { actorId: "super_admin" }));
+    await assertFails(deleteDoc(doc(db, "audit_logs/by_admin")));
   });
 });
 

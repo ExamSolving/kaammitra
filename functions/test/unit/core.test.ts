@@ -1,19 +1,26 @@
 import { describe, expect, it } from "vitest";
 import errorCodes from "../../../packages/contracts/error_codes.json" with { type: "json" };
+import limits from "../../../packages/contracts/default_limits.json" with { type: "json" };
 import request from "../../../packages/contracts/samples/core_check_request.json" with { type: "json" };
 import response from "../../../packages/contracts/samples/core_check_response.json" with { type: "json" };
+import permissions from "../../../packages/contracts/staff_permissions.json" with { type: "json" };
 import { maskPrivate } from "../../src/core/audit.js";
 import { AppError, ERROR_CODES, toHttpsError } from "../../src/core/errors.js";
 import { rateWindow } from "../../src/core/rate_limit.js";
 import { runSecureCall } from "../../src/core/secure_call.js";
 import { DEFAULT_LIMITS, readSettings, settingsLoader } from "../../src/core/settings.js";
-import { coversZone, hasPermission } from "../../src/core/staff.js";
+import { coversZone, hasPermission, LOWEST_ROLE } from "../../src/core/staff.js";
 import { coreCheckOptions } from "../../src/dev/core_check.js";
 import { FakeFirestore } from "../helpers/fake_firestore.js";
 
 describe("contracts shared with the apps", () => {
   it("has the same error codes", () => {
     expect(ERROR_CODES).toEqual(errorCodes);
+  });
+
+  it("has the same staff permissions and limits", () => {
+    expect(LOWEST_ROLE).toEqual(permissions);
+    expect(DEFAULT_LIMITS).toEqual(limits);
   });
 
   it("accepts the sample request and gives the sample response", async () => {
@@ -68,7 +75,7 @@ describe("permissions", () => {
   });
 
   it("limits staff to their zones", () => {
-    const staff = { uid: "s", role: "moderator" as const };
+    const staff = { uid: "s", displayName: "S", role: "moderator" as const, status: "active" as const };
     expect(coversZone({ ...staff, zoneIds: [] }, "a")).toBe(true);
     expect(coversZone({ ...staff, zoneIds: ["b"] }, "a")).toBe(false);
   });

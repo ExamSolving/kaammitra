@@ -13,9 +13,41 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
 
+    // The authenticator app was used for this login. scripts/test_backend.sh
+    // skips this check on the local emulator, which has no authenticator.
+    function usedSecondFactor() {
+      return 'sign_in_second_factor' in request.auth.token.firebase;
+    }
+
+    // The staff record decides, so a changed role or a disabled account counts
+    // at once. A login lasts 12 hours, as in Cloud Functions.
+    function isStaff(roles) {
+      return request.auth != null
+        && usedSecondFactor()
+        && request.time.toMillis() / 1000 - request.auth.token.auth_time < 43200
+        && staffRecord().status == 'active'
+        && staffRecord().role in roles;
+    }
+    function staffRecord() {
+      return get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data;
+    }
+
     // Minimum version, maintenance and legal versions. Needed before login.
     match /app_config/public {
       allow get: if true;
+    }
+    match /app_config/private {
+      allow get: if isStaff(['super_admin']);
+    }
+
+    match /admin_users/{staffId} {
+      allow read: if isStaff(['super_admin']);
+    }
+
+    // Moderators see only their own actions. Nobody can change an entry.
+    match /audit_logs/{entryId} {
+      allow read: if isStaff(['admin', 'super_admin'])
+        || (isStaff(['moderator']) && resource.data.actorId == request.auth.uid);
     }
 
     // The catalogue is public. Staff change it through Cloud Functions.

@@ -25,8 +25,12 @@ export interface CallContext<Input> {
   /** Do all reads before the first write; Firestore requires it. */
   tx: Transaction;
   notify(input: NotificationInput): void;
-  /** Runs once after saving, for example a push message. Failure is logged. */
-  afterCommit(task: () => Promise<void>): void;
+  /**
+   * Runs once after saving, for example a push message. Failure is only logged,
+   * unless the task is required: then the caller sees an error and can repeat
+   * the action, so the action must be safe to repeat.
+   */
+  afterCommit(task: () => Promise<void>, options?: { isRequired: boolean }): void;
 }
 
 export interface StaffContext<Input> extends CallContext<Input> {
@@ -53,7 +57,10 @@ export interface UserCallOptions<Schema extends z.ZodType> extends CommonOptions
 
 export interface StaffCallOptions<Schema extends z.ZodType> extends CommonOptions<Schema> {
   access: "staff";
-  permission: Permission;
+  /** Null only for calls about the caller's own staff account. */
+  permission: Permission | null;
+  /** Also lets invited people in, who have not finished their first login. */
+  acceptsInvited?: boolean;
   /** Set to false only for calls that change nothing. */
   requiresAudit?: boolean;
   handler(context: StaffContext<z.output<Schema>>): Promise<JsonObject>;
@@ -133,7 +140,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
     .update(stableJson({ name: options.name, input }))
     .digest("hex");
 
-  let afterCommit: (() => Promise<void>)[] = [];
+  let afterCommit: { task: () => Promise<void>; isRequired: boolean }[] = [];
 
   const result = await deps.db.runTransaction(async (tx) => {
     // Firestore may run this block again, so nothing may carry over.
@@ -145,8 +152,12 @@ export async function runSecureCall<Schema extends z.ZodType>(
     let user: JsonObject | null = null;
     let staff: StaffMember | null = null;
     if (options.access === "staff") {
-      staff = readStaff(uid, (await tx.get(db.doc(`admin_users/${uid}`))).data());
-      if (!staff || !hasPermission(staff.role, options.permission)) {
+      staff = readStaff(
+        uid,
+        (await tx.get(db.doc(`admin_users/${uid}`))).data(),
+        options.acceptsInvited ? ["active", "invited"] : ["active"],
+      );
+      if (!staff || (options.permission && !hasPermission(staff.role, options.permission))) {
         throw new AppError("permission-denied");
       }
     } else {
@@ -190,7 +201,8 @@ export async function runSecureCall<Schema extends z.ZodType>(
         writes.push(() =>
           tx.create(db.doc(notificationPath(item)), notificationDocument(item, now)),
         ),
-      afterCommit: (task) => afterCommit.push(task),
+      afterCommit: (task, { isRequired } = { isRequired: false }) =>
+        afterCommit.push({ task, isRequired }),
     };
 
     let output: JsonObject;
@@ -228,13 +240,19 @@ export async function runSecureCall<Schema extends z.ZodType>(
     return output;
   });
 
-  for (const task of afterCommit) {
+  let isIncomplete = false;
+  for (const { task, isRequired } of afterCommit) {
     try {
       await task();
     } catch (error) {
-      // The change is already saved, so the caller must still see success.
+      // The change is already saved, so an optional task must not look like a
+      // failure of the whole call.
       deps.warn("Follow-up failed", { name: options.name, error: String(error) });
+      isIncomplete ||= isRequired;
     }
+  }
+  if (isIncomplete) {
+    throw new AppError("unexpected");
   }
   return result;
 }

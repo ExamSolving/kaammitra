@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+/* Colours come from design/tokens.json; a test checks that they match. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-primary: #0b4fc4;
+  --color-primary-soft: #eaf1fe;
+  --color-navy: #022366;
+  --color-on-navy-muted: #d6e3ff;
+  --color-orange: #fe6800;
+  --color-orange-deep: #b83f00;
+  --color-orange-soft: #fff1e8;
+  --color-amber: #fea601;
+  --color-ink: #0b1b3f;
+  --color-ink-muted: #52607a;
+  --color-canvas: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-border: #d9e0ea;
+  --color-border-strong: #7c8aa3;
+  --color-success: #1b7f4b;
+  --color-success-soft: #eff9f3;
+  --color-error: #c2183c;
+  --color-error-soft: #fdedf0;
+  --color-warning-text: #8a5200;
+  --color-warning-soft: #fff4de;
+  --font-sans: var(--font-hind), var(--font-hind-devanagari), system-ui, sans-serif;
+  --font-display: var(--font-anek), var(--font-hind-devanagari), system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(11 27 63 / 0.05), 0 4px 16px rgb(11 27 63 / 0.04);
+  --shadow-dialog: 0 24px 64px rgb(2 35 102 / 0.28);
+}
+
+@layer base {
+  html {
+    @apply bg-canvas text-ink;
+    font-size: 15px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(2 35 102 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

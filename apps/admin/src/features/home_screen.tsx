@@ -1,0 +1,81 @@
+"use client";
+
+import Link from "next/link";
+import { Message } from "@/components/message";
+import { Page } from "@/components/page";
+import { errorMessage } from "@/lib/error_message";
+import { can, seesWholeAuditLog } from "@/lib/permissions";
+import { en } from "@/text/en";
+import { useAuditLog } from "./audit/api";
+import { AuditTable } from "./audit/audit_table";
+import { useAreas, useServices } from "./catalogue/api";
+import { useStaffList } from "./staff/api";
+import { useStaff } from "./staff_auth/session";
+
+const text = en.home;
+
+export function HomeScreen() {
+  const me = useStaff();
+  const canEdit = can(me.role, "catalogue.edit");
+  const services = useServices(canEdit);
+  const areas = useAreas(canEdit);
+  const staff = useStaffList(can(me.role, "staff.manage"));
+  const log = useAuditLog({ actorId: seesWholeAuditLog(me.role) ? "" : me.uid, targetId: "", from: "", to: "" }, 5);
+  const owners = staff.data?.filter(({ role, status }) => role === "super_admin" && status === "active");
+
+  return (
+    <Page title={text.title(me.displayName)} intro={text.intro}>
+      {owners?.length === 1 && (
+        <Message kind="warning">
+          {text.oneOwner}{" "}
+          <Link href="/staff" className="font-semibold underline">
+            {en.nav.staff}
+          </Link>
+        </Message>
+      )}
+      {canEdit && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Count href="/services" label={text.services} items={services.data} error={services.error} />
+          <Count href="/localities" label={text.localities} items={areas.data?.localities} error={areas.error} />
+        </div>
+      )}
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-xl text-navy">{text.recent}</h2>
+          <Link href="/audit" className="font-semibold text-primary">
+            {text.seeAll}
+          </Link>
+        </div>
+        <AuditTable entries={log.data} error={log.error} onRetry={() => void log.refetch()} />
+      </section>
+    </Page>
+  );
+}
+
+function Count({
+  href,
+  label,
+  items,
+  error,
+}: {
+  href: string;
+  label: string;
+  items: { isActive: boolean; isOnline: boolean }[] | undefined;
+  error: unknown;
+}) {
+  const offline = items?.filter((item) => !item.isOnline).length ?? 0;
+  return (
+    <Link
+      href={href}
+      className="rounded-xl border border-border bg-surface p-5 shadow-card transition hover:border-primary"
+    >
+      <span className="font-medium text-ink-muted">{label}</span>
+      <span className="my-1 block font-display text-4xl font-semibold text-navy">
+        {items?.filter((item) => item.isActive).length ?? "–"}
+      </span>
+      <span className={`text-sm ${error || offline ? "text-warning-text" : "text-success"}`}>
+        {error ? errorMessage(error) : items && (offline ? text.onlyInApp(offline) : text.allOnline)}
+      </span>
+    </Link>
+  );
+}

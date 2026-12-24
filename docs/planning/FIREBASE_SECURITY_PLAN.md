@@ -40,7 +40,7 @@ No single layer is trusted alone. App Check in particular reduces abuse but does
 **Known weakness:** phone numbers can be recycled or taken over by SIM swap. For this reason an account never holds money, and a sudden device change on a worker account is recorded.
 
 **Staff**
-- Separate accounts with email and password plus a second factor. Second-factor support needs the Identity Platform upgrade of Firebase Authentication. Confirm its price and options in M05.
+- Separate accounts with email and password plus a second factor. The second factor is an authenticator app, which needs the Identity Platform upgrade of Firebase Authentication and sends no SMS.
 - No public registration. A Super Admin sends invitations.
 - Sign out after 30 minutes without activity and 12 hours at most.
 - The login lasts only for the browser session and is not remembered after the browser closes.
@@ -51,12 +51,7 @@ No single layer is trusted alone. App Check in particular reduces abuse but does
 
 Customer and worker are **relationships to data**, not privileges. The app mode in `users.activeMode` never grants access. Being a worker means owning a `workers` document.
 
-Staff roles are stored in two places:
-
-- **`admin_users`** is the final authority.
-- **Login claims** hold a copy so rules can check quickly.
-
-Claims can stay valid for up to an hour after a change. When a staff account is disabled, the backend also revokes its sessions. Rules for sensitive data and every staff function check `admin_users.status` again.
+Staff roles are stored only in **`admin_users`**. Rules and staff functions read this record for every request, so a changed role or a disabled account counts at once. Copying roles into login claims was dropped in M05, because claims stay valid for up to an hour after a change. When a staff account is disabled, the backend also ends its sessions.
 
 ### Permission matrix
 
@@ -236,7 +231,7 @@ Target time to restore: 8 hours. **Practise a restore into a temporary database 
 - The code is public to anyone who finds the address. It contains no secrets and no private data.
 - A content security policy limits scripts and connections to the portal, Google and Firebase. The portal cannot be shown inside another site.
 - Text written by users is always shown as text, never as HTML.
-- App Check uses reCAPTCHA Enterprise for web. Check its current price in M05.
+- App Check uses reCAPTCHA Enterprise for web.
 - npm packages are locked, scanned and kept few, because a harmful package would run with a staff member's access.
 
 **Alerts:** function errors above 2%, webhook signature failures, unusual SMS volume, a scheduled job that did not run, budget thresholds, new staff accounts, and refunds above ₹1,000 in a day.

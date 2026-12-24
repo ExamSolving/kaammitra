@@ -1,9 +1,13 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { GeoPoint, getFirestore } from "firebase-admin/firestore";
 import { geohash } from "../catalogue/geohash.js";
 import { DEFAULT_LIMITS } from "../core/settings.js";
+
+/** Staff logins for the local emulator only. They exist nowhere else. */
+const LOCAL_PASSWORD = "kaammitra-local";
 
 interface SeedItem {
   id: string;
@@ -18,11 +22,15 @@ function readSeed(name: string): SeedItem[] {
 
 /** Fills the local emulator with invented data. It refuses to run elsewhere. */
 async function seed(): Promise<void> {
-  if (!process.env["FIRESTORE_EMULATOR_HOST"]) {
+  if (!process.env["FIRESTORE_EMULATOR_HOST"] || !process.env["FIREBASE_AUTH_EMULATOR_HOST"]) {
     throw new Error("Seeding works only on the Firebase emulator.");
   }
   initializeApp({ projectId: process.env["GCLOUD_PROJECT"] ?? "demo-kaammitra" });
   const db = getFirestore();
+  if ((await db.doc("app_config/public").get()).exists) {
+    console.log("Your earlier local data is loaded. Add --fresh to start again.");
+    return;
+  }
   const now = new Date();
   const stamp = { createdAt: now, updatedAt: now, schemaVersion: 1 };
   const batch = db.batch();
@@ -83,7 +91,19 @@ async function seed(): Promise<void> {
     });
   }
   await batch.commit();
+  for (const role of ["moderator", "admin", "super_admin"]) {
+    await getAuth()
+      .createUser({
+        uid: `s_${role}`,
+        email: `${role}@example.com`,
+        displayName: `Sample ${role}`,
+        emailVerified: true,
+        password: LOCAL_PASSWORD,
+      })
+      .catch((error: unknown) => console.warn(String(error)));
+  }
   console.log(`Emulator filled with ${services.length} services, ${areas.length} areas and sample accounts.`);
+  console.log(`Admin portal: super_admin@example.com, admin@example.com or moderator@example.com, password ${LOCAL_PASSWORD}`);
 }
 
 seed().catch((error: unknown) => {

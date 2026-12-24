@@ -55,6 +55,7 @@ export function auditDocument(
 ): Record<string, unknown> {
   return {
     actorId: staff.uid,
+    actorName: staff.displayName,
     actorRole: staff.role,
     action: entry.action,
     targetType: entry.targetType,

@@ -785,18 +785,19 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Relationships:** referenced by audit logs, reports and verification.
 - **Indexes:** `status` + `role`.
-- **Permissions:** a staff member reads their own record. Super Admin reads all. Only `manageStaff` writes.
-- **Security:** the role is copied to a login claim, but the record here is the final authority. See the security plan.
+- **Permissions:** Super Admin reads all. Only `manageStaff` and `startStaffSession` write.
+- **Security:** this record alone decides. `invited` becomes `active` at the first login with a second factor. See the security plan.
 
 ### 5.2 `audit_logs`
 
 - **Purpose:** permanent record of privileged actions.
 - **Document ID:** auto.
-- **Fields:** `actorId`, `actorRole`, `action`, `targetType`, `targetId`, `reason`, `before` (map), `after` (map), `requestId`, `at`.
+- **Fields:** `actorId`, `actorName`, `actorRole`, `action`, `targetType`, `targetId`, `reason`, `before` (map), `after` (map), `requestId`, `at`.
 
 ```json
 {
   "actorId": "s_moderator1",
+  "actorName": "Field Moderator",
   "actorRole": "moderator",
   "action": "worker.approve",
   "targetType": "worker",
@@ -811,7 +812,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Relationships:** staff member and affected object.
 - **Indexes:** `targetId` + `at` desc; `actorId` + `at` desc; `action` + `at` desc.
-- **Permissions:** staff with `audit.view` read. Function creates. Nobody updates or deletes through an application.
+- **Permissions:** staff with `audit.view` read; a moderator only entries with the own `actorId`. Function creates. Nobody updates or deletes through an application.
 - **Security:** phone numbers and addresses are masked in `before` and `after`. A weekly copy goes to a storage bucket with a retention lock.
 
 ### 5.3 `support_tickets`

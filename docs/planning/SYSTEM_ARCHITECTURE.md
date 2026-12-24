@@ -111,6 +111,7 @@ This is the complete list. Other documents refer to these names.
 | `upsertService` | Callable, staff | Service catalogue | M04 |
 | `upsertServiceArea` | Callable, staff | Localities and zones | M04 |
 | `manageStaff` | Callable, Super Admin | Invite, role, disable | M05 |
+| `startStaffSession` | Callable, staff | Checks access after login, activates invitations | M05 |
 | `updateAppConfig` | Callable, Super Admin | System configuration | M05 |
 | `saveWorkerProfile` | Callable | Validates and stores profile changes | M07 |
 | `submitWorkerProfile` | Callable | Sends the profile for review | M07 |

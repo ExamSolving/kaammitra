@@ -8,3 +8,6 @@ key.properties
 service-account*.json
 .firebase/
 *-debug.log
+firebase.local.json
+.emulator_data/
+firebase/firestore.local.rules

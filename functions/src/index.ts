@@ -15,6 +15,10 @@ export { bootstrapUser, recordConsent } from "./users/profile.js";
 // M04: services and localities. The admin portal calls them from M05.
 export { upsertService, upsertServiceArea } from "./catalogue/catalogue.js";
 
+// M05: staff access and settings
+export { manageStaff, startStaffSession } from "./staff/manage_staff.js";
+export { updateAppConfig } from "./config/update_app_config.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }
