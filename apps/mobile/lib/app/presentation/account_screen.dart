@@ -43,7 +43,7 @@ class AccountScreen extends ConsumerWidget {
       return;
     }
     try {
-      await ref.read(authRepositoryProvider).signOut();
+      await ref.read(signOutProvider)();
     } on Object catch (error) {
       if (context.mounted) {
         showNotice(context, failureMessage(l10n, error));
@@ -107,23 +107,31 @@ class AccountScreen extends ConsumerWidget {
             onSignIn: () =>
                 context.go(AppRoutes.withReturn(AppRoutes.login, location)),
           ),
-          if (profile != null && !isWorker) ...<Widget>[
+          if (profile != null) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
                 children: <Widget>[
                   _LinkRow(
-                    icon: Icons.edit_outlined,
-                    label: l10n.profileEditName,
-                    onTap: () => context.go(AppRoutes.editName),
+                    icon: Icons.notifications_outlined,
+                    label: l10n.notificationsTitle,
+                    onTap: () => context.push<void>(AppRoutes.notifications),
                   ),
-                  const Divider(height: 1, color: AppColors.border),
-                  _LinkRow(
-                    icon: Icons.location_on_outlined,
-                    label: l10n.addressesTitle,
-                    onTap: () => context.go(AppRoutes.addresses),
-                  ),
+                  if (!isWorker) ...<Widget>[
+                    const Divider(height: 1, color: AppColors.border),
+                    _LinkRow(
+                      icon: Icons.edit_outlined,
+                      label: l10n.profileEditName,
+                      onTap: () => context.go(AppRoutes.editName),
+                    ),
+                    const Divider(height: 1, color: AppColors.border),
+                    _LinkRow(
+                      icon: Icons.location_on_outlined,
+                      label: l10n.addressesTitle,
+                      onTap: () => context.go(AppRoutes.addresses),
+                    ),
+                  ],
                 ],
               ),
             ),

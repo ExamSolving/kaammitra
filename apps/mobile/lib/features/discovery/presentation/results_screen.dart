@@ -50,7 +50,8 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     }
     final WorkerQuery query = (serviceId: widget.serviceId, areaId: area.id);
     try {
-      await ref.refresh(resultsProvider(query).future);
+      ref.invalidate(resultsProvider(query));
+      await ref.read(resultsProvider(query).future);
     } on Object {
       // The page shows the message.
     }

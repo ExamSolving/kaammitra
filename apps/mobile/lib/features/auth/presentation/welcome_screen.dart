@@ -152,7 +152,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               kind: AppButtonKind.text,
               onPressed: _isBusy
                   ? null
-                  : () => unawaited(ref.read(authRepositoryProvider).signOut()),
+                  : () => unawaited(ref.read(signOutProvider)()),
             ),
           ],
         ),

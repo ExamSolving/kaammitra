@@ -497,5 +497,25 @@
   "savedEmpty": "Save workers you like, and find them here again.",
   "savedGuest": "Sign in to save workers and find them again.",
   "verifiedTitle": "What “Verified” means",
-  "verifiedBody": "Our team spoke to this worker, saw an identity document and checked the place of work. We cannot promise the quality of the work. Agree on the work and the price before it begins."
+  "verifiedBody": "Our team spoke to this worker, saw an identity document and checked the place of work. We cannot promise the quality of the work. Agree on the work and the price before it begins.",
+  "notificationsTitle": "Notifications",
+  "notificationsUnread": "New notifications: {count}",
+  "@notificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsNew": "New",
+  "notificationsOpen": "Open",
+  "notificationsMarkAll": "Mark all as read",
+  "notificationsEmpty": "News about your profile and your jobs appears here.",
+  "notificationsGuest": "Sign in to see news about your jobs.",
+  "pushCardTitle": "Do not miss a message",
+  "pushCardBody": "Allow notifications, so that your phone tells you when something happens, even when the app is closed.",
+  "pushCardAction": "Turn on notifications",
+  "pushOffTitle": "Notifications are off",
+  "pushOffBody": "You can allow them in your phone's settings for KaamMitra, under Notifications. Until then you find all messages inside the app.",
+  "pushOffAction": "Open settings"
 }

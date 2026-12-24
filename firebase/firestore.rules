@@ -151,6 +151,31 @@ service cloud.firestore {
           && isAddress(request.resource.data);
       }
 
+      // Written by Cloud Functions. The owner reads them and marks them as read.
+      match /notifications/{notificationId} {
+        allow read: if isOwner(uid);
+        allow update: if isOwner(uid)
+          && changesOnly(['readAt'])
+          && request.resource.data.readAt == request.time;
+      }
+
+      // The address for push messages of one phone. Nobody reads it, not even
+      // the owner, because it is useless to people.
+      match /devices/{deviceId} {
+        allow delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && deviceId.matches('^[a-f0-9]{32}$')
+          && request.resource.data.keys().hasOnly(['token', 'platform', 'appVersion', 'lastSeenAt', 'schemaVersion'])
+          && request.resource.data.token is string
+          && request.resource.data.token.size() >= 20
+          && request.resource.data.token.size() <= 4096
+          && request.resource.data.platform == 'android'
+          && request.resource.data.appVersion is string
+          && request.resource.data.appVersion.size() <= 20
+          && request.resource.data.lastSeenAt == request.time
+          && request.resource.data.schemaVersion == 1;
+      }
+
       // Saved workers. The name stays readable when the worker is not listed
       // any more.
       match /favourites/{workerId} {

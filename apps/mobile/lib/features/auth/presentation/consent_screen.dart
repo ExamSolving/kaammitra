@@ -72,7 +72,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             kind: AppButtonKind.text,
             onPressed: _isBusy
                 ? null
-                : () => unawaited(ref.read(authRepositoryProvider).signOut()),
+                : () => unawaited(ref.read(signOutProvider)()),
           ),
         ],
       ),

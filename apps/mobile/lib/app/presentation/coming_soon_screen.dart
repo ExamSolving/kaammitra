@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
+import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +29,12 @@ class ComingSoonScreen extends ConsumerWidget {
     return Scaffold(
       appBar: BrandAppBar(
         title: title,
-        actions: <Widget>[if (isWorker) ModePill(label: l10n.workerModeLabel)],
+        actions: <Widget>[
+          NotificationBell(
+            onOpen: () => context.push<void>(AppRoutes.notifications),
+          ),
+          if (isWorker) ModePill(label: l10n.workerModeLabel),
+        ],
       ),
       body: MessageView(icon: icon, message: l10n.comingSoonBody),
     );

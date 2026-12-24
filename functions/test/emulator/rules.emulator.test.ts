@@ -332,6 +332,46 @@ describe("workers", () => {
   });
 });
 
+describe("notifications and devices", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  const device = () => ({
+    token: "x".repeat(140),
+    platform: "android",
+    appVersion: "0.1.0",
+    lastSeenAt: serverTimestamp(),
+    schemaVersion: 1,
+  });
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "users/anita/notifications/n1"), { type: "x", readAt: null });
+    }),
+  );
+
+  it("lets the owner read a message and only mark it as read", async () => {
+    const path = "users/anita/notifications/n1";
+    await assertSucceeds(getDocs(collection(as("anita"), "users/anita/notifications")));
+    await assertFails(getDoc(doc(as("other"), path)));
+    await assertFails(getDoc(doc(asStaff("super_admin"), path)));
+    await assertFails(updateDoc(doc(as("anita"), path), { type: "y" }));
+    await assertFails(updateDoc(doc(as("anita"), path), { readAt: new Date(0) }));
+    await assertSucceeds(updateDoc(doc(as("anita"), path), { readAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as("anita"), "users/anita/notifications/n2"), { type: "x" }));
+    await assertFails(deleteDoc(doc(as("anita"), path)));
+  });
+
+  it("lets a phone register itself for its owner, and nobody read the address", async () => {
+    const path = `users/anita/devices/${id}`;
+    await assertSucceeds(setDoc(doc(as("anita"), path), device()));
+    await assertSucceeds(setDoc(doc(as("anita"), path), device()));
+    await assertFails(getDoc(doc(as("anita"), path)));
+    await assertFails(setDoc(doc(as("other"), path), device()));
+    await assertFails(setDoc(doc(as("anita"), "users/anita/devices/phone"), device()));
+    await assertFails(setDoc(doc(as("anita"), path), { ...device(), token: "" }));
+    await assertFails(setDoc(doc(as("anita"), path), { ...device(), extra: true }));
+    await assertSucceeds(deleteDoc(doc(as("anita"), path)));
+  });
+});
+
 describe("saved workers", () => {
   beforeEach(() =>
     env.withSecurityRulesDisabled(async (context) => {

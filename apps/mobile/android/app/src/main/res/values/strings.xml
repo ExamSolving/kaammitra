@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match CHANNEL in functions/src/core/push_trigger.ts. -->
+    <string name="updates_channel_id" translatable="false">updates</string>
+    <string name="updates_channel_name">Jobs and profile</string>
+</resources>

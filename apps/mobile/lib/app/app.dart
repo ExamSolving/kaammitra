@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/providers/area_sync.dart';
+import 'package:kaammitra_mobile/app/providers/notification_sync.dart';
 import 'package:kaammitra_mobile/app/providers/preference_sync.dart';
 import 'package:kaammitra_mobile/app/router/app_router.dart';
 import 'package:kaammitra_mobile/core/design/theme/app_theme.dart';
@@ -15,6 +16,7 @@ class KaamMitraApp extends ConsumerWidget {
     final AppPreferences preferences = ref.watch(appPreferencesProvider);
     ref.watch(preferenceSyncProvider);
     ref.watch(areaSyncProvider);
+    ref.watch(notificationSyncProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -30,6 +32,7 @@ class KaamMitraApp extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
+      scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

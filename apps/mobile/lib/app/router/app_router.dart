@@ -11,6 +11,7 @@ import 'package:kaammitra_mobile/app/presentation/start_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/status_screen.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/router/app_routes.dart';
+import 'package:kaammitra_mobile/app/router/notification_target.dart';
 import 'package:kaammitra_mobile/app/router/route_guard.dart';
 import 'package:kaammitra_mobile/app/router/shells.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
@@ -29,6 +30,8 @@ import 'package:kaammitra_mobile/features/discovery/presentation/results_screen.
 import 'package:kaammitra_mobile/features/discovery/presentation/saved_workers_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
+import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
@@ -83,6 +86,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 onOpenService: (String id) => context.go(AppRoutes.results(id)),
                 onOpenWorker: (String id) =>
                     context.go(AppRoutes.homeWorker(id)),
+                onOpenNotifications: () =>
+                    context.push<void>(AppRoutes.notifications),
               ),
             ),
             routes: <RouteBase>[_resultsRoute(ref), _workerRoute()],
@@ -137,6 +142,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             AppRoutes.workerProfile,
             Builder(
               builder: (BuildContext context) => WorkerProfileScreen(
+                onOpenNotifications: () =>
+                    context.push<void>(AppRoutes.notifications),
                 onRegister: (WorkerSection step) =>
                     context.go(AppRoutes.workerRegister(step.name)),
                 onSubmit: () => context.go(AppRoutes.workerSubmit),
@@ -311,7 +318,8 @@ StatefulShellBranch _branch(
   );
 }
 
-/// Screens outside the tabs: start-up problems, login, consent and place.
+/// Screens outside the tabs: start-up problems, login, consent, messages and
+/// place.
 List<RouteBase> _accountRoutes(Ref ref) {
   void openNotice(BuildContext context, String noticeId) =>
       unawaited(context.push<void>(AppRoutes.legal(noticeId)));
@@ -359,8 +367,19 @@ List<RouteBase> _accountRoutes(Ref ref) {
         icon: Icons.pause_circle_outline,
         message: AppLocalizations.of(context).errorAccountBlocked,
         actionLabel: AppLocalizations.of(context).accountSignOut,
-        onAction: () => unawaited(ref.read(authRepositoryProvider).signOut()),
+        onAction: () => unawaited(ref.read(signOutProvider)()),
       ),
+    ),
+    GoRoute(
+      path: AppRoutes.notifications,
+      builder: (BuildContext context, GoRouterState state) =>
+          NotificationsScreen(
+            onOpen: (AppNotification item) =>
+                openNotificationTarget(ref, GoRouter.of(context), item.kind),
+            onSignIn: () => context.go(AppRoutes.login),
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go(AppRoutes.start),
+          ),
     ),
     GoRoute(
       path: AppRoutes.area,

@@ -17,9 +17,11 @@ import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart'
 import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
 import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/firebase_push_service.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/push_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -36,6 +38,10 @@ import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_
 import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_saved_worker_repository.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
+import 'package:kaammitra_mobile/features/notifications/application/device_registrar.dart';
+import 'package:kaammitra_mobile/features/notifications/application/notification_providers.dart';
+import 'package:kaammitra_mobile/features/notifications/data/repositories/firestore_device_repository.dart';
+import 'package:kaammitra_mobile/features/notifications/data/repositories/firestore_notification_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
@@ -104,6 +110,16 @@ Future<void> bootstrap() async {
         ),
         savedWorkerRepositoryProvider.overrideWith(
           (ref) => FirestoreSavedWorkerRepository(FirebaseFirestore.instance),
+        ),
+        pushServiceProvider.overrideWithValue(const FirebasePushService()),
+        deviceRepositoryProvider.overrideWith(
+          (ref) => FirestoreDeviceRepository(FirebaseFirestore.instance),
+        ),
+        notificationRepositoryProvider.overrideWith(
+          (ref) => FirestoreNotificationRepository(FirebaseFirestore.instance),
+        ),
+        beforeSignOutProvider.overrideWith(
+          (ref) => ref.watch(deviceRegistrarProvider).remove,
         ),
         linkOpenerProvider.overrideWithValue(const DeviceLinkOpener()),
         addressRepositoryProvider.overrideWith(

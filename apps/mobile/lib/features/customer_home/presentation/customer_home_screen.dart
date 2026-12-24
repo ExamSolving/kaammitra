@@ -16,6 +16,7 @@ import 'package:kaammitra_mobile/features/catalogue/presentation/service_tile.da
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,12 +25,14 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
     required this.onChooseArea,
     required this.onOpenService,
     required this.onOpenWorker,
+    required this.onOpenNotifications,
     super.key,
   });
 
   final VoidCallback onChooseArea;
   final ValueChanged<String> onOpenService;
   final ValueChanged<String> onOpenWorker;
+  final VoidCallback onOpenNotifications;
 
   @override
   ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
@@ -46,7 +49,8 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       return;
     }
     try {
-      await ref.refresh(nearbyWorkersProvider(areaId).future);
+      ref.invalidate(nearbyWorkersProvider(areaId));
+      await ref.read(nearbyWorkersProvider(areaId).future);
     } on Object {
       // The earlier list stays.
     }
@@ -61,7 +65,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     );
 
     return Scaffold(
-      appBar: const BrandAppBar(),
+      appBar: BrandAppBar(
+        actions: <Widget>[NotificationBell(onOpen: widget.onOpenNotifications)],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: SingleChildScrollView(

@@ -4,6 +4,18 @@ import { coversZone } from "../core/staff.js";
 import { prepareQueue, zoneOf } from "./review_queue.js";
 import { newWorkerStatus, type WorkerData } from "./worker_record.js";
 
+/** Each has a message to the worker. */
+type WorkerDecision =
+  | "approved"
+  | "changes_requested"
+  | "rejected"
+  | "changes_approved"
+  | "changes_refused"
+  | "suspended"
+  | "banned"
+  | "reinstated"
+  | "appeal_refused";
+
 /** Everything staff decisions need, read before the first write. */
 export async function openWorker(context: StaffContext<unknown>, uid: string) {
   const { db, tx, staff } = context;
@@ -29,7 +41,7 @@ export async function openWorker(context: StaffContext<unknown>, uid: string) {
       worker?: WorkerData;
       status: WorkerData;
       verification?: WorkerData;
-      action: string;
+      action: WorkerDecision;
       reason: string;
       /** Extra values for the audit log, never private ones. */
       details?: WorkerData;

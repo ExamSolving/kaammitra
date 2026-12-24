@@ -4,11 +4,48 @@ type Data = Record<string, unknown>;
 interface FakeRef {
   path: string;
 }
-interface FakeQuery {
-  name: string;
-  field: string;
-  value: unknown;
-  max: number;
+interface Found {
+  id: string;
+  data: () => Data;
+}
+
+/** Filters, order and limit, enough for the queries in this project. */
+class FakeQuery {
+  constructor(
+    private readonly docs: Map<string, Data>,
+    private readonly path: string,
+    private readonly steps: ((found: [string, Data][]) => [string, Data][])[] = [],
+  ) {}
+
+  private then(step: (found: [string, Data][]) => [string, Data][]) {
+    return new FakeQuery(this.docs, this.path, [...this.steps, step]);
+  }
+  where(field: string, _is: "==", value: unknown) {
+    return this.then((found) => found.filter(([, data]) => data[field] === value));
+  }
+  orderBy(field: string, direction: "asc" | "desc" = "asc") {
+    const sign = direction === "desc" ? -1 : 1;
+    return this.then((found) =>
+      [...found].sort(([, a], [, b]) => sign * (Number(a[field]) - Number(b[field]))),
+    );
+  }
+  limit(max: number) {
+    return this.then((found) => found.slice(0, max));
+  }
+  select() {
+    return this;
+  }
+  async get(): Promise<{ docs: Found[] }> {
+    const depth = this.path.split("/").length + 1;
+    const all = [...this.docs].filter(
+      ([path]) => path.startsWith(`${this.path}/`) && path.split("/").length === depth,
+    );
+    return {
+      docs: this.steps
+        .reduce((found, step) => step(found), all)
+        .map(([path, data]) => ({ id: path.split("/").at(-1)!, data: () => structuredClone(data) })),
+    };
+  }
 }
 
 /**
@@ -26,6 +63,7 @@ export class FakeFirestore {
     return {
       path,
       get: async () => ({ data: () => this.docs.get(path) }),
+      delete: async () => void this.docs.delete(path),
       collection: (name: string) => ({
         doc: (id: string): FakeRef => ({ path: `${path}/${name}/${id}` }),
       }),
@@ -33,26 +71,8 @@ export class FakeFirestore {
   }
 
   collection(name: string) {
-    return {
-      doc: () => this.doc(`${name}/auto${++this.nextId}`),
-      where: (field: string, _is: "==", value: unknown) => ({
-        limit: (max: number): FakeQuery => ({ name, field, value, max }),
-        select: () => ({
-          get: async () => ({
-            docs: [...this.docs]
-              .filter(([path, data]) => /^[^/]+\/[^/]+$/.test(path) && path.startsWith(`${name}/`) && data[field] === value)
-              .map(([path]) => ({ id: path.split("/")[1] })),
-          }),
-        }),
-        where: (second: string, _same: "==", other: unknown) => ({
-          get: async () => ({
-            docs: [...this.docs]
-              .filter(([path, data]) => path.startsWith(`${name}/`) && data[field] === value && data[second] === other)
-              .map(([path, data]) => ({ id: path.split("/")[1], data: () => data })),
-          }),
-        }),
-      }),
-    };
+    const query = new FakeQuery(this.docs, name);
+    return Object.assign(query, { doc: () => this.doc(`${name}/auto${++this.nextId}`) });
   }
 
   async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {
@@ -63,12 +83,8 @@ export class FakeFirestore {
           if (writes.size > 0) {
             throw new Error("Firestore needs all reads before writes.");
           }
-          if ("field" in ref) {
-            const docs = [...this.docs]
-              .filter(([path, data]) => path.split("/")[0] === ref.name && path.split("/").length === 2 && data[ref.field] === ref.value)
-              .slice(0, ref.max)
-              .map(([path, data]) => ({ id: path.split("/")[1], data: () => structuredClone(data) }));
-            return { docs };
+          if (ref instanceof FakeQuery) {
+            return ref.get();
           }
           const data = this.docs.get(ref.path);
           return { data: () => (data ? structuredClone(data) : undefined) };

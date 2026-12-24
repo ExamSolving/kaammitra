@@ -124,6 +124,7 @@ This is the complete list. Other documents refer to these names.
 | `createAssistedDraft` | Callable, staff | Prepares or deletes a profile for a phone number | M08 |
 | `claimAssistedDraft` | Callable | The login with this number takes it over as a draft | M08 |
 | `getWorkerContact` | Callable | Returns the phone number and records the contact | M09 |
+| `sendPush` | Firestore trigger | Sends each saved notification to the person's phones | M10 |
 | `syncWorkerListing` | Firestore trigger | Rebuilds search keys and listing state | M09 |
 | `syncAfterAreaChange` | Firestore trigger | Updates the search keys when a place is added, moved or closed | M09 |
 | `refreshRankScores` | Scheduled, nightly | Recalculates ranking | M09 |

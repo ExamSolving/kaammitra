@@ -1,7 +1,8 @@
+import { NOTIFICATION_TEXTS, type NotificationType } from "./notification_texts.js";
+
 export interface NotificationInput {
   uid: string;
-  /** For example "enquiry_received". The app holds the translated text. */
-  type: string;
+  type: NotificationType;
   target: { kind: string; id: string };
   /** Makes the ID unique for this step, so one event cannot notify twice. */
   state: string;
@@ -16,13 +17,17 @@ export function notificationPath(input: NotificationInput): string {
   return `users/${input.uid}/notifications/${input.type}_${input.target.id}_${input.state}`;
 }
 
-/** Module M10 adds the push message. The record here is the reliable part. */
+/** The record in the app's list. The push message follows, see push_trigger.ts. */
 export function notificationDocument(
   input: NotificationInput,
   now: Date,
 ): Record<string, unknown> {
+  const { en, hi } = NOTIFICATION_TEXTS[input.type];
   return {
     type: input.type,
+    // Saved in both languages, so apps show new kinds of messages at once.
+    title: { en: en.title, hi: hi.title },
+    body: { en: en.body, hi: hi.body },
     params: input.params ?? {},
     target: input.target,
     category: input.category ?? "transactional",

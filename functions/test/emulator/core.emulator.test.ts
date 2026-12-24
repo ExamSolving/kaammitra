@@ -39,7 +39,6 @@ describe("security rules", () => {
     "audit_logs/x",
     "admin_users/u1",
     "app_config/private",
-    "users/u1/notifications/x",
   ];
 
   it.each(paths)("closes %s to guests and signed-in people", async (path) => {

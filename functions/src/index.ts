@@ -39,6 +39,9 @@ export {
   syncWorkerListing,
 } from "./workers/listing_triggers.js";
 
+// M10: push messages
+export { sendPush } from "./core/push_trigger.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

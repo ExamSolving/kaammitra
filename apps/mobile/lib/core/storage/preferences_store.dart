@@ -18,6 +18,10 @@ abstract final class PreferenceKeys {
   /// Which picture was being taken when the phone closed the app.
   static const String photoPurpose = 'photo_purpose';
 
+  /// A random name for this installation, for push messages.
+  static const String deviceId = 'device_id';
+  static const String pushAddressIsOld = 'push_address_is_old';
+
   static const Set<String> all = <String>{
     languageCode,
     appMode,
@@ -26,6 +30,8 @@ abstract final class PreferenceKeys {
     servicesVersion,
     areasVersion,
     photoPurpose,
+    deviceId,
+    pushAddressIsOld,
   };
 }
 

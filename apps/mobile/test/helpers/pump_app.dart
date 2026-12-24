@@ -5,6 +5,7 @@ import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/push_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
@@ -13,6 +14,8 @@ import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_cate
 import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
+import 'package:kaammitra_mobile/features/notifications/application/device_registrar.dart';
+import 'package:kaammitra_mobile/features/notifications/application/notification_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +34,9 @@ Future<void> pumpApp(
   FakeDiscoveryRepository? discovery,
   FakeSavedWorkerRepository? saved,
   FakeLinkOpener? links,
+  FakePushService? push,
+  FakeDeviceRepository? devices,
+  FakeNotificationRepository? notifications,
   LocationService location = const FakeLocationService(),
 }) async {
   // Size of a small, common Android phone.
@@ -60,6 +66,16 @@ Future<void> pumpApp(
           saved ?? FakeSavedWorkerRepository(),
         ),
         linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
+        pushServiceProvider.overrideWithValue(push ?? FakePushService()),
+        deviceRepositoryProvider.overrideWithValue(
+          devices ?? FakeDeviceRepository(),
+        ),
+        notificationRepositoryProvider.overrideWithValue(
+          notifications ?? FakeNotificationRepository(),
+        ),
+        beforeSignOutProvider.overrideWith(
+          (ref) => ref.watch(deviceRegistrarProvider).remove,
+        ),
         photoPickerProvider.overrideWithValue(photos ?? FakePhotoPicker()),
         workerRepositoryProvider.overrideWithValue(
           workers ?? FakeWorkerRepository(),

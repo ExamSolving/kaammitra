@@ -126,7 +126,7 @@ erDiagram
 |---|---|---|---|
 | `addresses/{id}` | `1` to `5`; the fixed IDs are the limit | `label` (`home`, `work`, `other`), `line1`, `landmark`, `areaId`, `pincode`, `geo` (geopoint or null) | Owner reads and writes. Staff cannot browse addresses |
 | `favourites/{workerId}` | worker ID, prevents duplicates | `workerName`, `serviceId`, `addedAt`; only listed workers can be added | Owner reads, creates, deletes |
-| `devices/{installationId}` | Firebase installation ID | `fcmToken`, `platform`, `appVersion`, `lastSeenAt` | Owner writes. Functions read. Removed after 60 inactive days |
+| `devices/{deviceId}` | random, one per installation | `token`, `platform`, `appVersion`, `lastSeenAt` | Owner writes and deletes, nobody reads. Functions read, and remove it with the next message after 60 inactive days |
 | `consents/{noticeId_version}` | fixed | `noticeId`, `version`, `language`, `acceptedAt`, `withdrawnAt`, `isAdult` | Owner reads. Function writes |
 | `blocks/{otherUid}` | other user's ID | `createdAt`, `source` | Owner reads. Function writes |
 
@@ -138,7 +138,8 @@ erDiagram
 | Field | Type | Notes |
 |---|---|---|
 | `type` | string | For example `enquiry_received`, `booking_done` |
-| `params` | map | Values for the translated text |
+| `title`, `body` | map | The text in `en` and `hi`, without private details |
+| `params` | map | Values for later use |
 | `target` | map | `kind` and `id`; no private details |
 | `category` | string | `transactional` or `marketing` |
 | `readAt` | timestamp or null | |
@@ -147,6 +148,8 @@ erDiagram
 ```json
 {
   "type": "enquiry_received",
+  "title": {"en": "New enquiry", "hi": "नई पूछताछ"},
+  "body": {"en": "Open it to see the details.", "hi": "जानकारी देखने के लिए खोलें।"},
   "params": {"serviceId": "electrician", "areaId": "up_kushinagar_padrauna_station"},
   "target": {"kind": "enquiry", "id": "Enq7fK2"},
   "category": "transactional",
@@ -156,7 +159,7 @@ erDiagram
 ```
 
 - **Relationships:** belongs to one user and points to one object.
-- **Indexes:** `readAt` + `createdAt` descending.
+- **Indexes:** none besides the automatic ones; the app counts new messages among the last 50.
 - **Permissions:** the owner reads and may set only `readAt`. Function writes.
 - **Security:** no phone numbers or addresses in notifications, because they can appear on a lock screen.
 

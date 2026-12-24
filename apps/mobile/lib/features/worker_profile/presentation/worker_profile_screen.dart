@@ -9,6 +9,8 @@ import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/widgets/push_permission_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -30,6 +32,7 @@ class WorkerProfileScreen extends ConsumerWidget {
     required this.onSubmit,
     required this.onEdit,
     required this.onAppeal,
+    required this.onOpenNotifications,
     super.key,
   });
 
@@ -38,6 +41,7 @@ class WorkerProfileScreen extends ConsumerWidget {
   final VoidCallback onSubmit;
   final ValueChanged<WorkerSection> onEdit;
   final VoidCallback onAppeal;
+  final VoidCallback onOpenNotifications;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,7 +55,10 @@ class WorkerProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: BrandAppBar(
         title: l10n.navProfile,
-        actions: <Widget>[ModePill(label: l10n.workerModeLabel)],
+        actions: <Widget>[
+          NotificationBell(onOpen: onOpenNotifications),
+          ModePill(label: l10n.workerModeLabel),
+        ],
       ),
       body: switch (ref.watch(sessionProvider)) {
         GuestSession() => invitation,
@@ -94,12 +101,15 @@ class WorkerProfileScreen extends ConsumerWidget {
           onContinue: next == null ? onSubmit : () => onRegister(next),
           onAppeal: onAppeal,
         ),
+        const SizedBox(height: AppSpacing.md),
+        // After sending the profile there is something to wait for.
+        if (profile.verification != Verification.draft)
+          const PushPermissionCard(),
         if (!profile.isBlocked) ...<Widget>[
           if (profile.verification == Verification.approved) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
             AvailabilityCard(profile: profile),
+            const SizedBox(height: AppSpacing.md),
           ],
-          const SizedBox(height: AppSpacing.md),
           SectionList(
             profile: profile,
             sections: WorkerSection.values,

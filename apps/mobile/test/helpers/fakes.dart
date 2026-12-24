@@ -8,6 +8,7 @@ import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/push_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/core/utils/save_status.dart';
@@ -27,6 +28,9 @@ import 'package:kaammitra_mobile/features/discovery/domain/repositories/discover
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/saved_worker_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
+import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
+import 'package:kaammitra_mobile/features/notifications/domain/repositories/device_repository.dart';
+import 'package:kaammitra_mobile/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -718,4 +722,102 @@ class FakeLinkOpener implements LinkOpener {
     opened.add('whatsapp $phone $text');
     return canOpen;
   }
+}
+
+class FakePushService implements PushService {
+  FakePushService({
+    this.allowed = true,
+    this.grantsPermission = true,
+    this.tokenError,
+  });
+
+  bool allowed;
+  final bool grantsPermission;
+  final Exception? tokenError;
+  bool openedSettings = false;
+  int _address = 1;
+  final StreamController<PushTap> tapped = StreamController<PushTap>();
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<bool> requestPermission() async => allowed = grantsPermission;
+
+  @override
+  Future<void> openPhoneSettings() async => openedSettings = true;
+
+  @override
+  Future<String?> token() async =>
+      tokenError == null ? 'address-$_address' : throw tokenError!;
+
+  @override
+  Stream<String> tokenChanges() => const Stream<String>.empty();
+
+  @override
+  Future<void> deleteToken() async => _address++;
+
+  @override
+  Stream<PushTap> taps() => tapped.stream;
+}
+
+/// The address for messages by person.
+class FakeDeviceRepository implements DeviceRepository {
+  final Map<String, String> tokens = <String, String>{};
+  final Set<String> deviceIds = <String>{};
+  Exception? error;
+
+  @override
+  Future<void> save(
+    String uid, {
+    required String deviceId,
+    required String token,
+  }) async {
+    deviceIds.add(deviceId);
+    tokens[uid] = token;
+  }
+
+  @override
+  Future<void> remove(String uid, String deviceId) async {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    tokens.remove(uid);
+  }
+}
+
+class FakeNotificationRepository implements NotificationRepository {
+  FakeNotificationRepository([this.items = const <AppNotification>[]]);
+
+  List<AppNotification> items;
+  final StreamController<List<AppNotification>> _changes =
+      StreamController<List<AppNotification>>.broadcast();
+
+  void add(AppNotification item) => _emit(<AppNotification>[item, ...items]);
+
+  void _emit(List<AppNotification> next) {
+    items = next;
+    _changes.add(next);
+  }
+
+  @override
+  Stream<List<AppNotification>> watch(String uid) async* {
+    yield items;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> markRead(String uid, Iterable<String> notificationIds) async =>
+      _emit(<AppNotification>[
+        for (final AppNotification item in items)
+          AppNotification(
+            id: item.id,
+            title: item.title,
+            body: item.body,
+            kind: item.kind,
+            createdAt: item.createdAt,
+            isRead: item.isRead || notificationIds.contains(item.id),
+          ),
+      ]);
 }

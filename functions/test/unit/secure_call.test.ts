@@ -226,7 +226,7 @@ describe("limits", () => {
 describe("notifications and follow-up work", () => {
   beforeEach(() => {
     work.mockImplementation(async ({ notify, afterCommit }) => {
-      notify({ uid: "u2", type: "sample", target: { kind: "job", id: "j1" }, state: "new" });
+      notify({ uid: "u2", type: "worker_approved", target: { kind: "job", id: "j1" }, state: "new" });
       afterCommit(push);
       return { ok: true };
     });
@@ -237,7 +237,7 @@ describe("notifications and follow-up work", () => {
     store.attempts = 3;
     push.mockResolvedValue();
     await runSecureCall(userCall, call(), deps);
-    expect(store.docs.get("users/u2/notifications/sample_j1_new")).toMatchObject({ readAt: null });
+    expect(store.docs.get("users/u2/notifications/worker_approved_j1_new")).toMatchObject({ readAt: null });
     expect(push).toHaveBeenCalledOnce();
   });
 

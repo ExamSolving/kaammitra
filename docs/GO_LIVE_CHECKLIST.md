@@ -8,6 +8,7 @@ The emulator runs the same functions and database rules as the live project. The
 - [ ] Firebase console: plan is **Blaze**, with a budget alert
 - [ ] Phone login allows India only, with a test number for the store review
 - [ ] Storage is switched on: Firebase console → Storage → Get started, location **asia-south1 (Mumbai)**. The location cannot be changed later
+- [ ] Decide about push addresses: `firebase_push_service.dart` uses `getToken()`, which Google will remove one day. Check https://github.com/firebase/firebase-android-sdk/issues/8874. Once it is solved, change to `register()` and `fid`, and test it on real phones
 - [ ] Release signing key exists and its SHA-256 fingerprint is in Firebase
 
 ## 2. Deploy
@@ -43,6 +44,10 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] `refreshRankScores` ran at night (Firebase console > Functions > Logs) | M09 | Nothing runs on a schedule locally |
 | [ ] "Call" and "WhatsApp" open the right app on three phone brands, also without WhatsApp | M09 | Needs real phones |
 | [ ] A search takes less than 2 seconds on mobile data in Padrauna | M09 | The local connection is fast |
+| [ ] A push message arrives with the app open, in the background and closed, on three phone brands (at least Xiaomi and one of Vivo, Oppo or Realme) | M10 | Google's servers are not used locally |
+| [ ] The same after a night with battery saving on | M10 | Some brands stop apps |
+| [ ] A tap on the message opens the right page; it is in the phone's language and shows the KaamMitra icon | M10 | Same |
+| [ ] After signing out, no message arrives on that phone | M10 | Same |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |
@@ -52,6 +57,6 @@ The first deploy with database triggers can stop with a permission message about
 ## 4. Before inviting people
 
 - [ ] The locality list was checked by someone from Padrauna
-- [ ] A lawyer approved the privacy notice and terms. Mention that a worker sees the number of a customer who calls or writes on WhatsApp
+- [ ] A lawyer approved the privacy notice and terms. Mention that a worker sees the number of a customer who calls or writes on WhatsApp, and that the app saves a technical address of the phone for notifications
 - [ ] A native speaker checked the Hindi text
 - [ ] A backup was restored into a test database once

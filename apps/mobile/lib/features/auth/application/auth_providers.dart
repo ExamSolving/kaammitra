@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
@@ -12,6 +13,31 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => throw StateError('profileRepositoryProvider is set in bootstrap.'),
 );
+
+/// Work that needs the login one last time. Set in bootstrap.
+final beforeSignOutProvider = Provider<Future<void> Function(String uid)>(
+  (ref) => (String uid) async {},
+);
+
+/// Signs out. The preparation may fail or be slow without internet; that must
+/// not keep anybody signed in.
+final signOutProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    final AuthRepository repository = ref.read(authRepositoryProvider);
+    final ErrorReporter reporter = ref.read(errorReporterProvider);
+    final String? uid = ref.read(authUserProvider).value?.uid;
+    if (uid != null) {
+      try {
+        await ref
+            .read(beforeSignOutProvider)(uid)
+            .timeout(const Duration(seconds: 4));
+      } on Object catch (error, stack) {
+        reporter.record(error, stack, fatal: false);
+      }
+    }
+    await repository.signOut();
+  };
+});
 
 final authUserProvider = StreamProvider<AuthUser?>(
   (ref) => ref.watch(authRepositoryProvider).watchUser(),

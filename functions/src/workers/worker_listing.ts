@@ -47,7 +47,7 @@ export function searchKeys(worker: WorkerData, places: Place[]): string[] {
  * 0 to 100, see docs/planning/SYSTEM_ARCHITECTURE.md section 6.3. What is not
  * known yet counts as average, so new workers can be found.
  */
-export function rankScore(worker: WorkerData, now: Date): number {
+export function rankScore(worker: WorkerData, now: Date, lastSeenAt?: unknown): number {
   const number = (field: string, fallback: number) =>
     typeof worker[field] === "number" ? worker[field] : fallback;
 
@@ -57,7 +57,9 @@ export function rankScore(worker: WorkerData, now: Date): number {
   const response = number("responseRate", 0.7);
   // Bookings (M12) will bring real numbers.
   const completion = 0.7;
-  const idleDays = Math.floor((now.getTime() - toMillis(worker["updatedAt"])) / DAY);
+  // The phone reports each start of the app.
+  const activeAt = Math.max(toMillis(worker["updatedAt"]), toMillis(lastSeenAt));
+  const idleDays = Math.floor((now.getTime() - activeAt) / DAY);
   const activity = Math.min(1, Math.max(0, 1 - (idleDays - 7) / 53));
   const completeness =
     (worker["about"] ? 0.3 : 0) +
@@ -116,9 +118,12 @@ export async function syncWorker(
     if (!worker) {
       return false;
     }
+    const devices = await tx.get(
+      db.collection(`users/${workerId}/devices`).orderBy("lastSeenAt", "desc").limit(1),
+    );
     const next: WorkerData = {
       searchKeys: searchKeys(worker, places),
-      rankScore: rankScore(worker, now),
+      rankScore: rankScore(worker, now, devices.docs[0]?.data()["lastSeenAt"]),
       // Whether, never which number.
       hasWhatsapp: typeof contact?.["whatsappPhone"] === "string",
     };

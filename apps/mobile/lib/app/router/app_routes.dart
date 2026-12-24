@@ -9,6 +9,9 @@ abstract final class AppRoutes {
   static const String consent = '/consent';
   static const String blocked = '/blocked';
 
+  /// Messages for both modes.
+  static const String notifications = '/notifications';
+
   /// Choose a locality. Closes with the chosen one.
   static const String area = '/area';
   static String chooseArea(String? selectedId) => selectedId == null
