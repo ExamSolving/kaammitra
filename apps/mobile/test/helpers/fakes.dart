@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
+import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/core/utils/save_status.dart';
@@ -20,6 +22,11 @@ import 'package:kaammitra_mobile/features/customer_profile/domain/entities/addre
 import 'package:kaammitra_mobile/features/customer_profile/domain/repositories/address_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/repositories/worker_repository.dart';
 
 class FakePreferencesStore implements PreferencesStore {
   FakePreferencesStore([Map<String, String>? initial])
@@ -364,3 +371,185 @@ Address testAddress(String id, {String line1 = 'House 12'}) => Address(
   areaId: 'padrauna',
   pincode: '274304',
 );
+
+/// Gives the same small picture every time.
+class FakePhotoPicker implements PhotoPicker {
+  FakePhotoPicker({this.lostFor});
+
+  /// The picture that was taken before the phone closed the app.
+  String? lostFor;
+
+  static final Uint8List image = Uint8List.fromList(<int>[1, 2, 3]);
+
+  @override
+  Future<Uint8List?> pick(
+    PhotoSource source, {
+    required String purpose,
+  }) async => image;
+
+  @override
+  Future<Uint8List?> recover({required String purpose}) async {
+    if (lostFor != purpose) {
+      return null;
+    }
+    lostFor = null;
+    return image;
+  }
+}
+
+class FakeWorkerRepository implements WorkerRepository {
+  FakeWorkerRepository({this.profile});
+
+  WorkerProfile? profile;
+  List<WorkPhoto> photos = <WorkPhoto>[];
+  WorkerReview review = const WorkerReview();
+  String? whatsappPhone;
+
+  /// When set, the next changes fail with this error.
+  Exception? error;
+  final List<String> photoRequests = <String>[];
+
+  final StreamController<WorkerProfile?> _profiles =
+      StreamController<WorkerProfile?>.broadcast();
+  final StreamController<List<WorkPhoto>> _photos =
+      StreamController<List<WorkPhoto>>.broadcast();
+
+  @override
+  Stream<WorkerProfile?> watchProfile(String uid) async* {
+    yield profile;
+    yield* _profiles.stream;
+  }
+
+  @override
+  Stream<List<WorkPhoto>> watchPhotos(String uid) async* {
+    yield photos;
+    yield* _photos.stream;
+  }
+
+  @override
+  Stream<WorkerReview> watchReview(String uid) =>
+      Stream<WorkerReview>.value(review);
+
+  @override
+  Future<String?> getWhatsappPhone(String uid) async => whatsappPhone;
+
+  /// Like the server, the change is seen before the answer arrives.
+  Future<void> _change({
+    String? displayName,
+    String? photoPath,
+    String? about,
+    List<String>? serviceIds,
+    int? experienceYears,
+    String? homeAreaId,
+    int? radiusKm,
+    WorkingHours? workingHours,
+    Availability? availability,
+    DateTime? availableFrom,
+    Verification? verification,
+    bool? isPaused,
+  }) async {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    final WorkerProfile? old = profile;
+    profile = WorkerProfile(
+      uid: 'u1',
+      displayName: displayName ?? old?.displayName ?? '',
+      photoPath: photoPath ?? old?.photoPath,
+      about: about ?? old?.about ?? '',
+      serviceIds: serviceIds ?? old?.serviceIds ?? const <String>[],
+      experienceYears: experienceYears ?? old?.experienceYears,
+      languages: const <SpokenLanguage>[SpokenLanguage.hi],
+      homeAreaId: homeAreaId ?? old?.homeAreaId,
+      radiusKm: radiusKm ?? old?.radiusKm,
+      workingHours: workingHours ?? old?.workingHours ?? const WorkingHours(),
+      availability: availability ?? old?.availability ?? Availability.available,
+      availableFrom: availableFrom,
+      verification: verification ?? old?.verification ?? Verification.draft,
+      isPaused: isPaused ?? old?.isPaused ?? false,
+    );
+    _profiles.add(profile);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+  }
+
+  @override
+  Future<bool> saveBasics({
+    required String displayName,
+    required List<SpokenLanguage> languages,
+    required String? whatsappPhone,
+  }) async {
+    await _change(displayName: displayName);
+    this.whatsappPhone = whatsappPhone;
+    return false;
+  }
+
+  @override
+  Future<bool> saveServices(List<String> serviceIds) async {
+    await _change(serviceIds: serviceIds);
+    return false;
+  }
+
+  @override
+  Future<void> saveWork({
+    required int experienceYears,
+    required int? visitChargePaise,
+    required int? startingPricePaise,
+    required String about,
+  }) => _change(experienceYears: experienceYears, about: about);
+
+  @override
+  Future<void> saveArea({required String areaId, required int radiusKm}) =>
+      _change(homeAreaId: areaId, radiusKm: radiusKm);
+
+  @override
+  Future<void> saveHours(WorkingHours hours) => _change(workingHours: hours);
+
+  @override
+  Future<bool> saveProfilePhoto(
+    Uint8List image, {
+    required String requestId,
+  }) async {
+    photoRequests.add(requestId);
+    await _change(photoPath: 'workers/u1/profile/$requestId.jpg');
+    return false;
+  }
+
+  @override
+  Future<void> addWorkPhoto(
+    Uint8List image, {
+    required String serviceId,
+    required String requestId,
+  }) async {
+    photoRequests.add(requestId);
+    await _change();
+    photos = <WorkPhoto>[
+      WorkPhoto(
+        id: requestId,
+        path: requestId,
+        thumbPath: requestId,
+        serviceId: serviceId,
+      ),
+      ...photos,
+    ];
+    _photos.add(photos);
+  }
+
+  @override
+  Future<void> deleteWorkPhoto(String photoId) async {
+    photos = photos.where((WorkPhoto photo) => photo.id != photoId).toList();
+    _photos.add(photos);
+  }
+
+  @override
+  Future<void> setAvailability(Availability value, {DateTime? availableFrom}) =>
+      _change(availability: value, availableFrom: availableFrom);
+
+  @override
+  Future<void> setPaused({required bool isPaused}) =>
+      _change(isPaused: isPaused);
+
+  @override
+  Future<void> submit({required String languageCode}) =>
+      _change(verification: Verification.submitted);
+}

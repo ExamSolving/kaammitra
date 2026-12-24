@@ -56,6 +56,9 @@ service cloud.firestore {
         && staffRecord().status == 'active'
         && staffRecord().role in roles;
     }
+    function isAnyStaff() {
+      return isStaff(['moderator', 'admin', 'super_admin']);
+    }
     function staffRecord() {
       return get(/databases/$(database)/documents/admin_users/$(request.auth.uid)).data;
     }
@@ -84,6 +87,24 @@ service cloud.firestore {
     }
     match /service_areas/{areaId} {
       allow read: if true;
+    }
+
+    // Everyone sees listed workers only. A search must itself ask for
+    // isListed == true. All changes go through Cloud Functions.
+    match /workers/{workerId} {
+      allow get: if isOwner(workerId) || resource.data.isListed == true || isAnyStaff();
+      allow list: if resource.data.isListed == true || isAnyStaff();
+
+      match /private/{part} {
+        allow get: if (isOwner(workerId) && part in ['contact', 'status', 'entitlement'])
+          || (isAnyStaff() && part in ['contact', 'status', 'entitlement', 'verification']);
+      }
+      match /portfolio/{photoId} {
+        allow read: if isOwner(workerId)
+          || (resource.data.status == 'visible'
+            && get(/databases/$(database)/documents/workers/$(workerId)).data.isListed == true)
+          || isAnyStaff();
+      }
     }
 
     match /users/{uid} {

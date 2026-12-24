@@ -13,12 +13,14 @@ class FirebaseBackendClient implements BackendClient {
       region: 'asia-south1',
     );
     if (emulatorHost.isNotEmpty) {
-      functions.useFunctionsEmulator(emulatorHost, 5001);
+      functions.useFunctionsEmulator(
+        emulatorHost,
+        5001,
+        automaticHostMapping: false,
+      );
     }
     return FirebaseBackendClient(functions);
   }
-
-  static const Duration _timeout = Duration(seconds: 30);
 
   final FirebaseFunctions _functions;
 
@@ -27,10 +29,11 @@ class FirebaseBackendClient implements BackendClient {
     String name, {
     Map<String, Object?> payload = const <String, Object?>{},
     String? requestId,
+    Duration timeout = const Duration(seconds: 30),
   }) async {
     try {
       final HttpsCallableResult<Object?> response = await _functions
-          .httpsCallable(name, options: HttpsCallableOptions(timeout: _timeout))
+          .httpsCallable(name, options: HttpsCallableOptions(timeout: timeout))
           .call<Object?>(buildEnvelope(payload, requestId ?? newRequestId()));
       final Object? data = response.data;
       if (data is! Map<Object?, Object?>) {

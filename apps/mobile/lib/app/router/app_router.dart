@@ -26,6 +26,10 @@ import 'package:kaammitra_mobile/features/customer_profile/presentation/address_
 import 'package:kaammitra_mobile/features/customer_profile/presentation/address_list_screen.dart';
 import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_name_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_section_screen.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_submit_screen.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -111,7 +115,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           _branch(
             AppRoutes.workerProfile,
-            const ComingSoonScreen(section: AppSection.profile),
+            Builder(
+              builder: (BuildContext context) => WorkerProfileScreen(
+                onRegister: (WorkerSection step) =>
+                    context.go(AppRoutes.workerRegister(step.name)),
+                onSubmit: () => context.go(AppRoutes.workerSubmit),
+                onEdit: (WorkerSection section) =>
+                    context.go(AppRoutes.workerEdit(section.name)),
+              ),
+            ),
+            routes: _workerProfileRoutes,
           ),
           _branch(
             AppRoutes.workerMore,
@@ -175,6 +188,57 @@ final List<RouteBase> _customerProfileRoutes = <RouteBase>[
   ),
 ];
 
+final List<RouteBase> _workerProfileRoutes = <RouteBase>[
+  GoRoute(
+    path: 'register/:section',
+    builder: (BuildContext context, GoRouterState state) {
+      final WorkerSection section = _section(state);
+      final int step = registrationSteps.indexOf(section);
+      return WorkerSectionScreen(
+        // Each step has its own form state.
+        key: ValueKey<WorkerSection>(section),
+        section: section,
+        isRegistration: true,
+        onChooseArea: (String? selectedId) => _chooseArea(context, selectedId),
+        onDone: () => context.go(
+          step + 1 < registrationSteps.length
+              ? AppRoutes.workerRegister(registrationSteps[step + 1].name)
+              : AppRoutes.workerSubmit,
+        ),
+        onBack: () => context.go(
+          step > 0
+              ? AppRoutes.workerRegister(registrationSteps[step - 1].name)
+              : AppRoutes.workerProfile,
+        ),
+      );
+    },
+  ),
+  GoRoute(
+    path: 'submit',
+    builder: (BuildContext context, GoRouterState state) => WorkerSubmitScreen(
+      onOpenSection: (WorkerSection section) =>
+          context.go(AppRoutes.workerRegister(section.name)),
+      onDone: () => context.go(AppRoutes.workerProfile),
+      onBack: () => context.go(AppRoutes.workerProfile),
+    ),
+  ),
+  GoRoute(
+    path: 'edit/:section',
+    builder: (BuildContext context, GoRouterState state) => WorkerSectionScreen(
+      section: _section(state),
+      isRegistration: false,
+      onChooseArea: (String? selectedId) => _chooseArea(context, selectedId),
+      onDone: () => context.go(AppRoutes.workerProfile),
+      onBack: () => context.go(AppRoutes.workerProfile),
+    ),
+  ),
+];
+
+/// An unknown name in an old link opens the first part.
+WorkerSection _section(GoRouterState state) =>
+    WorkerSection.values.asNameMap()[state.pathParameters['section']] ??
+    WorkerSection.basics;
+
 StatefulShellBranch _branch(
   String path,
   Widget screen, {
@@ -215,8 +279,9 @@ List<RouteBase> _accountRoutes(Ref ref) {
       path: AppRoutes.login,
       builder: (BuildContext context, GoRouterState state) => LoginScreen(
         // The guard opens the home page when there is no return address.
-        onCancel: () =>
-            context.go(state.uri.queryParameters['from'] ?? AppRoutes.start),
+        onCancel: () => context.go(
+          AppRoutes.afterCancelledLogin(state.uri.queryParameters['from']),
+        ),
       ),
     ),
     GoRoute(

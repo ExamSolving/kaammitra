@@ -125,16 +125,16 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 
 | Path | Who can upload | Limits | Who can read |
 |---|---|---|---|
-| `uploads/{uid}/{purpose}/{fileId}` | Owner | JPEG, PNG or WebP; 5 MB; create only | Owner; Functions |
 | `workers/{uid}/profile/`, `portfolio/` | Functions | – | Public |
 | `enquiries/{enquiryId}/` | Functions | – | Participants; staff |
 | `reports/{reportId}/` | Functions | – | Staff |
 
-**Image process**
-1. The app compresses the picture and uploads it to a private holding folder.
-2. `processUploadedImage` checks the real file type and dimensions, creates a new clean image, removes hidden data including GPS position, and makes a thumbnail.
-3. The clean version moves to its final folder and the original is deleted.
-4. Unused uploads are deleted after 24 hours.
+No app can write to the storage. Folders cannot be listed.
+
+**Image process** (decision 0007)
+1. The app makes the picture smaller and sends it to `saveWorkerPhoto`.
+2. The function checks the real file type, size and dimensions, creates a new clean image, removes hidden data including GPS position, and makes a thumbnail.
+3. Only the clean version is stored.
 
 A new image can only be seen publicly after processing. Profile photos also need staff approval. Automated detection of unsuitable images is a later option; in the pilot, staff look at new portfolio photos.
 

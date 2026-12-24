@@ -78,7 +78,20 @@ if [[ "${1:-}" == "--serve" ]]; then
     'npm --prefix functions run seed && echo "Ready. Login codes appear here and at http://127.0.0.1:4000/auth" && sleep 86400'
 else
   step "Emulator tests"
-  npx --yes "$FIREBASE_TOOLS" emulators:exec --project "$PROJECT" --only firestore \
+  # Own ports, so the tests also run while scripts/dev.sh is open.
+  node -e '
+    const fs = require("node:fs");
+    const config = JSON.parse(fs.readFileSync("firebase.json", "utf8"));
+    config.emulators = {
+      firestore: { port: 8180 },
+      storage: { port: 9298 },
+      ui: { enabled: false },
+      singleProjectMode: true,
+    };
+    fs.writeFileSync("firebase.test.local.json", JSON.stringify(config, null, 2));
+  '
+  npx --yes "$FIREBASE_TOOLS" emulators:exec --config firebase.test.local.json --project "$PROJECT" \
+    --only firestore,storage \
     'npm --prefix functions run test:emulator'
   step "Backend is ready"
 fi

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Runs the app with the local backend, on the Android emulator or on a real
+# phone connected by USB. Start scripts/dev.sh first, in another window.
+#   bash scripts/run_app.sh             the only connected device
+#   bash scripts/run_app.sh <device>    one of several, as shown in the list
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/../apps/mobile"
+fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
+
+# Login, database, functions and files.
+PORTS=(9099 8080 5001 9199)
+for port in "${PORTS[@]}"; do
+  (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null ||
+    fail "The local backend is not running (port $port). Start it in another Terminal window: bash scripts/dev.sh
+Wait there for the line that begins with \"Ready\"."
+done
+
+ADB="$(command -v adb || true)"
+for sdk in "${ANDROID_HOME:-/none}" "${ANDROID_SDK_ROOT:-/none}" "$HOME/Library/Android/sdk" "$HOME/Android/Sdk"; do
+  [[ -z "$ADB" && -x "$sdk/platform-tools/adb" ]] && ADB="$sdk/platform-tools/adb"
+done
+[[ -n "$ADB" ]] || fail "adb was not found. Install Android SDK Platform-Tools in Android Studio, under SDK Manager > SDK Tools."
+
+DEVICE="${1:-}"
+if [[ -z "$DEVICE" ]]; then
+  LIST="$("$ADB" devices | awk '$2 == "device" { print $1 }')"
+  COUNT="$(printf '%s' "$LIST" | grep -c . || true)"
+  if (( COUNT == 0 )); then
+    "$ADB" devices
+    fail "No device is ready. Start the Android emulator, or connect a phone by USB with USB debugging on and tap Allow on the phone."
+  fi
+  if (( COUNT > 1 )); then
+    printf '\nSeveral devices are connected. Choose one:\n' >&2
+    for id in $LIST; do echo "  bash scripts/run_app.sh $id" >&2; done
+    exit 1
+  fi
+  DEVICE="$LIST"
+fi
+
+# The device reaches these ports of the computer as its own. Nothing is opened
+# to the Wi-Fi network.
+for port in "${PORTS[@]}"; do
+  "$ADB" -s "$DEVICE" reverse "tcp:$port" "tcp:$port" >/dev/null
+done
+echo "Connected $DEVICE to the local backend."
+
+if command -v flutter >/dev/null; then FLUTTER=(flutter); else FLUTTER=(fvm flutter); fi
+exec "${FLUTTER[@]}" run -d "$DEVICE" --dart-define=EMULATOR_HOST=127.0.0.1

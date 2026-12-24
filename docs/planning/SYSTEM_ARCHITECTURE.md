@@ -116,7 +116,8 @@ This is the complete list. Other documents refer to these names.
 | `saveWorkerProfile` | Callable | Validates and stores profile changes | M07 |
 | `submitWorkerProfile` | Callable | Sends the profile for review | M07 |
 | `setWorkerAvailability` | Callable | Available, busy, off, pause | M07 |
-| `processUploadedImage` | Storage trigger | Validates, removes metadata, makes a thumbnail | M07 |
+| `saveWorkerPhoto` | Callable | Checks a picture, removes metadata, makes a thumbnail | M07 |
+| `deleteWorkerPhoto` | Callable | Removes a work photo and its files | M07 |
 | `reviewWorkerApplication` | Callable, staff | Approve, request changes, reject | M08 |
 | `setWorkerAccountStatus` | Callable, staff | Suspend, reinstate, ban | M08 |
 | `requestReinstatement` | Callable | Worker appeal | M08 |

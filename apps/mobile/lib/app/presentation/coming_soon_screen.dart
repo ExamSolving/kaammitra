@@ -5,7 +5,7 @@ import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum AppSection { jobs, saved, profile, dashboard }
+enum AppSection { jobs, saved, dashboard }
 
 /// Holds a tab until its module is built. Remove it when no tab uses it.
 class ComingSoonScreen extends ConsumerWidget {
@@ -21,7 +21,6 @@ class ComingSoonScreen extends ConsumerWidget {
     final (String title, IconData icon) = switch (section) {
       AppSection.jobs => (l10n.navJobs, Icons.receipt_long_outlined),
       AppSection.saved => (l10n.navSaved, Icons.bookmark_border),
-      AppSection.profile => (l10n.navProfile, Icons.person_outline),
       AppSection.dashboard => (l10n.navDashboard, Icons.dashboard_outlined),
     };
 

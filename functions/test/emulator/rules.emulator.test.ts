@@ -19,6 +19,7 @@ import {
   where,
   writeBatch,
 } from "firebase/firestore";
+import { getBytes, listAll, ref, uploadString } from "firebase/storage";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 let env: RulesTestEnvironment;
@@ -36,6 +37,7 @@ beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: "demo-kaammitra-rules",
     firestore: { rules: readFileSync("../firebase/firestore.rules", "utf8") },
+    storage: { rules: readFileSync("../firebase/storage.rules", "utf8") },
   });
 });
 beforeEach(async () => {
@@ -268,5 +270,78 @@ describe("addresses", () => {
     { updatedAt: new Date(0) },
   ])("refuses the wrong value %j", async (change) => {
     await assertFails(setDoc(doc(as("anita"), path("1")), { ...address, ...change }));
+  });
+});
+
+describe("workers", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      for (const [id, isListed] of [["listed", true], ["draft", false]] as const) {
+        await setDoc(doc(db, `workers/${id}`), { displayName: "Ramesh", isListed });
+        for (const part of ["contact", "status", "verification"]) {
+          await setDoc(doc(db, `workers/${id}/private/${part}`), { updatedAt: new Date() });
+        }
+        await setDoc(doc(db, `workers/${id}/portfolio/p1`), { status: "visible" });
+        await setDoc(doc(db, `workers/${id}/portfolio/p2`), { status: "hidden" });
+      }
+    }),
+  );
+
+  it("shows everyone listed workers only", async () => {
+    await assertSucceeds(getDoc(doc(guest(), "workers/listed")));
+    await assertFails(getDoc(doc(guest(), "workers/draft")));
+    await assertFails(getDoc(doc(as("anita"), "workers/draft")));
+    const all = collection(guest(), "workers");
+    await assertFails(getDocs(all));
+    await assertSucceeds(getDocs(query(all, where("isListed", "==", true))));
+  });
+
+  it("shows a worker the own record, but not the notes of staff", async () => {
+    await assertSucceeds(getDoc(doc(as("draft"), "workers/draft")));
+    await assertSucceeds(getDoc(doc(as("new"), "workers/new")));
+    await assertSucceeds(getDoc(doc(as("draft"), "workers/draft/private/contact")));
+    await assertSucceeds(getDoc(doc(as("draft"), "workers/draft/private/status")));
+    await assertFails(getDoc(doc(as("draft"), "workers/draft/private/verification")));
+    await assertSucceeds(getDoc(doc(asStaff("moderator"), "workers/draft/private/verification")));
+  });
+
+  it("never shows a phone number to a guest or customer", async () => {
+    await assertFails(getDoc(doc(guest(), "workers/listed/private/contact")));
+    await assertFails(getDoc(doc(as("anita"), "workers/listed/private/contact")));
+  });
+
+  it("shows visible work photos of listed workers", async () => {
+    await assertSucceeds(getDoc(doc(guest(), "workers/listed/portfolio/p1")));
+    await assertFails(getDoc(doc(guest(), "workers/listed/portfolio/p2")));
+    await assertFails(getDoc(doc(guest(), "workers/draft/portfolio/p1")));
+    await assertSucceeds(getDocs(collection(as("draft"), "workers/draft/portfolio")));
+  });
+
+  it.each([
+    { isListed: true },
+    { verificationStatus: "approved" },
+    { badges: ["verified"] },
+    { rankScore: 100 },
+    { ratingAvg: 5 },
+    { displayName: "Other" },
+  ])("refuses the change %j by the worker", async (change) => {
+    await assertFails(updateDoc(doc(as("draft"), "workers/draft"), change));
+    await assertFails(setDoc(doc(as("new"), "workers/new"), change));
+  });
+});
+
+describe("files", () => {
+  const path = "workers/draft/profile/photo.jpg";
+
+  it("can be opened by name, but not listed or uploaded", async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      await uploadString(ref(context.storage(), path), "picture");
+    });
+    const mine = env.authenticatedContext("draft").storage();
+    await assertSucceeds(getBytes(ref(env.unauthenticatedContext().storage(), path)));
+    await assertFails(listAll(ref(mine, "workers/draft/profile")));
+    await assertFails(uploadString(ref(mine, "workers/draft/profile/new.jpg"), "picture"));
+    await assertFails(uploadString(ref(mine, "uploads/draft/new.jpg"), "picture"));
   });
 });

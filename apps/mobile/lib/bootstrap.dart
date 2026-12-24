@@ -15,7 +15,9 @@ import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
+import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
+import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -29,9 +31,10 @@ import 'package:kaammitra_mobile/features/customer_profile/application/address_p
 import 'package:kaammitra_mobile/features/customer_profile/data/repositories/firestore_address_repository.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
+import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
+import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
-/// Set only while testing with scripts/test_backend.sh --serve:
-/// `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`
+/// Set only by scripts/run_app.sh, for testing with the local backend.
 const String _emulatorHost = kDebugMode
     ? String.fromEnvironment('EMULATOR_HOST')
     : '';
@@ -70,6 +73,20 @@ Future<void> bootstrap() async {
         ),
         profileRepositoryProvider.overrideWith(
           (ref) => FirestoreProfileRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
+          ),
+        ),
+        photoPickerProvider.overrideWithValue(DevicePhotoPicker(preferences)),
+        photoUrlProvider.overrideWithValue(
+          (String path) => storagePhotoUrl(
+            path,
+            bucket: Firebase.app().options.storageBucket ?? '',
+            host: _emulatorHost,
+          ),
+        ),
+        workerRepositoryProvider.overrideWith(
+          (ref) => WorkerRepositoryImpl(
             FirebaseFirestore.instance,
             ref.watch(backendClientProvider),
           ),
@@ -124,8 +141,17 @@ Future<ErrorReporter> _connectFirebase() async {
 /// that this is the genuine app (App Check).
 Future<void> _protectOrRedirect() async {
   if (_emulatorHost.isNotEmpty) {
-    FirebaseFirestore.instance.useFirestoreEmulator(_emulatorHost, 8080);
-    await FirebaseAuth.instance.useAuthEmulator(_emulatorHost, 9099);
+    // Without mapping, the address also works on a real phone.
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      _emulatorHost,
+      8080,
+      automaticHostMapping: false,
+    );
+    await FirebaseAuth.instance.useAuthEmulator(
+      _emulatorHost,
+      9099,
+      automaticHostMapping: false,
+    );
     return;
   }
   await FirebaseAppCheck.instance.activate(

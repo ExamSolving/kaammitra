@@ -1,4 +1,4 @@
-import type { Firestore } from "firebase-admin/firestore";
+import { FieldValue, type Firestore } from "firebase-admin/firestore";
 
 type Data = Record<string, unknown>;
 interface FakeRef {
@@ -32,7 +32,7 @@ export class FakeFirestore {
 
   async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {
     for (let attempt = 1; ; attempt += 1) {
-      const writes = new Map<string, Data>();
+      const writes = new Map<string, Data | null>();
       const tx = {
         get: async (ref: FakeRef) => {
           if (writes.size > 0) {
@@ -42,7 +42,7 @@ export class FakeFirestore {
           return { data: () => (data ? structuredClone(data) : undefined) };
         },
         set: (ref: FakeRef, data: Data, options?: { merge?: boolean }) =>
-          void writes.set(ref.path, options?.merge ? { ...this.docs.get(ref.path), ...data } : data),
+          void writes.set(ref.path, options?.merge ? merge(this.docs.get(ref.path) ?? {}, data) : data),
         update: (ref: FakeRef, data: Data) => {
           const saved = this.docs.get(ref.path);
           if (!saved) {
@@ -50,6 +50,7 @@ export class FakeFirestore {
           }
           writes.set(ref.path, { ...saved, ...data });
         },
+        delete: (ref: FakeRef) => void writes.set(ref.path, null),
         create: (ref: FakeRef, data: Data) => {
           if (this.docs.has(ref.path) || writes.has(ref.path)) {
             throw new Error(`Already exists: ${ref.path}`);
@@ -59,7 +60,9 @@ export class FakeFirestore {
       };
       const result = await run(tx);
       if (attempt >= this.attempts) {
-        writes.forEach((data, path) => this.docs.set(path, data));
+        writes.forEach((data, path) =>
+          data ? this.docs.set(path, data) : this.docs.delete(path),
+        );
         return result;
       }
     }
@@ -73,3 +76,19 @@ export class FakeFirestore {
     return this as unknown as Firestore;
   }
 }
+
+/** Like Firestore: groups are merged field by field, lists are replaced. */
+function merge(saved: Data, changes: Data): Data {
+  const result = { ...saved };
+  for (const [key, value] of Object.entries(changes)) {
+    if (value instanceof FieldValue) {
+      delete result[key];
+    } else {
+      result[key] = isGroup(value) ? merge(isGroup(result[key]) ? result[key] : {}, value) : value;
+    }
+  }
+  return result;
+}
+
+const isGroup = (value: unknown): value is Data =>
+  typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;

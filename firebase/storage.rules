@@ -1,10 +1,12 @@
 rules_version = '2';
 
-// Everything is closed. Module M07 opens the upload folder, with tests.
+// Nobody uploads files directly. saveWorkerPhoto checks every picture, removes
+// its hidden details and saves a new one. The names cannot be guessed, and the
+// folder cannot be listed.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{path=**} {
-      allow read, write: if false;
+    match /workers/{workerId}/{purpose}/{file} {
+      allow get: if purpose in ['profile', 'portfolio'];
     }
   }
 }

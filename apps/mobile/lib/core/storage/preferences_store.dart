@@ -15,6 +15,9 @@ abstract final class PreferenceKeys {
   static const String servicesVersion = 'services_version';
   static const String areasVersion = 'areas_version';
 
+  /// Which picture was being taken when the phone closed the app.
+  static const String photoPurpose = 'photo_purpose';
+
   static const Set<String> all = <String>{
     languageCode,
     appMode,
@@ -22,6 +25,7 @@ abstract final class PreferenceKeys {
     areaId,
     servicesVersion,
     areasVersion,
+    photoPurpose,
   };
 }
 

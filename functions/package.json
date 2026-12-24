@@ -3,7 +3,9 @@
   "private": true,
   "description": "KaamMitra Cloud Functions, the only backend.",
   "main": "lib/index.js",
-  "engines": { "node": "24" },
+  "engines": {
+    "node": "24"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json",
@@ -14,6 +16,7 @@
   "dependencies": {
     "firebase-admin": "^14.7.0",
     "firebase-functions": "^7.4.1",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

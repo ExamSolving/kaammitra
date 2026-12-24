@@ -183,10 +183,10 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 |---|---|
 | Purpose | Store the details needed to send an enquiry. |
 | Screens | Short onboarding, profile, edit profile, address list and form, settings |
-| Features | Name, default locality, up to 5 addresses with optional exact position, language, marketing choice. Photo with M07 |
+| Features | Name, default locality, up to 5 addresses with optional exact position, language, marketing choice |
 | App files and folders | `features/customer_profile/` |
 | Firebase collections | `users`, `users/addresses` |
-| Cloud Functions | `processUploadedImage` (built in M07; until then no photo) |
+| Cloud Functions | None; the app writes its own data, limited by rules (decision 0006) |
 | Depends on | M03, M04 |
 | Tests | Address validation; another user cannot read an address; maximum number |
 | Definition of done | A customer can add, edit and choose an address in either language |
@@ -198,11 +198,11 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Item | Detail |
 |---|---|
 | Purpose | Turn a worker's details into a complete profile ready for review. |
-| Screens | 6 onboarding steps, preview, edit profile, portfolio, availability, hours |
+| Screens | 6 onboarding steps with preview, edit profile, portfolio, availability, hours |
 | Features | Drafts, services, prices, radius, coverage, photo process, availability, pause, submit |
-| App files and folders | `features/worker_onboarding/`, `features/worker_profile/`, `core/services/image_service.dart` |
+| App files and folders | `features/worker_profile/`, `core/services/photo_picker.dart` |
 | Firebase collections | `workers`, `workers/private`, `workers/portfolio` |
-| Cloud Functions | `saveWorkerProfile`, `submitWorkerProfile`, `setWorkerAvailability`, `processUploadedImage` |
+| Cloud Functions | `saveWorkerProfile`, `submitWorkerProfile`, `setWorkerAvailability`, `saveWorkerPhoto`, `deleteWorkerPhoto` |
 | Depends on | M03, M04; decision D6 |
 | Tests | Resume a draft; limits; bad files; location removed from photos; protected fields rejected; slow network |
 | Definition of done | A worker finishes a profile on a low-cost phone and it is submitted but not public |
@@ -216,7 +216,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Purpose | Decide who may be listed and remove unsafe profiles quickly. |
 | Screens | Worker status and appeal; admin queue, detail, checklist, assisted onboarding, suspend |
 | Features | Approve, request changes, reject, suspend, reinstate, ban, pending changes, claim a draft by OTP |
-| App files and folders | `features/worker_onboarding/presentation/status/`; admin `features/workers/` |
+| App files and folders | `features/worker_profile/`; admin `features/workers/` |
 | Firebase collections | `workers`, `workers/private`, `admin_users`, `audit_logs` |
 | Cloud Functions | `reviewWorkerApplication`, `setWorkerAccountStatus`, `requestReinstatement`, `createAssistedDraft` |
 | Depends on | M05, M07 |

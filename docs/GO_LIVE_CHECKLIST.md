@@ -7,12 +7,13 @@ The emulator runs the same functions and database rules as the live project. The
 - [ ] All checks pass: `bash scripts/test_backend.sh`, `bash scripts/test_admin.sh`, `bash scripts/setup_mobile.sh`
 - [ ] Firebase console: plan is **Blaze**, with a budget alert
 - [ ] Phone login allows India only, with a test number for the store review
+- [ ] Storage is switched on: Firebase console → Storage → Get started, location **asia-south1 (Mumbai)**. The location cannot be changed later
 - [ ] Release signing key exists and its SHA-256 fingerprint is in Firebase
 
 ## 2. Deploy
 
 ```bash
-npx firebase-tools@15.40.0 deploy --only firestore,functions
+npx firebase-tools@15.40.0 deploy --only firestore,storage,functions
 bash scripts/deploy_admin.sh
 ```
 
@@ -30,6 +31,9 @@ bash scripts/deploy_admin.sh
 | [ ] Approximate location works outdoors in Padrauna | M04 | Needs a real phone there |
 | [ ] "Add exact location" is correct within about 20 m at three houses; it also behaves well with only approximate permission | M06 | Needs real GPS |
 | [ ] An address saved without internet arrives later | M06 | Test with airplane mode |
+| [ ] Camera and gallery work on a low-cost phone with 2 GB memory; a photo survives when the phone closes the app meanwhile | M07 | Needs a real phone |
+| [ ] A work photo arrives over a slow connection (2G/3G), and "Try again" does not save it twice | M07 | The local connection is fast |
+| [ ] Worker photos open without login, and their folder cannot be listed | M07 | Uses the real storage |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

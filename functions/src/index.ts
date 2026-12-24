@@ -19,6 +19,12 @@ export { upsertService, upsertServiceArea } from "./catalogue/catalogue.js";
 export { manageStaff, startStaffSession } from "./staff/manage_staff.js";
 export { updateAppConfig } from "./config/update_app_config.js";
 
+// M07: worker registration and profile
+export { saveWorkerProfile } from "./workers/save_worker_profile.js";
+export { submitWorkerProfile } from "./workers/submit_worker_profile.js";
+export { setWorkerAvailability } from "./workers/set_worker_availability.js";
+export { deleteWorkerPhoto, saveWorkerPhoto } from "./workers/worker_photos.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
+import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
+import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
+import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
+import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Up to three services. The first one that is tapped is the main one.
+class ServicesForm extends ConsumerStatefulWidget {
+  const ServicesForm({
+    required this.initial,
+    required this.isLocked,
+    required this.saveLabel,
+    required this.onSaved,
+    super.key,
+  });
+
+  final List<String> initial;
+
+  /// While staff check the profile.
+  final bool isLocked;
+  final String saveLabel;
+  final ValueChanged<bool> onSaved;
+
+  @override
+  ConsumerState<ServicesForm> createState() => _ServicesFormState();
+}
+
+class _ServicesFormState extends ConsumerState<ServicesForm> {
+  late final List<String> _chosen = <String>[...widget.initial];
+  String? _error;
+
+  void _toggle(String id) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    setState(() {
+      _error = null;
+      if (_chosen.contains(id)) {
+        _chosen.remove(id);
+      } else if (_chosen.length < WorkerLimits.services) {
+        _chosen.add(id);
+      } else {
+        _error = l10n.workerServicesLimit(WorkerLimits.services);
+      }
+    });
+  }
+
+  Future<bool?> _save() async {
+    if (_chosen.isEmpty) {
+      setState(() => _error = AppLocalizations.of(context).workerServicesError);
+      return null;
+    }
+    return ref.read(workerRepositoryProvider).saveServices(_chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String language = Localizations.localeOf(context).languageCode;
+    return ref
+        .watch(activeServicesProvider)
+        .when(
+          skipLoadingOnReload: true,
+          loading: () => const Padding(
+            padding: EdgeInsets.all(AppSpacing.screen),
+            child: SkeletonGroup(child: Skeleton(height: 200)),
+          ),
+          error: (Object error, StackTrace stack) => MessageView(
+            icon: Icons.cloud_off_outlined,
+            message: failureMessage(l10n, error),
+            actionLabel: l10n.actionRetry,
+            onAction: () => ref.invalidate(activeServicesProvider),
+          ),
+          data: (List<ServiceCategory> services) => SectionForm(
+            saveLabel: widget.saveLabel,
+            onSave: _save,
+            onSaved: widget.onSaved,
+            builder: (BuildContext context, {required bool isEnabled}) =>
+                <Widget>[
+                  SectionLabel(
+                    l10n.workerServicesTitle(WorkerLimits.services),
+                    note: widget.isLocked
+                        ? l10n.workerLocked
+                        : l10n.workerServicesNote,
+                  ),
+                  for (final ServiceCategory service in services)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: ChoiceCard(
+                        title: service.name.resolve(language),
+                        body: _chosen.firstOrNull == service.id
+                            ? l10n.workerMainService
+                            : null,
+                        isSelected: _chosen.contains(service.id),
+                        onTap: () {
+                          if (isEnabled && !widget.isLocked) {
+                            _toggle(service.id);
+                          }
+                        },
+                      ),
+                    ),
+                  if (_error case final String error) FieldError(error),
+                ],
+          ),
+        );
+  }
+}

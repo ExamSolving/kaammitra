@@ -306,6 +306,8 @@ export const en = {
       createReport: "Send a report",
       uploadImage: "Upload an image",
       saveWorkerProfile: "Change the worker profile",
+      submitWorkerProfile: "Send a worker profile for checking",
+      setWorkerAvailability: "Change availability",
       previewPromotion: "Try a coupon",
       createPurchaseOrder: "Start a payment",
       createSupportTicket: "Ask for support",

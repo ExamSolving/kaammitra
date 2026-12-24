@@ -189,5 +189,169 @@
   "addressPositionNote": "Optional. Stand at your door and tap, so the worker finds you easily.",
   "addressPositionSaved": "Exact location saved",
   "addressPositionFar": "You are far from the chosen area. Add the location when you are at this address.",
-  "errorLocationInexact": "Your exact location could not be found. Allow precise location, or go near a window and try again."
+  "errorLocationInexact": "Your exact location could not be found. Allow precise location, or go near a window and try again.",
+  "actionDone": "Done",
+  "workerIntroBody": "Get work from customers near you. Registration takes about 5 minutes and is free.",
+  "workerRegister": "Register as a worker",
+  "workerContinue": "Continue registration",
+  "workerStep": "Step {step} of {steps}",
+  "@workerStep": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "steps": {
+        "type": "int"
+      }
+    }
+  },
+  "workerStepBasics": "About you",
+  "workerStepServices": "Your work",
+  "workerStepWork": "Experience and price",
+  "workerStepArea": "Where you work",
+  "workerStepPhotos": "Photos",
+  "workerStepHours": "Working hours",
+  "workerName": "Name shown to customers",
+  "workerNameHelper": "Use the name on your ID",
+  "workerLocked": "This cannot be changed while we check your profile.",
+  "workerLanguages": "Languages you speak",
+  "workerLanguagesError": "Choose at least one language",
+  "workerWhatsapp": "WhatsApp number",
+  "workerWhatsappHelper": "Leave empty if you do not use WhatsApp",
+  "workerServicesTitle": "Choose up to {count} kinds of work",
+  "@workerServicesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workerServicesNote": "Tap your main work first.",
+  "workerMainService": "Main work",
+  "workerServicesLimit": "You can choose {count}. Remove one first.",
+  "@workerServicesLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workerServicesError": "Choose at least one",
+  "workerYears": "Years of experience",
+  "workerYearsError": "Write a number from 0 to 60",
+  "workerVisitCharge": "Visit charge (optional)",
+  "workerVisitChargeHelper": "What you take for coming to look",
+  "workerStartingPrice": "Work starts from",
+  "workerStartingPriceHelper": "Your smallest job. Leave empty to agree on the spot.",
+  "workerPriceError": "At most ₹10,000",
+  "workerPriceAsk": "Agree on the spot",
+  "workerAbout": "About your work (optional)",
+  "workerAboutHelper": "For example: house wiring, fan and motor repair",
+  "workerAboutError": "Do not write phone numbers or links here",
+  "workerHomeArea": "Your area",
+  "workerHomeAreaNote": "Customers see only the area, never your address.",
+  "workerRadius": "I go up to {km} km",
+  "@workerRadius": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "workerCoverage": "You will reach {count, plural, one{1 place} other{{count} places}}",
+  "@workerCoverage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workerDays": "Working days",
+  "workerFrom": "From",
+  "workerTo": "To",
+  "workerHoursError": "Choose at least one day, and an end after the start",
+  "dayMon": "Mon",
+  "dayTue": "Tue",
+  "dayWed": "Wed",
+  "dayThu": "Thu",
+  "dayFri": "Fri",
+  "daySat": "Sat",
+  "daySun": "Sun",
+  "photoSourceTitle": "Add a photo",
+  "photoCamera": "Take a photo",
+  "photoGallery": "Choose from phone",
+  "photoServiceTitle": "Which work does it show?",
+  "photoOwnTitle": "Your photo",
+  "photoOwnNote": "Face clearly visible, no sunglasses. Customers trust a real photo.",
+  "photoOwnAdd": "Add your photo",
+  "photoOwnChange": "Change photo",
+  "photoOwnError": "Your photo is needed",
+  "photoWorkTitle": "Photos of your work ({count} of {limit})",
+  "@photoWorkTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "photoWorkNote": "Add at least 2. They help you get work.",
+  "photoWork": "Photo of your work",
+  "photoWorkAdd": "Add a work photo",
+  "photoSending": "Sending the photo…",
+  "photoUnusable": "This picture cannot be used. Take a clear, larger photo.",
+  "photoPrivacy": "We remove the location from every photo.",
+  "photoDelete": "Delete photo",
+  "photoDeleteTitle": "Delete this photo?",
+  "photoDeleteBody": "Customers will no longer see it.",
+  "workerSubmitTitle": "Check and send",
+  "workerSubmitCheck": "Is everything correct?",
+  "workerSubmitNote": "This is how customers will see you.",
+  "workerMissing": "Still missing",
+  "workerSubmitMissing": "Complete the missing parts first.",
+  "workerSubmitPhone": "After approval, customers who sign in can see your phone number. We record who looked at it.",
+  "workerSubmitAgree": "My details are true and I agree to this",
+  "workerSubmitAgreeError": "Please agree to continue",
+  "workerSubmit": "Send for checking",
+  "workerDraftTitle": "Registration not finished",
+  "workerDraftBody": "Your details are saved. Continue whenever you like.",
+  "workerDraftReady": "Everything is filled in. Send it for checking.",
+  "workerSubmittedTitle": "We are checking your profile",
+  "workerSubmittedBody": "This takes about 2 working days. We may call you.",
+  "workerChangesTitle": "Please correct something",
+  "workerChangesBody": "Check your details and send them again.",
+  "workerApprovedTitle": "Your profile is approved",
+  "workerApprovedBody": "Keep your availability up to date.",
+  "workerRejectedTitle": "Your profile was not approved",
+  "workerRejectedBody": "You can apply again after 30 days.",
+  "workerBlockedTitle": "Your profile is on hold",
+  "workerPending": "Saved. Customers see the change after we have checked it.",
+  "workerExperience": "{years, plural, one{1 year} other{{years} years}}",
+  "@workerExperience": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "workerAvailability": "Are you free for work?",
+  "workerAvailable": "Free",
+  "workerBusy": "Busy today",
+  "workerOff": "Away",
+  "workerOffUntil": "When do you work again?",
+  "workerOffUntilDate": "Working again from {date}",
+  "@workerOffUntilDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "workerPause": "Hide my profile",
+  "workerPauseTitle": "Hide your profile?",
+  "workerPauseBody": "Customers cannot find you until you show it again. Nothing is deleted.",
+  "workerPaused": "Your profile is hidden.",
+  "workerResume": "Show my profile again"
 }

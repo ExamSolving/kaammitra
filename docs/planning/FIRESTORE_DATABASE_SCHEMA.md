@@ -177,6 +177,7 @@ erDiagram
 | `homeAreaId`, `homeAreaName` | string, map | Locality only, never the address |
 | `centroid` | geopoint | Centre of the locality, not the worker's home |
 | `radiusKm` | number | Limited by plan |
+| `photoCount` | number | Work photos, for the limit; Function |
 | `searchKeys` | array of string | `serviceId\|areaId`, at most 300; Function |
 | `featuredKeys` | array of string | `serviceId\|zoneId`; Function |
 | `availability` | string | `available`, `busy`, `off` |
@@ -237,6 +238,8 @@ erDiagram
 - **Filters:** experience, minimum rating and verified are applied on the phone to the loaded page in the pilot. "Nearest" sorts loaded results by distance. Add indexes only when lists are long enough to need them.
 - **Permissions:** anyone with a valid app can read a document where `isListed` is true. The worker and staff can read it in any state. Function writes.
 - **Security:** no phone, exact address, identity data or plan details. Queries must include `isListed == true` or the rules reject them.
+
+Agreement to be listed is stored as `users/{uid}/consents/worker_listing_1`.
 
 **Subcollections of `workers`**
 

@@ -13,4 +13,4 @@
 | The place on the phone and in the account are matched at login | A guest's choice is not lost, and a new phone knows the place |
 | Staff cannot open customers' addresses | They do not need them; a worker gets a copy after accepting (M11) |
 
-**Left for later:** the photo (M07, together with image processing), choosing an address for an enquiry (M11).
+**Left for later:** the photo of a customer, choosing an address for an enquiry (M11).

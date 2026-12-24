@@ -4,14 +4,14 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M06: customer profile and addresses |
+| `apps/mobile` | Flutter Android app | M07: worker registration and profile |
 | `apps/admin` | Next.js admin portal | M05: staff, services, localities, settings, audit log |
 | `apps/website` | Next.js public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M05: login, services, localities, staff and settings |
+| `functions` | Cloud Functions, the only backend | M07: login, services, localities, staff, settings, worker profiles |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |
-| `firebase` | Database and file rules; everything is closed | Started |
+| `firebase` | Database and file rules; closed unless a rule opens it | Started |
 | `docs/planning` | The ten planning documents | Done |
 
 ## First run
@@ -33,18 +33,19 @@ bash scripts/test_backend.sh          # check everything on this computer
 bash scripts/test_backend.sh --serve  # run a local backend with sample data
 ```
 
-This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use the local backend from the Android emulator, run `flutter run --dart-define=EMULATOR_HOST=10.0.2.2`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. A real phone uses the live project.
+This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use it in the app, run `bash scripts/run_app.sh`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. Without that script the app uses the live project.
 
 ## Everyday work (free, nothing is live)
 
 ```bash
 bash scripts/dev.sh           # local backend and admin portal; stop with Ctrl+C
 bash scripts/dev.sh --fresh   # the same, but start again with sample data
+bash scripts/dev.sh --stop    # stop one that is still running somewhere
 ```
 
 - Portal: http://localhost:3000, `super_admin@example.com` with the password `kaammitra-local`
 - Data and logins: http://127.0.0.1:4000
-- App, in a second Terminal window with the Android emulator running: `cd apps/mobile && flutter run --dart-define=EMULATOR_HOST=10.0.2.2`
+- App, in a second Terminal window: `bash scripts/run_app.sh`. It works with the Android emulator and with a real phone connected by USB
 
 What you enter is kept after Ctrl+C. The Firebase project can stay on the free Spark plan during development. `docs/GO_LIVE_CHECKLIST.md` lists what must be checked on the live project before the launch.
 

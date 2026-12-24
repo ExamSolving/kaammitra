@@ -86,6 +86,23 @@ void main() {
     expect(go(login, session: _signedIn()), AppRoutes.addresses);
     expect(go(AppRoutes.addresses, session: _signedIn()), isNull);
     expect(go(AppRoutes.customerProfile), isNull);
+    expect(
+      go(AppRoutes.workerSubmit, preferences: worker),
+      '/login?from=%2Fw%2Fprofile%2Fsubmit',
+    );
+    expect(go(AppRoutes.workerProfile, preferences: worker), isNull);
+    expect(go(AppRoutes.workerSubmit), AppRoutes.customerHome);
+  });
+
+  test('going back from the login never leads to the login again', () {
+    for (final (String? from, String target) in <(String?, String)>[
+      (AppRoutes.workerSubmit, AppRoutes.workerProfile),
+      (AppRoutes.addresses, AppRoutes.customerProfile),
+      ('/c/profile', '/c/profile'),
+      (null, AppRoutes.start),
+    ]) {
+      expect(AppRoutes.afterCancelledLogin(from), target);
+    }
   });
 
   test('after login the person returns to where they were', () {

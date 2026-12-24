@@ -1,7 +1,7 @@
 import { getApps, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onCall, type CallableFunction } from "firebase-functions/v2/https";
+import { onCall, type CallableFunction, type CallableOptions } from "firebase-functions/v2/https";
 import type { z } from "zod";
 import { AppError, toHttpsError } from "./errors.js";
 import { runSecureCall, type Dependencies, type SecureCallOptions } from "./secure_call.js";
@@ -31,8 +31,10 @@ function getDependencies(): Dependencies {
 /** The only way to publish a function that apps can call. */
 export function secureCallable<Schema extends z.ZodType>(
   options: SecureCallOptions<Schema>,
+  /** Only for functions that need more than the usual memory or time. */
+  runtime: Pick<CallableOptions, "memory" | "timeoutSeconds" | "concurrency"> = {},
 ): CallableFunction<unknown, Promise<Record<string, unknown>>> {
-  return onCall(async (request) => {
+  return onCall(runtime, async (request) => {
     const startedAt = Date.now();
     const auth = request.auth;
     try {

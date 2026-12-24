@@ -11,6 +11,7 @@ abstract interface class BackendClient {
     String name, {
     Map<String, Object?> payload,
     String? requestId,
+    Duration timeout,
   });
 }
 

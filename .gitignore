@@ -9,6 +9,7 @@ service-account*.json
 .firebase/
 *-debug.log
 firebase.local.json
+firebase.test.local.json
 .emulator_data/
 firebase-export-*/
 firebase/firestore.local.rules

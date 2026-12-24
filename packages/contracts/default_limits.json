@@ -24,7 +24,15 @@
     "per": "day"
   },
   "saveWorkerProfile": {
-    "max": 20,
+    "max": 40,
+    "per": "day"
+  },
+  "submitWorkerProfile": {
+    "max": 5,
+    "per": "day"
+  },
+  "setWorkerAvailability": {
+    "max": 30,
     "per": "day"
   },
   "previewPromotion": {

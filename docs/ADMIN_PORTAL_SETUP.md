@@ -31,7 +31,7 @@ These three values are not secret and may be committed.
 ## 4. Publish
 
 ```bash
-npx firebase-tools@15.40.0 deploy --only firestore,functions
+npx firebase-tools@15.40.0 deploy --only firestore,storage,functions
 bash scripts/deploy_admin.sh
 ```
 

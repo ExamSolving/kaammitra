@@ -30,8 +30,6 @@ abstract final class AppRoutes {
   static const String customerSaved = '/c/saved';
   static const String customerProfile = '/c/profile';
 
-  /// Pages about one's own data. Guests must sign in first.
-  static const String customerPrivatePrefix = '/c/profile/';
   static const String editName = '/c/profile/name';
   static const String addresses = '/c/profile/addresses';
   static const String newAddress = '/c/profile/addresses/new';
@@ -42,6 +40,26 @@ abstract final class AppRoutes {
   static const String workerJobs = '/w/jobs';
   static const String workerProfile = '/w/profile';
   static const String workerMore = '/w/more';
+  static String workerRegister(String step) => '/w/profile/register/$step';
+  static const String workerSubmit = '/w/profile/submit';
+  static String workerEdit(String section) => '/w/profile/edit/$section';
+
+  /// Pages about one's own data. Guests must sign in first.
+  static const Set<String> privatePrefixes = <String>{
+    '/c/profile/',
+    '/w/profile/',
+  };
+
+  /// Where to go when a guest does not want to sign in. A private page would
+  /// only lead back to the login, so its tab opens instead.
+  static String afterCancelledLogin(String? from) {
+    for (final String prefix in privatePrefixes) {
+      if (from != null && from.startsWith(prefix)) {
+        return prefix.substring(0, prefix.length - 1);
+      }
+    }
+    return from ?? start;
+  }
 
   /// Steps that only somebody who signed in can need.
   static const Set<String> accountSteps = <String>{welcome, consent, blocked};

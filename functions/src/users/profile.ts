@@ -15,15 +15,19 @@ const language = z.enum(["hi", "en"]);
 
 type Versions = z.output<typeof versions>;
 
+/**
+ * Letters of any script. Digits and links are refused, so nobody can put a
+ * phone number into a public name.
+ */
+export const personName = z
+  .string()
+  .trim()
+  .min(2)
+  .max(60)
+  .regex(/^[\p{L}\p{M}][\p{L}\p{M} .'\u200c\u200d-]*$/u);
+
 const bootstrapInput = z.strictObject({
-  // Letters of any script. Digits and links are refused, so nobody can put a
-  // phone number into a public name.
-  displayName: z
-    .string()
-    .trim()
-    .min(2)
-    .max(60)
-    .regex(/^[\p{L}\p{M}][\p{L}\p{M} .'\u200c\u200d-]*$/u),
+  displayName: personName,
   language,
   activeMode: z.enum(["customer", "worker"]),
   acceptedVersions: versions,

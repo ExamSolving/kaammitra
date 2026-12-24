@@ -76,7 +76,8 @@ String? resolveRedirect({
       if (AppRoutes.accountSteps.contains(location)) {
         return home;
       }
-      if (location.startsWith(AppRoutes.customerPrivatePrefix) && !isWorker) {
+      final bool isPrivate = AppRoutes.privatePrefixes.any(location.startsWith);
+      if (isPrivate && location.startsWith(modePrefix)) {
         return AppRoutes.withReturn(AppRoutes.login, location);
       }
     case SessionLoading() || SessionProblem():
