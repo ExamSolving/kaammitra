@@ -332,6 +332,54 @@ describe("workers", () => {
   });
 });
 
+describe("saved workers", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "workers/listed"), { isListed: true });
+      await setDoc(doc(db, "workers/hidden"), { isListed: false });
+      await setDoc(doc(db, "worker_contacts/anita_listed_2027-01-15"), { customerId: "anita" });
+    }),
+  );
+  const saved = () => ({
+    workerName: "Ramesh",
+    serviceId: "plumber",
+    addedAt: serverTimestamp(),
+    schemaVersion: 1,
+  });
+
+  it("belong to the customer alone", async () => {
+    const mine = doc(as("anita"), "users/anita/favourites/listed");
+    await assertSucceeds(setDoc(mine, saved()));
+    await assertSucceeds(getDocs(collection(as("anita"), "users/anita/favourites")));
+    await assertFails(getDoc(doc(as("other"), "users/anita/favourites/listed")));
+    await assertFails(getDoc(doc(asStaff("super_admin"), "users/anita/favourites/listed")));
+    await assertSucceeds(deleteDoc(mine));
+  });
+
+  it("refuses hidden workers, extra fields and blocked accounts", async () => {
+    await assertFails(setDoc(doc(as("anita"), "users/anita/favourites/hidden"), saved()));
+    await assertFails(
+      setDoc(doc(as("anita"), "users/anita/favourites/listed"), { ...saved(), phone: "+919800000002" }),
+    );
+    await assertFails(setDoc(doc(as("blocked"), "users/blocked/favourites/listed"), saved()));
+  });
+
+  it("never shows who contacted whom", async () => {
+    const path = "worker_contacts/anita_listed_2027-01-15";
+    await assertFails(getDoc(doc(as("anita"), path)));
+    await assertFails(getDoc(doc(as("listed"), path)));
+    await assertFails(getDoc(doc(guest(), path)));
+  });
+
+  it("lets a guest search, but only among listed workers", async () => {
+    const byKey = where("searchKeys", "array-contains", "plumber|town");
+    const all = collection(guest(), "workers");
+    await assertSucceeds(getDocs(query(all, byKey, where("isListed", "==", true))));
+    await assertFails(getDocs(query(all, byKey)));
+  });
+});
+
 describe("work of staff on workers", () => {
   const phone = "+919800000003";
   const byPhone = (uid: string, number: string) =>

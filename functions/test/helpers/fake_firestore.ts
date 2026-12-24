@@ -37,6 +37,20 @@ export class FakeFirestore {
       doc: () => this.doc(`${name}/auto${++this.nextId}`),
       where: (field: string, _is: "==", value: unknown) => ({
         limit: (max: number): FakeQuery => ({ name, field, value, max }),
+        select: () => ({
+          get: async () => ({
+            docs: [...this.docs]
+              .filter(([path, data]) => /^[^/]+\/[^/]+$/.test(path) && path.startsWith(`${name}/`) && data[field] === value)
+              .map(([path]) => ({ id: path.split("/")[1] })),
+          }),
+        }),
+        where: (second: string, _same: "==", other: unknown) => ({
+          get: async () => ({
+            docs: [...this.docs]
+              .filter(([path, data]) => path.startsWith(`${name}/`) && data[field] === value && data[second] === other)
+              .map(([path, data]) => ({ id: path.split("/")[1], data: () => data })),
+          }),
+        }),
       }),
     };
   }

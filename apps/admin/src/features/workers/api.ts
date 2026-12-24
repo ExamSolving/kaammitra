@@ -169,6 +169,10 @@ function toWorker(
     radiusKm: data["radiusKm"] ?? null,
     workingHours: data["workingHours"] ?? {},
     isListed: data["isListed"] === true,
+    // One key "any|place" for each place, see functions/src/workers/worker_listing.ts.
+    reachedAreaIds: ((data["searchKeys"] ?? []) as string[])
+      .filter((key) => key.startsWith("any|"))
+      .map((key) => key.slice(4)),
     phone: contact["phone"] ?? null,
     whatsappPhone: contact["whatsappPhone"] ?? null,
     reasonCode: status["statusReasonCode"] ?? null,

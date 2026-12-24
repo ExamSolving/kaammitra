@@ -191,6 +191,8 @@ export const en = {
     askPrice: "Agreed on the spot",
     about: "About the work",
     radius: "Goes up to",
+    foundIn: "Customers find them in",
+    foundNowhere: "Nowhere yet. Reload the page in a moment.",
     hours: "Working hours",
     days: { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" } as Record<string, string>,
     photo: "Photo of the worker",

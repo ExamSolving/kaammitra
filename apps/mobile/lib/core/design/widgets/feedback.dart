@@ -42,6 +42,30 @@ Future<bool> showConfirmDialog(
   return confirmed ?? false;
 }
 
+/// Explains something in a few sentences.
+Future<void> showInfoDialog(
+  BuildContext context, {
+  required String title,
+  required String body,
+}) => showDialog<void>(
+  context: context,
+  builder: (BuildContext context) => AlertDialog(
+    backgroundColor: AppColors.surface,
+    title: Text(title, style: Theme.of(context).textTheme.titleLarge),
+    content: SingleChildScrollView(
+      child: Text(body, style: Theme.of(context).textTheme.bodyLarge),
+    ),
+    actions: <Widget>[
+      AppButton(
+        label: AppLocalizations.of(context).actionClose,
+        kind: AppButtonKind.text,
+        isExpanded: false,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    ],
+  ),
+);
+
 class SheetOption<T> {
   const SheetOption({required this.value, required this.label, this.icon});
 

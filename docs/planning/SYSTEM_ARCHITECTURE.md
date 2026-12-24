@@ -125,6 +125,7 @@ This is the complete list. Other documents refer to these names.
 | `claimAssistedDraft` | Callable | The login with this number takes it over as a draft | M08 |
 | `getWorkerContact` | Callable | Returns the phone number and records the contact | M09 |
 | `syncWorkerListing` | Firestore trigger | Rebuilds search keys and listing state | M09 |
+| `syncAfterAreaChange` | Firestore trigger | Updates the search keys when a place is added, moved or closed | M09 |
 | `refreshRankScores` | Scheduled, nightly | Recalculates ranking | M09 |
 | `createEnquiry` | Callable | Validates, checks duplicates, notifies | M11 |
 | `respondToEnquiry` | Callable | Accept or decline; creates the booking | M11 |
@@ -173,7 +174,7 @@ This is the complete list. Other documents refer to these names.
 Firestore cannot combine two "array contains" filters in one query. Each worker document therefore holds combined keys in the form `serviceId|areaId`. A customer looking for a plumber in one locality needs a single filter, sorted by rank and paged 20 at a time.
 
 - A **locality** is a planning unit such as a ward group, bazaar or village cluster, not every hamlet. Village names are stored as aliases that point to a locality.
-- When a worker chooses a radius, the backend works out the localities covered and writes the keys. The cap is 60 localities and 5 services, so at most 300 keys.
+- When a worker chooses a radius, the backend works out the localities covered and writes the keys. The cap is 60 localities and 5 services, plus one key `any|area` for each locality, so at most 360 keys.
 - Distance shown to customers is calculated on the phone from map points.
 - Text search runs on the phone against a cached catalogue of services, common problems and local words such as "motor", "nal" and "wiring".
 

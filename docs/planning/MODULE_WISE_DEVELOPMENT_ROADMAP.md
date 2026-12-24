@@ -232,9 +232,9 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Purpose | Help a customer find and contact a suitable worker. |
 | Screens | Customer home, search, results, filters, worker profile, gallery, saved workers |
 | Features | Guest browsing, ranking, sorting, filters, distance, call, WhatsApp, favourites |
-| App files and folders | `features/customer_home/`, `features/discovery/`, `features/customer_profile/saved/` |
+| App files and folders | `features/customer_home/`, `features/discovery/` (also saved workers) |
 | Firebase collections | `workers`, `workers/portfolio`, `services`, `service_areas`, `users/favourites` |
-| Cloud Functions | `syncWorkerListing`, `getWorkerContact`, `refreshRankScores` |
+| Cloud Functions | `syncWorkerListing`, `syncAfterAreaChange`, `getWorkerContact`, `refreshRankScores` |
 | Depends on | M04, M06, M08; decision D7 |
 | Tests | Correct locality results; unlisted workers hidden; paging; contact limit; reads per session; guest returns after login |
 | Definition of done | A guest finds a listed worker in 3 taps from home and no phone number is in public data |

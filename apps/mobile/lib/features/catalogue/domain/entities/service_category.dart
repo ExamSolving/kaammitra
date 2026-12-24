@@ -8,6 +8,7 @@ class ServiceCategory {
     required this.keywords,
     required this.sortOrder,
     required this.isActive,
+    this.commonProblems = const <LocalizedText>[],
   });
 
   final String id;
@@ -16,4 +17,14 @@ class ServiceCategory {
   final List<String> keywords;
   final int sortOrder;
   final bool isActive;
+
+  /// For example "fan not working". Customers can search for them.
+  final List<LocalizedText> commonProblems;
+
+  Iterable<String> get searchTexts => <String>[
+    ...name.values.values,
+    ...keywords,
+    for (final LocalizedText problem in commonProblems)
+      ...problem.values.values,
+  ];
 }

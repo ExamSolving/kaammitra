@@ -105,6 +105,14 @@ void main() {
     }
   });
 
+  test('after login a customer is back at the same worker', () {
+    final String page = AppRoutes.resultWorker('plumber', 'ramesh');
+    final String login = AppRoutes.withReturn(AppRoutes.login, page);
+    expect(go(page), isNull);
+    expect(go(login, session: _signedIn()), page);
+    expect(AppRoutes.afterCancelledLogin(page), page);
+  });
+
   test('after login the person returns to where they were', () {
     expect(
       go('/login?from=%2Fc%2Fprofile', session: _signedIn()),

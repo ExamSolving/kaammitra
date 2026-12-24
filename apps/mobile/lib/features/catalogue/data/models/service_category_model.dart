@@ -13,6 +13,7 @@ abstract final class ServiceCategoryModel {
     final Object? iconKey = source['iconKey'];
     final Object? keywords = source['keywords'];
     final Object? sortOrder = source['sortOrder'];
+    final Object? problems = source['commonProblems'];
     return ServiceCategory(
       id: id,
       name: LocalizedText.fromMap(name),
@@ -22,6 +23,12 @@ abstract final class ServiceCategoryModel {
           : const <String>[],
       sortOrder: sortOrder is num ? sortOrder.toInt() : 0,
       isActive: source['isActive'] == true,
+      commonProblems: problems is List<Object?>
+          ? problems
+                .whereType<Map<Object?, Object?>>()
+                .map(LocalizedText.fromMap)
+                .toList(growable: false)
+          : const <LocalizedText>[],
     );
   }
 }

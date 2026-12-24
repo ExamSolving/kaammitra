@@ -6,6 +6,7 @@ import { GeoPoint, getFirestore, type Firestore } from "firebase-admin/firestore
 import { geohash } from "../catalogue/geohash.js";
 import { DEFAULT_LIMITS } from "../core/settings.js";
 import { prepareQueue } from "../workers/review_queue.js";
+import { syncAllWorkers } from "../workers/worker_listing.js";
 
 /** Staff logins for the local emulator only. They exist nowhere else. */
 const LOCAL_PASSWORD = "kaammitra-local";
@@ -43,6 +44,8 @@ async function seed(): Promise<void> {
   const db = getFirestore();
   if ((await db.doc("app_config/public").get()).exists) {
     await fillReviewQueue(db);
+    // Local workers that were approved before module M09 existed.
+    await syncAllWorkers(db, new Date());
     console.log("Your earlier local data is loaded. Add --fresh to start again.");
     return;
   }

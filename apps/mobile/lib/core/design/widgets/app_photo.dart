@@ -10,12 +10,14 @@ class AppPhoto extends ConsumerWidget {
     required this.path,
     required this.semanticLabel,
     this.icon = Icons.image_outlined,
+    this.fit = BoxFit.cover,
     super.key,
   });
 
   final String? path;
   final String semanticLabel;
   final IconData icon;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +33,7 @@ class AppPhoto extends ConsumerWidget {
     }
     return Image.network(
       ref.watch(photoUrlProvider)(path),
-      fit: BoxFit.cover,
+      fit: fit,
       semanticLabel: semanticLabel,
       errorBuilder: (BuildContext context, Object error, StackTrace? stack) =>
           placeholder,

@@ -14,8 +14,10 @@ import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
+import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
 import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
@@ -29,6 +31,9 @@ import 'package:kaammitra_mobile/features/catalogue/data/data_sources/firestore_
 import 'package:kaammitra_mobile/features/catalogue/data/repositories/catalogue_repository_impl.dart';
 import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
 import 'package:kaammitra_mobile/features/customer_profile/data/repositories/firestore_address_repository.dart';
+import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
+import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_discovery_repository.dart';
+import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_saved_worker_repository.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/data/bundled_legal_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
@@ -91,6 +96,16 @@ Future<void> bootstrap() async {
             ref.watch(backendClientProvider),
           ),
         ),
+        discoveryRepositoryProvider.overrideWith(
+          (ref) => FirestoreDiscoveryRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
+          ),
+        ),
+        savedWorkerRepositoryProvider.overrideWith(
+          (ref) => FirestoreSavedWorkerRepository(FirebaseFirestore.instance),
+        ),
+        linkOpenerProvider.overrideWithValue(const DeviceLinkOpener()),
         addressRepositoryProvider.overrideWith(
           (ref) => FirestoreAddressRepository(FirebaseFirestore.instance),
         ),

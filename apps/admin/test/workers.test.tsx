@@ -51,6 +51,7 @@ const worker: Worker = {
   radiusKm: 5,
   workingHours: {},
   isListed: false,
+  reachedAreaIds: [],
   phone: "+919800000002",
   whatsappPhone: null,
   reasonCode: null,

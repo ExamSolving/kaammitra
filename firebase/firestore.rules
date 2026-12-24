@@ -151,6 +151,23 @@ service cloud.firestore {
           && isAddress(request.resource.data);
       }
 
+      // Saved workers. The name stays readable when the worker is not listed
+      // any more.
+      match /favourites/{workerId} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['workerName', 'serviceId', 'addedAt', 'schemaVersion'])
+          && request.resource.data.workerName is string
+          && request.resource.data.workerName.size() >= 1
+          && request.resource.data.workerName.size() <= 60
+          && request.resource.data.serviceId is string
+          && request.resource.data.serviceId.size() <= 41
+          && request.resource.data.addedAt == request.time
+          && request.resource.data.schemaVersion == 1
+          && get(/databases/$(database)/documents/users/$(uid)).data.accountStatus == 'active'
+          && get(/databases/$(database)/documents/workers/$(workerId)).data.isListed == true;
+      }
+
       match /consents/{consentId} {
         allow read: if isOwner(uid);
       }

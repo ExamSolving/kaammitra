@@ -4,10 +4,10 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M08: worker registration, checking and appeals |
+| `apps/mobile` | Flutter Android app | M09: customers find, save and contact workers |
 | `apps/admin` | Next.js admin portal | M08: worker checks, staff, services, localities, settings, audit log |
 | `apps/website` | Next.js public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M08: login, services, localities, staff, settings, worker profiles and checks |
+| `functions` | Cloud Functions, the only backend | M09: login, services, localities, staff, settings, worker profiles, checks, search |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |
@@ -47,7 +47,7 @@ bash scripts/dev.sh --stop    # stop one that is still running somewhere
 - Data and logins: http://127.0.0.1:4000
 - App, in a second Terminal window: `bash scripts/run_app.sh`. It works with the Android emulator and with a real phone connected by USB
 
-What you enter is kept after Ctrl+C. The Firebase project can stay on the free Spark plan during development. `docs/GO_LIVE_CHECKLIST.md` lists what must be checked on the live project before the launch.
+What you enter is saved every two minutes and at Ctrl+C. The Firebase project can stay on the free Spark plan during development. `docs/GO_LIVE_CHECKLIST.md` lists what must be checked on the live project before the launch.
 
 ## Admin portal
 

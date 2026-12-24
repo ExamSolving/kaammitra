@@ -10,12 +10,10 @@ import 'package:kaammitra_mobile/features/catalogue/domain/repositories/catalogu
 /// Starts with the lists inside the app and replaces items that staff changed.
 class CatalogueRepositoryImpl implements CatalogueRepository {
   const CatalogueRepositoryImpl({
-    required CatalogueDataSource bundled,
-    required CatalogueDataSource remote,
-    required ErrorReporter reporter,
-  }) : _bundled = bundled,
-       _remote = remote,
-       _reporter = reporter;
+    required this._bundled,
+    required this._remote,
+    required this._reporter,
+  });
 
   final CatalogueDataSource _bundled;
   final CatalogueDataSource _remote;

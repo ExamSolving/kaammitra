@@ -111,6 +111,11 @@ function Content({ worker }: { worker: Worker }) {
             {worker.languages.map((code) => text.languageNames[code] ?? code).join(", ") || "–"}
           </Fact>
           <Fact label={text.radius}>{worker.radiusKm === null ? "–" : text.km(worker.radiusKm)}</Fact>
+          {worker.isListed && (
+            <Fact label={text.foundIn}>
+              {worker.reachedAreaIds.map(names.placeName).join(", ") || text.foundNowhere}
+            </Fact>
+          )}
           <Fact label={text.hours}>
             {Object.entries(text.days)
               .filter(([day]) => worker.workingHours[day])

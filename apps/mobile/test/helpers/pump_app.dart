@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
@@ -10,6 +11,7 @@ import 'package:kaammitra_mobile/features/catalogue/application/catalogue_provid
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
+import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +28,9 @@ Future<void> pumpApp(
   FakeAddressRepository? addresses,
   FakeWorkerRepository? workers,
   FakePhotoPicker? photos,
+  FakeDiscoveryRepository? discovery,
+  FakeSavedWorkerRepository? saved,
+  FakeLinkOpener? links,
   LocationService location = const FakeLocationService(),
 }) async {
   // Size of a small, common Android phone.
@@ -48,6 +53,13 @@ Future<void> pumpApp(
         photoUrlProvider.overrideWithValue(
           (String path) => 'https://example.com/$path',
         ),
+        discoveryRepositoryProvider.overrideWithValue(
+          discovery ?? FakeDiscoveryRepository(),
+        ),
+        savedWorkerRepositoryProvider.overrideWithValue(
+          saved ?? FakeSavedWorkerRepository(),
+        ),
+        linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
         photoPickerProvider.overrideWithValue(photos ?? FakePhotoPicker()),
         workerRepositoryProvider.overrideWithValue(
           workers ?? FakeWorkerRepository(),

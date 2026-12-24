@@ -26,6 +26,16 @@ abstract final class AppRoutes {
 
   static const String customerPrefix = '/c/';
   static const String customerHome = '/c/home';
+  static String results(String serviceId) => Uri(
+    path: '/c/home/search',
+    queryParameters: <String, String>{'service': serviceId},
+  ).toString();
+  static String resultWorker(String serviceId, String workerId) => Uri(
+    path: '/c/home/search/worker/$workerId',
+    queryParameters: <String, String>{'service': serviceId},
+  ).toString();
+  static String homeWorker(String workerId) => '/c/home/worker/$workerId';
+  static String savedWorker(String workerId) => '/c/saved/worker/$workerId';
   static const String customerJobs = '/c/jobs';
   static const String customerSaved = '/c/saved';
   static const String customerProfile = '/c/profile';

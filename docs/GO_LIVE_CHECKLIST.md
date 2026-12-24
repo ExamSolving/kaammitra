@@ -17,6 +17,8 @@ npx firebase-tools@15.40.0 deploy --only firestore,storage,functions
 bash scripts/deploy_admin.sh
 ```
 
+The first deploy with database triggers can stop with a permission message about Eventarc. Wait five minutes and run it again.
+
 - [ ] `functions:artifacts:setpolicy --location asia-south1 --days 1` was run once, so old deploy files do not cost money
 - [ ] `docs/ADMIN_PORTAL_SETUP.md` is finished
 
@@ -37,6 +39,10 @@ bash scripts/deploy_admin.sh
 | [ ] Portal: every filter of "All workers" and the search by phone number work | M08 | The emulator needs no indexes |
 | [ ] The pictures of a suspended worker cannot be opened by an old link, and return after the suspension | M08 | Phones and Google keep copies for a while |
 | [ ] Two real workers were checked in person with the list in the portal, one of them with a prepared profile | M08 | Tests the work, not the program |
+| [ ] Search finds an approved worker within a minute, and a suspended one disappears | M09 | The live project needs the index and the trigger |
+| [ ] `refreshRankScores` ran at night (Firebase console > Functions > Logs) | M09 | Nothing runs on a schedule locally |
+| [ ] "Call" and "WhatsApp" open the right app on three phone brands, also without WhatsApp | M09 | Needs real phones |
+| [ ] A search takes less than 2 seconds on mobile data in Padrauna | M09 | The local connection is fast |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |
@@ -46,6 +52,6 @@ bash scripts/deploy_admin.sh
 ## 4. Before inviting people
 
 - [ ] The locality list was checked by someone from Padrauna
-- [ ] A lawyer approved the privacy notice and terms
+- [ ] A lawyer approved the privacy notice and terms. Mention that a worker sees the number of a customer who calls or writes on WhatsApp
 - [ ] A native speaker checked the Hindi text
 - [ ] A backup was restored into a test database once

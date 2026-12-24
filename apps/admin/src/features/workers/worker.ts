@@ -41,6 +41,8 @@ export interface Worker extends WorkerRow {
   radiusKm: number | null;
   workingHours: Record<string, [string, string]>;
   isListed: boolean;
+  /** Places where customers find this worker. */
+  reachedAreaIds: string[];
   phone: string | null;
   whatsappPhone: string | null;
   reasonCode: string | null;

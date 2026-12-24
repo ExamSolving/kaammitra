@@ -6,30 +6,35 @@ import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_cate
 import 'package:material_ui/material_ui.dart';
 
 class ServiceTile extends StatelessWidget {
-  const ServiceTile({required this.service, super.key});
+  const ServiceTile({required this.service, required this.onTap, super.key});
 
   final ServiceCategory service;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final String language = Localizations.localeOf(context).languageCode;
-    return AppCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.md,
-      ),
-      child: Column(
-        children: <Widget>[
-          IconBadge(icon: _iconFor(service.iconKey)),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            service.name.resolve(language),
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.labelLarge?.copyWith(color: AppColors.ink),
-          ),
-        ],
+    return Semantics(
+      button: true,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.md,
+        ),
+        child: Column(
+          children: <Widget>[
+            IconBadge(icon: _iconFor(service.iconKey)),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              service.name.resolve(language),
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.labelLarge?.copyWith(color: AppColors.ink),
+            ),
+          ],
+        ),
       ),
     );
   }

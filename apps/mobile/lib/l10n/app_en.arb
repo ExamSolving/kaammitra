@@ -384,5 +384,118 @@
   "reasonComplaint": "A customer complained",
   "reasonNoShow": "You did not come to agreed jobs",
   "reasonUnsafe": "Unsafe behaviour was reported",
-  "reasonFakeDetails": "Some details are not true"
+  "reasonFakeDetails": "Some details are not true",
+  "findNearby": "Workers in your area",
+  "findHere": "In your area",
+  "findPriceFrom": "From {price}",
+  "@findPriceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "findAvailable": "Available",
+  "findAwayUntil": "Away until {date}",
+  "@findAwayUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "findSort": "Sort by",
+  "findSortRecommended": "Recommended",
+  "findSortNearest": "Nearest",
+  "findSortRating": "Best rated",
+  "findSortPrice": "Lowest price",
+  "findExperienced": "{years}+ years",
+  "@findExperienced": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "findWellRated": "4 stars and more",
+  "findChooseArea": "Choose your area to see the workers who come to you.",
+  "findNone": "No worker for “{service}” here yet. Try a nearby area.",
+  "@findNone": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "findOtherArea": "Choose another area",
+  "findNoneFiltered": "No worker fits these filters.",
+  "findClearFilters": "Clear filters",
+  "findMore": "Show more",
+  "findEnd": "These are all workers for now.",
+  "findWorkerGone": "This worker is not available at the moment.",
+  "findPrices": "Prices",
+  "findPriceNote": "Estimate. Agree on the final price before work begins.",
+  "findVisitCharge": "Visit charge",
+  "findAbout": "About the worker",
+  "findExperience": "Experience",
+  "findLanguages": "Languages",
+  "findReach": "Travels",
+  "findReachKm": "Up to {km} km",
+  "@findReachKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "findResponse": "Answers enquiries",
+  "findResponseRate": "{percent}% of the time",
+  "@findResponseRate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "findPhotos": "Photos of the work",
+  "photoCounter": "{index} of {count}",
+  "@photoCounter": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactCall": "Call",
+  "contactWhatsapp": "WhatsApp",
+  "contactNote": "The worker will see your number.",
+  "contactOwn": "This is how customers see you.",
+  "contactMessage": "Hello, I found you on KaamMitra. I need help with: {service}. Are you free?",
+  "@contactMessage": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNotOpened": "No app could be opened. The number is {phone}.",
+  "@contactNotOpened": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "contactLimit": "You have contacted many workers today. Please try again tomorrow.",
+  "savedAdd": "Save worker",
+  "savedRemove": "Remove from saved",
+  "savedAdded": "Saved. You find this worker under “Saved”.",
+  "savedRemoved": "Removed from saved",
+  "savedEmpty": "Save workers you like, and find them here again.",
+  "savedGuest": "Sign in to save workers and find them again.",
+  "verifiedTitle": "What “Verified” means",
+  "verifiedBody": "Our team spoke to this worker, saw an identity document and checked the place of work. We cannot promise the quality of the work. Agree on the work and the price before it begins."
 }

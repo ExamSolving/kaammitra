@@ -29,7 +29,7 @@
 | `reviews` | – | R1 |
 | `reports` | – | R1 |
 | `support_tickets` | `messages` | R1 |
-| `worker_reviews`, `assisted_drafts` | – | R1 |
+| `worker_reviews`, `assisted_drafts`, `worker_contacts` | – | R1 |
 | `admin_users` | – | R1 |
 | `audit_logs` | – | R1 |
 | `app_config` | – | R1 |
@@ -125,7 +125,7 @@ erDiagram
 | Path | ID | Fields | Access |
 |---|---|---|---|
 | `addresses/{id}` | `1` to `5`; the fixed IDs are the limit | `label` (`home`, `work`, `other`), `line1`, `landmark`, `areaId`, `pincode`, `geo` (geopoint or null) | Owner reads and writes. Staff cannot browse addresses |
-| `favourites/{workerId}` | worker ID, prevents duplicates | `workerName`, `serviceId`, `addedAt` | Owner reads, creates, deletes |
+| `favourites/{workerId}` | worker ID, prevents duplicates | `workerName`, `serviceId`, `addedAt`; only listed workers can be added | Owner reads, creates, deletes |
 | `devices/{installationId}` | Firebase installation ID | `fcmToken`, `platform`, `appVersion`, `lastSeenAt` | Owner writes. Functions read. Removed after 60 inactive days |
 | `consents/{noticeId_version}` | fixed | `noticeId`, `version`, `language`, `acceptedAt`, `withdrawnAt`, `isAdult` | Owner reads. Function writes |
 | `blocks/{otherUid}` | other user's ID | `createdAt`, `source` | Owner reads. Function writes |
@@ -179,7 +179,8 @@ erDiagram
 | `centroid` | geopoint | Centre of the locality, not the worker's home |
 | `radiusKm` | number | Limited by plan |
 | `photoCount` | number | Work photos, for the limit; Function |
-| `searchKeys` | array of string | `serviceId\|areaId`, at most 300; Function |
+| `hasWhatsapp` | boolean | Whether the worker uses WhatsApp, never the number; Function |
+| `searchKeys` | array of string | `serviceId\|areaId` and `any\|areaId`, at most 360; only for listed workers; Function |
 | `featuredKeys` | array of string | `serviceId\|zoneId`; Function |
 | `availability` | string | `available`, `busy`, `off` |
 | `availableFrom` | timestamp or null | |
@@ -231,11 +232,9 @@ erDiagram
 - **Relationships:** `users` (same ID), `services`, `service_areas`, `reviews`, `subscriptions`.
 - **Indexes:**
   1. `searchKeys` array-contains, `isListed`, `rankScore` descending
-  2. `searchKeys` array-contains, `isListed`, `ratingAvg` descending, `ratingCount` descending
-  3. `searchKeys` array-contains, `isListed`, `startingPricePaise` ascending
-  4. `searchKeys` array-contains, `isListed`, `availability`, `rankScore` descending
-  5. `featuredKeys` array-contains, `isListed`, `rankScore` descending
-  6. Admin: `verificationStatus` + `createdAt`; `accountStatus` + `createdAt`; `private.phone` across all workers
+  2. Other orders and filters work on the phone (decision 0009)
+  3. `featuredKeys` array-contains, `isListed`, `rankScore` descending
+  4. Admin: `verificationStatus` + `createdAt`; `accountStatus` + `createdAt`; `private.phone` across all workers
 - **Filters:** experience, minimum rating and verified are applied on the phone to the loaded page in the pilot. "Nearest" sorts loaded results by distance. Add indexes only when lists are long enough to need them.
 - **Permissions:** anyone with a valid app can read a document where `isListed` is true. The worker and staff can read it in any state. Function writes.
 - **Security:** no phone, exact address, identity data or plan details. Queries must include `isListed == true` or the rules reject them.
@@ -245,6 +244,7 @@ erDiagram
 | Collection | Fields | Access |
 |---|---|---|
 | `worker_reviews/{uid}` | `kind` (`new`, `changes`, `appeal`), `displayName`, `serviceIds`, `homeAreaId`, `zoneId`, `since` | Staff read. Function writes |
+| `worker_contacts/{customerId}_{workerId}_{day}` | `customerId`, `workerId`, `homeAreaId`, `channels`, `count`, `expireAt` (1 year) | Nobody. Function writes |
 | `assisted_drafts/{phone}` | The fields of a profile, `phone`, `whatsappPhone`, `createdBy`, `expireAt` (30 days) | Staff read; the login with exactly this number reads its own. Function writes |
 
 Agreement to be listed is stored as `users/{uid}/consents/worker_listing_1`.

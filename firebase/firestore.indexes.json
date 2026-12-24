@@ -4,13 +4,15 @@
     { "collectionGroup": "audit_logs", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "targetId", "order": "ASCENDING" }, { "fieldPath": "at", "order": "DESCENDING" }] },
     { "collectionGroup": "audit_logs", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "action", "order": "ASCENDING" }, { "fieldPath": "at", "order": "DESCENDING" }] },
     { "collectionGroup": "workers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "verificationStatus", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
-    { "collectionGroup": "workers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "accountStatus", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] }
+    { "collectionGroup": "workers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "accountStatus", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "workers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "searchKeys", "arrayConfig": "CONTAINS" }, { "fieldPath": "isListed", "order": "ASCENDING" }, { "fieldPath": "rankScore", "order": "DESCENDING" }] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "rate_limits", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "request_keys", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "notifications", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "assisted_drafts", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "worker_contacts", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "private", "fieldPath": "phone", "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] }
   ]
 }

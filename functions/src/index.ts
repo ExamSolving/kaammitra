@@ -31,6 +31,14 @@ export { setWorkerAccountStatus } from "./workers/set_worker_account_status.js";
 export { requestReinstatement } from "./workers/request_reinstatement.js";
 export { claimAssistedDraft, createAssistedDraft } from "./workers/assisted_drafts.js";
 
+// M09: search and contact
+export { getWorkerContact } from "./workers/get_worker_contact.js";
+export {
+  refreshRankScores,
+  syncAfterAreaChange,
+  syncWorkerListing,
+} from "./workers/listing_triggers.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

@@ -60,7 +60,7 @@ if [[ "${1:-}" == "--serve" ]]; then
   # rules skips that one check. Both files are written again at every start.
   sed "s/return 'sign_in_second_factor' in .*/return true;/" firebase/firestore.rules > firebase/firestore.local.rules
   sed 's#firebase/firestore.rules#firebase/firestore.local.rules#' firebase.json > firebase.local.json
-  # What you enter is saved here when you stop with Ctrl+C.
+  # What you enter is saved here every two minutes and at Ctrl+C.
   DATA=".emulator_data"
   # Left behind when Ctrl+C is pressed twice while saving.
   rm -rf firebase-export-*
@@ -75,7 +75,7 @@ if [[ "${1:-}" == "--serve" ]]; then
   npx --yes "$FIREBASE_TOOLS" emulators:exec --config firebase.local.json --ui --project "$SERVE_PROJECT" \
     --only auth,firestore,functions,storage \
     ${IMPORT[@]+"${IMPORT[@]}"} --export-on-exit "$DATA" \
-    'npm --prefix functions run seed && echo "Ready. Login codes appear here and at http://127.0.0.1:4000/auth" && sleep 86400'
+    'trap "" INT TERM HUP; npm --prefix functions run seed && echo "Ready. Login codes appear here and at http://127.0.0.1:4000/auth" && bash scripts/keep_data.sh .emulator_data'
 else
   step "Emulator tests"
   # Own ports, so the tests also run while scripts/dev.sh is open.

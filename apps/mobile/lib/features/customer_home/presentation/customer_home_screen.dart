@@ -9,16 +9,27 @@ import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/utils/text_search.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
+import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/area_bar.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/service_tile.dart';
+import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
+import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomerHomeScreen extends ConsumerStatefulWidget {
-  const CustomerHomeScreen({required this.onChooseArea, super.key});
+  const CustomerHomeScreen({
+    required this.onChooseArea,
+    required this.onOpenService,
+    required this.onOpenWorker,
+    super.key,
+  });
 
   final VoidCallback onChooseArea;
+  final ValueChanged<String> onOpenService;
+  final ValueChanged<String> onOpenWorker;
 
   @override
   ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
@@ -26,6 +37,20 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
 
 class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   String _query = '';
+
+  /// This page stays open in the background, so the list needs a way to
+  /// become new.
+  Future<void> _refresh() async {
+    final String? areaId = ref.read(selectedAreaProvider)?.id;
+    if (areaId == null) {
+      return;
+    }
+    try {
+      await ref.refresh(nearbyWorkersProvider(areaId).future);
+    } on Object {
+      // The earlier list stays.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,50 +62,56 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
     return Scaffold(
       appBar: const BrandAppBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            AreaBar(onTap: widget.onChooseArea),
-            const SizedBox(height: AppSpacing.screen),
-            BrandHero(title: l10n.homeHeroTitle, body: l10n.tagline),
-            const SizedBox(height: AppSpacing.xl),
-            Text(l10n.homeServicesTitle, style: text.titleLarge),
-            const SizedBox(height: AppSpacing.md),
-            AppTextField(
-              label: l10n.serviceSearchLabel,
-              hint: l10n.serviceSearchHint,
-              onChanged: (String value) => setState(() => _query = value),
-            ),
-            const SizedBox(height: AppSpacing.screen),
-            services.when(
-              skipLoadingOnReload: true,
-              loading: () => const SkeletonGroup(
-                child: _TileGrid(
-                  tiles: <Widget>[
-                    Skeleton(height: _tileHeight),
-                    Skeleton(height: _tileHeight),
-                    Skeleton(height: _tileHeight),
-                    Skeleton(height: _tileHeight),
-                    Skeleton(height: _tileHeight),
-                  ],
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: SingleChildScrollView(
+          // Pulling down also works when everything fits on the screen.
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.screen),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              AreaBar(onTap: widget.onChooseArea),
+              const SizedBox(height: AppSpacing.screen),
+              BrandHero(title: l10n.homeHeroTitle, body: l10n.tagline),
+              const SizedBox(height: AppSpacing.xl),
+              Text(l10n.homeServicesTitle, style: text.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              AppTextField(
+                label: l10n.serviceSearchLabel,
+                hint: l10n.serviceSearchHint,
+                onChanged: (String value) => setState(() => _query = value),
+              ),
+              const SizedBox(height: AppSpacing.screen),
+              services.when(
+                skipLoadingOnReload: true,
+                loading: () => const SkeletonGroup(
+                  child: _TileGrid(
+                    tiles: <Widget>[
+                      Skeleton(height: _tileHeight),
+                      Skeleton(height: _tileHeight),
+                      Skeleton(height: _tileHeight),
+                      Skeleton(height: _tileHeight),
+                      Skeleton(height: _tileHeight),
+                    ],
+                  ),
                 ),
+                error: (Object error, StackTrace stack) => MessageView(
+                  icon: Icons.cloud_off_outlined,
+                  message: failureMessage(l10n, error),
+                  actionLabel: l10n.actionRetry,
+                  onAction: () => ref.invalidate(activeServicesProvider),
+                ),
+                data: (List<ServiceCategory> items) => _services(l10n, items),
               ),
-              error: (Object error, StackTrace stack) => MessageView(
-                icon: Icons.cloud_off_outlined,
-                message: failureMessage(l10n, error),
-                actionLabel: l10n.actionRetry,
-                onAction: () => ref.invalidate(activeServicesProvider),
-              ),
-              data: (List<ServiceCategory> items) => _services(l10n, items),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(l10n.homeHowTitle, style: text.titleLarge),
-            const SizedBox(height: AppSpacing.md),
-            const _HowItWorks(),
-            const SizedBox(height: AppSpacing.xl),
-          ],
+              _Nearby(onOpenWorker: widget.onOpenWorker),
+              const SizedBox(height: AppSpacing.xl),
+              Text(l10n.homeHowTitle, style: text.titleLarge),
+              const SizedBox(height: AppSpacing.md),
+              const _HowItWorks(),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+          ),
         ),
       ),
     );
@@ -96,10 +127,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final List<ServiceCategory> found = searchItems(
       _query,
       items,
-      (ServiceCategory service) => <String>[
-        ...service.name.values.values,
-        ...service.keywords,
-      ],
+      (ServiceCategory service) => service.searchTexts,
     );
     if (found.isEmpty) {
       return MessageView(icon: Icons.search_off, message: l10n.serviceNotFound);
@@ -107,7 +135,44 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     return _TileGrid(
       tiles: <Widget>[
         for (final ServiceCategory service in found)
-          ServiceTile(service: service),
+          ServiceTile(
+            service: service,
+            onTap: () => widget.onOpenService(service.id),
+          ),
+      ],
+    );
+  }
+}
+
+/// The best workers for the chosen place. Hidden while there is nothing to
+/// show, so the page never looks broken.
+class _Nearby extends ConsumerWidget {
+  const _Nearby({required this.onOpenWorker});
+
+  final ValueChanged<String> onOpenWorker;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? areaId = ref.watch(selectedAreaProvider)?.id;
+    final List<ListedWorker> workers = areaId == null
+        ? const <ListedWorker>[]
+        : ref.watch(nearbyWorkersProvider(areaId)).value ??
+              const <ListedWorker>[];
+    if (workers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          AppLocalizations.of(context).findNearby,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        for (final ListedWorker worker in workers) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          WorkerCard(worker: worker, onTap: () => onOpenWorker(worker.id)),
+        ],
       ],
     );
   }

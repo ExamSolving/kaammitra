@@ -25,6 +25,9 @@ import 'package:kaammitra_mobile/features/customer_home/presentation/customer_ho
 import 'package:kaammitra_mobile/features/customer_profile/presentation/address_form_screen.dart';
 import 'package:kaammitra_mobile/features/customer_profile/presentation/address_list_screen.dart';
 import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_name_screen.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/results_screen.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/saved_workers_screen.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/worker_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
@@ -77,8 +80,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             Builder(
               builder: (BuildContext context) => CustomerHomeScreen(
                 onChooseArea: () => unawaited(_chooseHomeArea(context, ref)),
+                onOpenService: (String id) => context.go(AppRoutes.results(id)),
+                onOpenWorker: (String id) =>
+                    context.go(AppRoutes.homeWorker(id)),
               ),
             ),
+            routes: <RouteBase>[_resultsRoute(ref), _workerRoute()],
           ),
           _branch(
             AppRoutes.customerJobs,
@@ -86,7 +93,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           _branch(
             AppRoutes.customerSaved,
-            const ComingSoonScreen(section: AppSection.saved),
+            Builder(
+              builder: (BuildContext context) => SavedWorkersScreen(
+                onOpenWorker: (String id) =>
+                    context.go(AppRoutes.savedWorker(id)),
+                onSignIn: () => context.go(
+                  AppRoutes.withReturn(
+                    AppRoutes.login,
+                    AppRoutes.customerSaved,
+                  ),
+                ),
+              ),
+            ),
+            routes: <RouteBase>[_workerRoute()],
           ),
           _branch(
             AppRoutes.customerProfile,
@@ -160,6 +179,34 @@ Future<void> _chooseHomeArea(BuildContext context, Ref ref) async {
     ref.read(selectedAreaIdProvider.notifier).select(area);
   }
 }
+
+/// A worker's page below the list it was opened from, so "back" returns there,
+/// also after signing in.
+GoRoute _workerRoute() => GoRoute(
+  path: 'worker/:id',
+  builder: (BuildContext context, GoRouterState state) => WorkerScreen(
+    workerId: state.pathParameters['id']!,
+    serviceId: state.uri.queryParameters['service'],
+    onSignIn: () =>
+        context.go(AppRoutes.withReturn(AppRoutes.login, state.uri.toString())),
+    onBack: () => context.pop(),
+  ),
+);
+
+GoRoute _resultsRoute(Ref ref) => GoRoute(
+  path: 'search',
+  builder: (BuildContext context, GoRouterState state) {
+    final String serviceId = state.uri.queryParameters['service'] ?? '';
+    return ResultsScreen(
+      serviceId: serviceId,
+      onChooseArea: () => unawaited(_chooseHomeArea(context, ref)),
+      onOpenWorker: (String id) =>
+          context.go(AppRoutes.resultWorker(serviceId, id)),
+      onBack: () => context.pop(),
+    );
+  },
+  routes: <RouteBase>[_workerRoute()],
+);
 
 final List<RouteBase> _customerProfileRoutes = <RouteBase>[
   GoRoute(

@@ -26,6 +26,11 @@ export interface CallContext<Input> {
   tx: Transaction;
   notify(input: NotificationInput): void;
   /**
+   * Counts towards a limit only in some cases. Functions that always count use
+   * the option `rateLimit`. Like every read, it comes before the first write.
+   */
+  takeLimit(action: LimitedAction, options?: { isHalf: boolean }): Promise<void>;
+  /**
    * Runs once after saving, for example a push message. Failure is only logged,
    * unless the task is required: then the caller sees an error and can repeat
    * the action, so the action must be safe to repeat.
@@ -201,6 +206,9 @@ export async function runSecureCall<Schema extends z.ZodType>(
         writes.push(() =>
           tx.create(db.doc(notificationPath(item)), notificationDocument(item, now)),
         ),
+      takeLimit: async (action, { isHalf } = { isHalf: false }) => {
+        writes.push(await checkRateLimit(tx, db, action, uid, settings, now, isHalf));
+      },
       afterCommit: (task, { isRequired } = { isRequired: false }) =>
         afterCommit.push({ task, isRequired }),
     };
@@ -264,13 +272,16 @@ async function checkRateLimit(
   uid: string,
   settings: Settings,
   now: Date,
+  /** New accounts start with half of some limits. */
+  isHalf = false,
 ): Promise<() => void> {
   const limit = settings.limits[action];
+  const max = isHalf ? Math.ceil(limit.max / 2) : limit.max;
   const window = rateWindow(limit.per, now);
   const ref = db.doc(`rate_limits/${action}_${uid}_${window.key}`);
   const saved: unknown = (await tx.get(ref)).data()?.["count"];
   const count = typeof saved === "number" ? saved : 0;
-  if (count >= limit.max) {
+  if (count >= max) {
     throw new AppError("too-many-requests", {
       retryAfterSeconds: Math.ceil((window.endsAt.getTime() - now.getTime()) / 1000),
     });

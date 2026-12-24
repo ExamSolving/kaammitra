@@ -100,6 +100,7 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `workers/{id}/private/verification` | Staff | None |
 | `worker_reviews/{id}` | Staff | None |
 | `assisted_drafts/{phone}` | Staff; the login with this number | None |
+| `worker_contacts/{id}` | None | None |
 | `workers/{id}/portfolio` | Anyone if visible; owner; staff | None |
 | `services`, `service_areas`, `app_config/public` | Anyone | None |
 | `enquiries`, `bookings` | Participants; staff | None |

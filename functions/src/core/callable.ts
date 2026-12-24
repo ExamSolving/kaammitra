@@ -1,5 +1,5 @@
 import { getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
 import { onCall, type CallableFunction, type CallableOptions } from "firebase-functions/v2/https";
 import type { z } from "zod";
@@ -11,12 +11,19 @@ export const isEmulator = process.env["FUNCTIONS_EMULATOR"] === "true";
 
 let dependencies: Dependencies | undefined;
 
+/** Used by functions that apps cannot call, such as database triggers. */
+export function firestore(): Firestore {
+  // Before a trigger runs, firebase-functions opens an app of its own with
+  // another name. Only the default app counts here.
+  if (!getApps().some(({ name }) => name === "[DEFAULT]")) {
+    initializeApp();
+  }
+  return getFirestore();
+}
+
 function getDependencies(): Dependencies {
   if (!dependencies) {
-    if (getApps().length === 0) {
-      initializeApp();
-    }
-    const db = getFirestore();
+    const db = firestore();
     dependencies = {
       db,
       loadSettings: settingsLoader(db),

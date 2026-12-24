@@ -5,6 +5,7 @@ import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
@@ -20,6 +21,10 @@ import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_cate
 import 'package:kaammitra_mobile/features/catalogue/domain/repositories/catalogue_repository.dart';
 import 'package:kaammitra_mobile/features/customer_profile/domain/entities/address.dart';
 import 'package:kaammitra_mobile/features/customer_profile/domain/repositories/address_repository.dart';
+import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
+import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
+import 'package:kaammitra_mobile/features/discovery/domain/repositories/discovery_repository.dart';
+import 'package:kaammitra_mobile/features/discovery/domain/repositories/saved_worker_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
@@ -575,4 +580,142 @@ class FakeWorkerRepository implements WorkerRepository {
   @override
   Future<void> submit({required String languageCode}) =>
       _change(verification: Verification.submitted);
+}
+
+const ListedWorker ramesh = ListedWorker(
+  id: 'ramesh',
+  displayName: 'Ramesh Kumar',
+  serviceIds: <String>['plumber'],
+  experienceYears: 12,
+  languages: <String>['hi'],
+  startingPricePaise: 15000,
+  areaName: LocalizedText(<String, String>{'en': 'Padrauna'}),
+  position: GeoPosition(26.9008, 83.9738),
+  radiusKm: 5,
+  hours: <int, OpenHours>{
+    1: (from: 540, to: 1140),
+    2: (from: 540, to: 1140),
+    7: (from: 600, to: 840),
+  },
+  isVerified: true,
+  hasWhatsapp: true,
+);
+
+const ListedWorker sunil = ListedWorker(
+  id: 'sunil',
+  displayName: 'Sunil Yadav',
+  serviceIds: <String>['plumber'],
+  experienceYears: 2,
+  position: GeoPosition(26.9, 83.84),
+  availability: WorkerAvailability.busy,
+  isVerified: true,
+);
+
+class FakeDiscoveryRepository implements DiscoveryRepository {
+  FakeDiscoveryRepository([this.workers = const <ListedWorker>[]]);
+
+  List<ListedWorker> workers;
+  List<WorkerPhoto> photos = <WorkerPhoto>[];
+
+  /// When set, the next calls fail with this error.
+  Exception? error;
+  int searches = 0;
+  final List<(String, ContactChannel)> contacts = <(String, ContactChannel)>[];
+
+  void _check() {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+  }
+
+  @override
+  Future<WorkerPage> search({
+    required String areaId,
+    String? serviceId,
+    Object? after,
+    int pageSize = 20,
+  }) async {
+    _check();
+    searches++;
+    final int start = after is int ? after : 0;
+    final List<ListedWorker> found = workers
+        .where(
+          (ListedWorker worker) =>
+              serviceId == null || worker.serviceIds.contains(serviceId),
+        )
+        .toList();
+    final int end = start + pageSize;
+    return WorkerPage(
+      workers: found.skip(start).take(pageSize).toList(),
+      next: end < found.length ? end : null,
+    );
+  }
+
+  @override
+  Future<ListedWorker?> getWorker(String workerId) async =>
+      workers.where((ListedWorker worker) => worker.id == workerId).firstOrNull;
+
+  @override
+  Future<List<WorkerPhoto>> getPhotos(String workerId) async => photos;
+
+  @override
+  Future<WorkerContact> getContact(
+    String workerId,
+    ContactChannel channel,
+  ) async {
+    _check();
+    contacts.add((workerId, channel));
+    return const WorkerContact(
+      phone: '+919800000002',
+      whatsappPhone: '+919800000003',
+    );
+  }
+}
+
+class FakeSavedWorkerRepository implements SavedWorkerRepository {
+  List<SavedWorker> saved = <SavedWorker>[];
+  final StreamController<List<SavedWorker>> _changes =
+      StreamController<List<SavedWorker>>.broadcast();
+
+  @override
+  Stream<List<SavedWorker>> watch(String uid) async* {
+    yield saved;
+    yield* _changes.stream;
+  }
+
+  SaveStatus _set(List<SavedWorker> value) {
+    saved = value;
+    _changes.add(value);
+    return SaveStatus.saved;
+  }
+
+  @override
+  Future<SaveStatus> add(String uid, ListedWorker worker) async =>
+      _set(<SavedWorker>[
+        SavedWorker(workerId: worker.id, name: worker.displayName),
+        ...saved,
+      ]);
+
+  @override
+  Future<SaveStatus> remove(String uid, String workerId) async => _set(
+    saved.where((SavedWorker item) => item.workerId != workerId).toList(),
+  );
+}
+
+class FakeLinkOpener implements LinkOpener {
+  bool canOpen = true;
+  final List<String> opened = <String>[];
+
+  @override
+  Future<bool> call(String phone) async {
+    opened.add('call $phone');
+    return canOpen;
+  }
+
+  @override
+  Future<bool> whatsapp(String phone, {required String text}) async {
+    opened.add('whatsapp $phone $text');
+    return canOpen;
+  }
 }

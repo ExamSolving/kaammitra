@@ -52,6 +52,7 @@ export function newWorker(now: Date): WorkerData {
     centroid: null,
     radiusKm: null,
     photoCount: 0,
+    hasWhatsapp: false,
     searchKeys: [],
     featuredKeys: [],
     availability: "available",
