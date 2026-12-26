@@ -3,6 +3,7 @@ import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import { rateWindow } from "../core/rate_limit.js";
 import type { UserCallOptions } from "../core/secure_call.js";
+import { blockBetween } from "../support/blocks.js";
 import { toMillis } from "./worker_record.js";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -27,7 +28,11 @@ export const getWorkerContactOptions: UserCallOptions<typeof contactInput> = {
       throw new AppError("not-allowed-now", { fields: ["workerId"] });
     }
     const worker = (await tx.get(db.doc(`workers/${input.workerId}`))).data();
-    if (worker?.["isListed"] !== true) {
+    const block = await blockBetween(context, uid, input.workerId);
+    if (block === "own") {
+      throw new AppError("not-allowed-now", { fields: ["blocked"] });
+    }
+    if (block || worker?.["isListed"] !== true) {
       throw new AppError("not-found");
     }
     const contact = (await tx.get(db.doc(`workers/${input.workerId}/private/contact`))).data();

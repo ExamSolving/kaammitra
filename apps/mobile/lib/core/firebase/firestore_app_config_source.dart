@@ -21,6 +21,7 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
   final Object? minVersion = data?['minVersion'];
   final Object? legal = data?['legalVersions'];
   final Object? catalogue = data?['catalogueVersion'];
+  final Object? phone = data?['supportPhone'];
   int version(String id, int fallback) {
     final Object? value = legal is Map<Object?, Object?> ? legal[id] : null;
     return value is num ? value.toInt() : fallback;
@@ -32,5 +33,6 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
     privacyVersion: version('privacy', defaults.privacyVersion),
     termsVersion: version('terms', defaults.termsVersion),
     catalogueVersion: catalogue is num ? catalogue.toInt() : 0,
+    supportPhone: phone is String && phone.isNotEmpty ? phone : null,
   );
 }

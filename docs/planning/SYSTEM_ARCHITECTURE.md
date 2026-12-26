@@ -144,9 +144,11 @@ This is the complete list. Other documents refer to these names.
 | `createReport` | Callable | Report a user, review or booking | M14 |
 | `resolveReport` | Callable, staff | Outcome and linked action | M14 |
 | `blockUser` | Callable | Block or unblock between two users | M14 |
-| `saveSupportTicket` | Callable | Create, reply, close | M14 |
+| `saveSupportTicket` | Callable | Ask, reply, close | M14 |
+| `answerSupportTicket` | Callable, staff | Answer, note, close | M14 |
 | `requestAccountDeletion` | Callable | Starts or cancels deletion | M14 |
 | `processAccountDeletions` | Scheduled, daily | Erases or anonymises data | M14 |
+| `finishAccountDeletion` | Callable, Super Admin | The same at once, when the person asked for it | M14 |
 | `setUserAccountStatus` | Callable, staff | Block or unblock a customer | M15 |
 | `resolveBookingDispute` | Callable, staff | Dispute outcome | M15 |
 | `sendBroadcast` | Callable, staff | Push campaign | M15 |

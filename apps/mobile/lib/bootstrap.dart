@@ -46,6 +46,8 @@ import 'package:kaammitra_mobile/features/notifications/data/repositories/firest
 import 'package:kaammitra_mobile/features/notifications/data/repositories/firestore_notification_repository.dart';
 import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
 import 'package:kaammitra_mobile/features/reviews/data/repositories/firestore_review_repository.dart';
+import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
+import 'package:kaammitra_mobile/features/support/data/repositories/firestore_support_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
@@ -125,6 +127,12 @@ Future<void> bootstrap() async {
         ),
         reviewRepositoryProvider.overrideWith(
           (ref) => FirestoreReviewRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
+          ),
+        ),
+        supportRepositoryProvider.overrideWith(
+          (ref) => FirestoreSupportRepository(
             FirebaseFirestore.instance,
             ref.watch(backendClientProvider),
           ),

@@ -1,6 +1,7 @@
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -83,7 +84,7 @@ String explanation(
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final String until = momentText(context, enquiry.expiresAt);
-  final String name = enquiry.workerName;
+  final String name = nameOrFormer(l10n, enquiry.workerName);
   return switch (enquiry.statusAt(DateTime.now())) {
     EnquiryStatus.pending =>
       isWorker
@@ -133,7 +134,7 @@ String jobExplanation(
   required bool isWorker,
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
-  final String name = enquiry.workerName;
+  final String name = nameOrFormer(l10n, enquiry.workerName);
   switch (booking.status) {
     case BookingStatus.confirmed:
       return explanation(context, enquiry, isWorker: isWorker);
@@ -211,6 +212,7 @@ String enquiryFailureMessage(AppLocalizations l10n, Object error) {
     TooManyRequestsFailure() => l10n.enquiryDailyLimit,
     DataFailure() => l10n.findWorkerGone,
     _ when fields.contains('openEnquiries') => l10n.enquiryTooManyOpen,
+    _ when fields.contains('blocked') => l10n.enquiryBlocked,
     _ when fields.contains('areaId') => l10n.enquiryTooFar,
     _ when fields.contains('addressId') => l10n.enquiryAddressWaiting,
     _ when fields.contains('preferredDate') => l10n.enquiryTimeOver,

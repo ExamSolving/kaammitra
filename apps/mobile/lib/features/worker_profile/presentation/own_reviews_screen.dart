@@ -12,8 +12,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// The worker's own reviews, with the possibility to answer.
 class OwnReviewsScreen extends ConsumerWidget {
-  const OwnReviewsScreen({required this.onBack, super.key});
+  const OwnReviewsScreen({
+    required this.onReport,
+    required this.onBack,
+    super.key,
+  });
 
+  final ValueChanged<String> onReport;
   final VoidCallback onBack;
 
   @override
@@ -43,6 +48,7 @@ class OwnReviewsScreen extends ConsumerWidget {
                 : ReviewList(
                     workerId: profile.uid,
                     totals: profile.rating,
+                    onReport: onReport,
                     isOwn: true,
                   ),
           ),

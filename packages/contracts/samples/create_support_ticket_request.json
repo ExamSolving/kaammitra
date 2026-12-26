@@ -1,0 +1,8 @@
+{
+  "requestId": "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90",
+  "payload": {
+    "action": "create",
+    "category": "worker_profile",
+    "text": "My new photo does not appear."
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
+import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/reviews/domain/entities/review.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/review_texts.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/stars.dart';
@@ -33,7 +34,10 @@ class ReviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(title ?? review.customerName, style: text.titleMedium),
+          Text(
+            title ?? nameOrFormer(l10n, review.customerName),
+            style: text.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
             spacing: AppSpacing.sm,

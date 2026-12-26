@@ -35,7 +35,7 @@
 | `app_config` | – | R1 |
 | `stats` | – | R1 |
 | `broadcasts` | – | R1 |
-| `deletion_requests` | – | R1 |
+| `deletion_requests`, `restricted_phones`, `counters` | – | R1 |
 | `rate_limits`, `request_keys`, `enquiry_locks` | – | R1, technical |
 | `plans` | – | R2 |
 | `payments` | `refunds` | R2 |
@@ -128,7 +128,7 @@ erDiagram
 | `favourites/{workerId}` | worker ID, prevents duplicates | `workerName`, `serviceId`, `addedAt`; only listed workers can be added | Owner reads, creates, deletes |
 | `devices/{deviceId}` | random, one per installation | `token`, `platform`, `appVersion`, `lastSeenAt` | Owner writes and deletes, nobody reads. Functions read, and remove it with the next message after 60 inactive days |
 | `consents/{noticeId_version}` | fixed | `noticeId`, `version`, `language`, `acceptedAt`, `withdrawnAt`, `isAdult` | Owner reads. Function writes |
-| `blocks/{otherUid}` | other user's ID | `createdAt`, `source` | Owner reads. Function writes |
+| `blocks/{otherUid}` | other user's ID | `otherUid`, `name`, `source` (`block`, `report`), `createdAt` | Owner reads. Function writes |
 
 ### 3.2 `users/{uid}/notifications`
 
@@ -501,35 +501,23 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 | Field | Type | Notes |
 |---|---|---|
-| `reporterId`, `reportedUserId` | string | |
-| `targetType`, `targetId` | string | `user`, `review`, `booking`, `portfolio` |
-| `reasonCode` | string | `safety`, `fraud`, `abuse`, `no_show`, `fake_profile`, `other` |
+| `reporterId`, `reporterName`, `reporterPhone` | string | Name and number are removed with the account |
+| `reportedUserId`, `reportedName`, `reportedPhone`, `reportedRole` | string | Role `customer` or `worker` |
+| `targetType`, `targetId` | string | `user`, `job` (ID of the enquiry), `review` |
+| `reasonCode` | string | See `packages/contracts/report_rules.json` |
 | `details` | string | Up to 1,000 characters |
-| `evidencePaths` | array of string | Up to 3 |
-| `priority` | string | `safety` reasons are `high` automatically |
-| `status` | string | `open`, `in_review`, `resolved`, `dismissed` |
-| `assignedTo` | string or null | |
-| `resolution` | map or null | `outcome`, `note`, `by`, `at`, `actionId` |
-
-```json
-{
-  "reporterId": "c_anita",
-  "reportedUserId": "w_other",
-  "targetType": "booking",
-  "targetId": "Enq9aB1",
-  "reasonCode": "no_show",
-  "details": "Accepted the job but did not come.",
-  "evidencePaths": [],
-  "priority": "normal",
-  "status": "open",
-  "assignedTo": null,
-  "resolution": null
-}
-```
+| `quote` | string or null | Words of the reported review |
+| `photoPaths` | array of string | Up to 3, in the reporter's folder of enquiry photos |
+| `priority` | string | `safety` is `high` automatically, everything else `normal` |
+| `zoneId` | string or null | For moderators of one town |
+| `status`, `isClosed` | string, boolean | `open`, `in_review`, `resolved`, `dismissed` |
+| `assignedTo` | map or null | `uid`, `name` |
+| `outcome`, `closedAt` | string, timestamp or null | The note of staff is in `audit_logs` |
+| `createdAt`, `updatedAt` | timestamp | |
 
 - **Relationships:** two users and one target object.
-- **Indexes:** `status` + `priority` + `createdAt`; `reportedUserId` + `createdAt` desc; `reporterId` + `createdAt` desc.
-- **Permissions:** staff with `reports.resolve` read. Function writes. The reporter sees status through a notification and ticket, not internal notes.
+- **Indexes:** `isClosed` + `createdAt` desc.
+- **Permissions:** staff with `reports.resolve` read. Function writes. The reporter gets a notification when it is closed.
 - **Security:** the reported person is never told who reported them.
 
 ---
@@ -849,23 +837,26 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Purpose:** help requests and data requests.
 - **Document ID:** auto, with a short `number` for phone calls.
-- **Fields:** `number`, `userId`, `category`, `subject`, `status` (`open`, `waiting_user`, `resolved`), `assignedTo`, `relatedTarget` (map), `dueAt`.
+- **Fields:** `number`, `userId`, `userName`, `phone`, `category`, `firstText`, `status` (`open`, `waiting_user`, `resolved`), `isClosed`, `assignedTo` (map), `dueAt`, `messageCount`, `createdAt`, `updatedAt`. The next number is in `counters/support_tickets`.
 
 ```json
 {
   "number": "KM-1042",
   "userId": "w_ramesh",
-  "category": "profile",
-  "subject": "Photo not updating",
+  "userName": "Ramesh Kumar",
+  "phone": "+919800000002",
+  "category": "worker_profile",
+  "firstText": "My new photo does not appear.",
   "status": "open",
+  "isClosed": false,
   "assignedTo": null,
-  "relatedTarget": null,
-  "dueAt": "2027-02-12T18:00:00+05:30"
+  "dueAt": "2027-02-12T18:00:00+05:30",
+  "messageCount": 1
 }
 ```
 
-- **Relationships:** user. `messages/{autoId}` holds `senderRole`, `text`, `at`, `isInternal`.
-- **Indexes:** `userId` + `createdAt` desc; `status` + `dueAt`.
+- **Relationships:** user. `messages/{001}` holds `senderRole`, `userId` (the owner), `text`, `at`, `isInternal`.
+- **Indexes:** `userId` + `createdAt` desc; `isClosed` + `createdAt` desc.
 - **Permissions:** the owner reads the ticket and messages that are not internal. Staff with `reports.resolve` read all. Function writes.
 - **Security:** internal notes are blocked by rules, not merely hidden on screen.
 
@@ -896,7 +887,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Purpose:** tracks account deletion to completion.
 - **Document ID:** `uid`.
-- **Fields:** `requestedAt`, `requestedVia` (`app` or `website`), `scheduledFor`, `status` (`pending`, `cancelled`, `completed`, `blocked`), `blockedReason`, `steps` (map), `completedAt`.
+- **Fields:** `requestedAt`, `requestedVia` (`app` or `website`), `scheduledFor`, `status` (`pending`, `processing`, `cancelled`, `completed`), `blockedReason` (`open_jobs`, `open_report`), `skipsWait`, `pausedWorker`, `userName`, `phone`, `completedAt`. After the end only the dates and the state stay.
 
 ```json
 {
@@ -905,7 +896,10 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
   "scheduledFor": "2027-03-08T10:00:00+05:30",
   "status": "pending",
   "blockedReason": null,
-  "steps": {"auth": false, "profile": false, "files": false},
+  "skipsWait": false,
+  "pausedWorker": true,
+  "userName": "Ramesh Kumar",
+  "phone": "+919800000002",
   "completedAt": null
 }
 ```
@@ -913,6 +907,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 - **Relationships:** user. **Indexes:** `status` + `scheduledFor`.
 - **Permissions:** the owner reads. Staff with `customers.view` read. Function writes.
 - **Security:** a request from the website must be confirmed by OTP.
+- **Related:** `restricted_phones/{sha256}` holds `kind` and `expireAt` for a banned or suspended worker who deleted the account. Nobody can read it.
 
 ### 5.6 `stats`
 
@@ -1001,7 +996,16 @@ Proposed periods, to be confirmed by a lawyer:
 | Audit logs | 3 years |
 | Backups | Daily for 7 days, weekly for 8 weeks |
 
-**On account deletion:** profile, photos, addresses, devices and favourites are erased. Reviews stay with the name "Former user". Payment records stay where the law requires. The deletion screen explains this.
+**On account deletion:** see `functions/src/accounts/erase_account.ts` and decision 0014.
+
+| Data | What happens |
+|---|---|
+| Login, `users` with every subcollection, `workers` with every subcollection, photos, `worker_contacts`, `support_tickets`, prepared profile | Deleted |
+| Copies of the name in other people's saved workers and blocks | Deleted |
+| `enquiries`, `bookings` | Name, words, photos, address and numbers are removed |
+| `reviews` | Stay without the name; a worker's replies are removed |
+| `reports` | Stay without name and number, 3 years |
+| `audit_logs`, backups, later payments | Stay for the time in the table above |
 
 ## 9. Changing the schema
 

@@ -12,6 +12,21 @@ abstract final class AppRoutes {
   /// Messages for both modes.
   static const String notifications = '/notifications';
 
+  /// Help, questions to the team, blocked people and account deletion.
+  static const String help = '/help';
+  static const String helpAsk = '/help/ask';
+  static String helpTicket(String id) => '/help/ticket/$id';
+  static const String helpBlocked = '/help/blocked';
+  static const String helpDelete = '/help/delete';
+
+  /// [target] is `user`, `job` or `review`. [personId] can be blocked too.
+  static String report(String target, String id, {String? personId}) => Uri(
+    path: '/report/$target/$id',
+    queryParameters: personId == null
+        ? null
+        : <String, String>{'person': personId},
+  ).toString();
+
   /// Choose a locality. Closes with the chosen one.
   static const String area = '/area';
   static String chooseArea(String? selectedId) => selectedId == null

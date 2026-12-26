@@ -705,5 +705,112 @@
   "reviewReplyLabel": "आपका जवाब",
   "reviewReplyHelper": "इसे सब पढ़ सकते हैं। जवाब सिर्फ़ एक बार दे सकते हैं।",
   "reviewReplyEmpty": "छोटा सा जवाब लिखें",
-  "reviewReplySend": "जवाब भेजें"
+  "reviewReplySend": "जवाब भेजें",
+  "formerUser": "पूर्व उपयोगकर्ता",
+  "chooseOne": "एक चुनें",
+  "reportOrBlock": "शिकायत करें या ब्लॉक करें",
+  "reportTitle": "शिकायत",
+  "reportReviewTitle": "रिव्यू की शिकायत करें",
+  "reportSignIn": "साइन इन करें, ताकि हम आपको जवाब दे सकें।",
+  "reportReason": "क्या हुआ?",
+  "reportPrivate": "इसे सिर्फ़ हमारी टीम पढ़ती है। हम दूसरे व्यक्ति को कभी नहीं बताते कि किसने लिखा।",
+  "reportSafety": "ख़तरा या धमकी",
+  "reportFraud": "धोखा या पैसे की गड़बड़",
+  "reportFakeProfile": "नकली प्रोफ़ाइल",
+  "reportAbuse": "गाली या परेशान करना",
+  "reportNoShow": "नहीं आए",
+  "reportPrivateDetails": "निजी जानकारी",
+  "reportFakeReview": "झूठा रिव्यू",
+  "reportOther": "कुछ और",
+  "reportEmergency": "आपात स्थिति में पहले 112 पर कॉल करें।",
+  "reportDetails": "थोड़ा और बताएँ",
+  "reportDetailsHelper": "कब, कहाँ और कैसे। यहाँ फ़ोन नंबर लिख सकते हैं।",
+  "reportDetailsMissing": "कृपया लिखें कि क्या हुआ",
+  "reportPhotosNote": "इन्हें सिर्फ़ हमारी टीम देखती है।",
+  "reportPhotosWaiting": "सभी फ़ोटो पहुँचने तक रुकें, या उन्हें हटा दें।",
+  "reportAlsoBlock": "इस व्यक्ति को ब्लॉक भी करें",
+  "reportSend": "शिकायत भेजें",
+  "reportSent": "धन्यवाद। हमारी टीम इसे देखेगी।",
+  "reportOwn": "आप अपनी शिकायत नहीं कर सकते।",
+  "reportGone": "यह अब उपलब्ध नहीं है।",
+  "blockTitle": "इस व्यक्ति को ब्लॉक करें?",
+  "blockBody": "आप एक-दूसरे को काम के नए अनुरोध नहीं भेज सकेंगे। उस व्यक्ति को बताया नहीं जाएगा। चल रहे काम वैसे ही रहेंगे।",
+  "blockAction": "ब्लॉक करें",
+  "blockOnly": "बिना शिकायत सिर्फ़ ब्लॉक करें",
+  "blockDone": "ब्लॉक कर दिया।",
+  "blockedTitle": "ब्लॉक किए गए लोग",
+  "blockedNone": "आपने किसी को ब्लॉक नहीं किया है।",
+  "blockedWorker": "आपने इस कारीगर को ब्लॉक किया है।",
+  "unblock": "अनब्लॉक करें",
+  "enquiryBlocked": "आपने इस व्यक्ति को ब्लॉक किया है। पहले मदद और सहायता में जाकर अनब्लॉक करें।",
+  "helpTitle": "मदद और सहायता",
+  "helpCall": "हमारी टीम को कॉल करें",
+  "helpQuestions": "आम सवाल",
+  "faqPriceQ": "इसका कितना पैसा लगता है?",
+  "faqPriceA": "ग्राहकों के लिए ऐप मुफ़्त है। दाम आप कारीगर से तय करते हैं और पैसे सीधे कारीगर को देते हैं।",
+  "faqSafeQ": "क्या कारीगरों की जाँच होती है?",
+  "faqSafeA": "ग्राहकों को दिखने से पहले हमारी टीम हर कारीगर से बात करती है और पहचान पत्र देखती है। काम कैसा होगा, इसका हम वादा नहीं कर सकते, इसलिए रिव्यू भी पढ़ें।",
+  "faqProblemQ": "काम में गड़बड़ हो गई। मैं क्या करूँ?",
+  "faqProblemA": "काम खोलें और पहले दूसरे व्यक्ति से बात करें। अगर बात न बने, तो काम के पेज में सबसे नीचे “शिकायत करें या ब्लॉक करें” चुनें।",
+  "faqWorkerQ": "KaamMitra से काम कैसे मिलेगा?",
+  "faqWorkerA": "कामगार मोड में जाएँ और अपनी प्रोफ़ाइल भरें। हमारी जाँच के बाद आसपास के ग्राहक आपको ढूँढ सकेंगे।",
+  "faqNumberQ": "मेरा फ़ोन नंबर कौन देखता है?",
+  "faqNumberA": "ग्राहक का नंबर कारीगर को काम स्वीकार करने के बाद ही दिखता है। कारीगर का नंबर उन ग्राहकों को दिखता है जो साइन इन करके कॉल करना चाहते हैं।",
+  "supportTitle": "हमारी टीम से सवाल",
+  "supportAsk": "सवाल पूछें",
+  "supportCategory": "यह किस बारे में है?",
+  "supportAccount": "खाता और साइन इन",
+  "supportWorkerProfile": "कारीगर प्रोफ़ाइल",
+  "supportJob": "कोई काम",
+  "supportApp": "ऐप",
+  "supportPrivacy": "मेरी निजी जानकारी",
+  "supportOther": "कुछ और",
+  "supportText": "आपका सवाल",
+  "supportTextHelper": "हम {days} दिन के अंदर जवाब देते हैं।",
+  "@supportTextHelper": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "supportTextMissing": "थोड़ा और लिखें",
+  "supportSend": "सवाल भेजें",
+  "supportTooManyOpen": "आपके सवाल पहले से खुले हैं। पहले उनमें से एक बंद करें।",
+  "supportStatusOpen": "हमारे जवाब का इंतज़ार",
+  "supportStatusAnswered": "हमने जवाब दिया है",
+  "supportStatusClosed": "बंद",
+  "supportTeam": "KaamMitra टीम",
+  "supportYou": "आप",
+  "supportReply": "आपका जवाब",
+  "supportReplySend": "जवाब भेजें",
+  "supportSolved": "मेरे सवाल का जवाब मिल गया",
+  "supportIsClosed": "यह सवाल बंद है। आप कभी भी नया सवाल पूछ सकते हैं।",
+  "deleteAccount": "मेरा खाता हटाएँ",
+  "deleteGoneTitle": "क्या हट जाएगा",
+  "deleteGoneBody": "आपका नाम, फ़ोन नंबर, पते, फ़ोटो, कारीगर प्रोफ़ाइल, सेव किए कारीगर, संदेश और सवाल।",
+  "deleteStaysTitle": "क्या रहेगा",
+  "deleteStaysBody": "पुराने काम और आपके रिव्यू, बिना आपके नाम के। सुरक्षा या क़ानून के लिए ज़रूरी हो, तो हमारी टीम के नोट भी रहते हैं।",
+  "deleteJobsTitle": "बाक़ी काम",
+  "deleteJobsBody": "पहले उन्हें पूरा करें या रद्द करें। कारीगर प्रोफ़ाइल ग्राहकों को तुरंत दिखना बंद हो जाती है।",
+  "deleteConfirmTitle": "खाता हटाना है?",
+  "deleteWait": "हम {days} दिन रुकते हैं। तब तक आप एक टैप से अपना खाता रख सकते हैं। उसके बाद उसे कोई वापस नहीं ला सकता।",
+  "@deleteWait": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePlanned": "आपका खाता {date} को हटा दिया जाएगा",
+  "@deletePlanned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWaitsForJobs": "आपके काम अभी बाक़ी हैं। पहले उन्हें पूरा करें या रद्द करें।",
+  "deleteKeep": "मेरा खाता रहने दें",
+  "deleteCancelled": "आपका खाता बना रहेगा।"
 }

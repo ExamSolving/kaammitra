@@ -10,8 +10,10 @@ import { useAuditLog } from "./audit/api";
 import { AuditTable } from "./audit/audit_table";
 import { useAreas, useServices } from "./catalogue/api";
 import { useStaffList } from "./staff/api";
+import { useReports } from "./reports/api";
 import { useHeldReviews } from "./reviews/api";
 import { useStaff } from "./staff_auth/session";
+import { isOverdue, useTickets } from "./support/api";
 import { useQueue } from "./workers/api";
 import { isLate, looksAfter } from "./workers/worker";
 
@@ -39,6 +41,8 @@ export function HomeScreen() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Waiting />
         <HeldReviews />
+        <OpenReports />
+        <OpenQuestions />
         {canEdit && (
           <>
             <Count href="/services" label={text.services} items={services.data} error={services.error} />
@@ -67,32 +71,90 @@ function Waiting() {
   const mine = queue.data?.filter(({ zoneId }) => looksAfter(me, zoneId));
   const late = mine?.filter(({ since }) => isLate(since)).length ?? 0;
   return (
-    <Link href="/workers" className={CARD}>
-      <span className="font-medium text-ink-muted">{text.waiting}</span>
-      <span className="my-1 block font-display text-4xl font-semibold text-navy">{mine?.length ?? "–"}</span>
-      <span className={`text-sm ${queue.error || late ? "text-warning-text" : "text-success"}`}>
-        {queue.error
-          ? errorMessage(queue.error)
-          : mine && (mine.length === 0 ? text.waitingNone : late ? text.waitingLate(late) : text.waitingInTime)}
-      </span>
-    </Link>
+    <ToDo
+      href="/workers"
+      label={text.waiting}
+      count={mine?.length}
+      error={queue.error}
+      isWarning={late > 0}
+      hint={mine?.length ? (late ? text.waitingLate(late) : text.waitingInTime) : text.waitingNone}
+    />
   );
 }
 
 function HeldReviews() {
   const me = useStaff();
-  const held = useHeldReviews();
-  const mine = held.data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  const { data, error } = useHeldReviews();
+  const mine = data?.filter(({ zoneId }) => looksAfter(me, zoneId));
   return (
-    <Link href="/reviews" className={CARD}>
-      <span className="font-medium text-ink-muted">{text.heldReviews}</span>
-      <span className="my-1 block font-display text-4xl font-semibold text-navy">{mine?.length ?? "–"}</span>
-      <span className={`text-sm ${held.error || mine?.length ? "text-warning-text" : "text-success"}`}>
-        {held.error ? errorMessage(held.error) : mine && (mine.length === 0 ? text.waitingNone : text.heldHint)}
-      </span>
-    </Link>
+    <ToDo
+      href="/reviews"
+      label={text.heldReviews}
+      count={mine?.length}
+      error={error}
+      isWarning={!!mine?.length}
+      hint={mine?.length ? text.heldHint : text.waitingNone}
+    />
   );
 }
+
+function OpenReports() {
+  const me = useStaff();
+  const { data, error } = useReports(false);
+  const mine = data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  const urgent = mine?.filter(({ isUrgent }) => isUrgent).length ?? 0;
+  return (
+    <ToDo
+      href="/reports"
+      label={text.openReports}
+      count={mine?.length}
+      error={error}
+      isWarning={urgent > 0}
+      hint={mine?.length ? (urgent ? text.urgentReports(urgent) : text.notUrgent) : text.waitingNone}
+    />
+  );
+}
+
+function OpenQuestions() {
+  const { data, error } = useTickets(false);
+  const waiting = data?.filter(({ status }) => status === "open");
+  const late = waiting?.filter((ticket) => isOverdue(ticket)).length ?? 0;
+  return (
+    <ToDo
+      href="/support"
+      label={text.openQuestions}
+      count={waiting?.length}
+      error={error}
+      isWarning={late > 0}
+      hint={waiting?.length ? (late ? text.waitingLate(late) : text.waitingInTime) : text.waitingNone}
+    />
+  );
+}
+
+/** How much waits, and whether it is urgent. */
+const ToDo = ({
+  href,
+  label,
+  count,
+  error,
+  isWarning,
+  hint,
+}: {
+  href: string;
+  label: string;
+  count: number | undefined;
+  error: unknown;
+  isWarning: boolean;
+  hint: string;
+}) => (
+  <Link href={href} className={CARD}>
+    <span className="font-medium text-ink-muted">{label}</span>
+    <span className="my-1 block font-display text-4xl font-semibold text-navy">{count ?? "–"}</span>
+    <span className={`text-sm ${error || isWarning ? "text-warning-text" : "text-success"}`}>
+      {error ? errorMessage(error) : count !== undefined && hint}
+    </span>
+  </Link>
+);
 
 function Count({
   href,

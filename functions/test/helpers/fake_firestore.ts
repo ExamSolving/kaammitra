@@ -7,6 +7,7 @@ interface FakeRef {
 interface Found {
   id: string;
   data: () => Data;
+  ref: FakeRef;
 }
 
 /** Filters, order and limit, enough for the queries in this project. */
@@ -14,11 +15,13 @@ class FakeQuery {
   constructor(
     private readonly docs: Map<string, Data>,
     private readonly path: string,
+    /** Every collection with this name, wherever it is. */
+    private readonly isGroup = false,
     private readonly steps: ((found: [string, Data][]) => [string, Data][])[] = [],
   ) {}
 
   private then(step: (found: [string, Data][]) => [string, Data][]) {
-    return new FakeQuery(this.docs, this.path, [...this.steps, step]);
+    return new FakeQuery(this.docs, this.path, this.isGroup, [...this.steps, step]);
   }
   where(field: string, is: "==" | "<=", value: unknown) {
     return this.then((found) =>
@@ -41,13 +44,19 @@ class FakeQuery {
   }
   async get(): Promise<{ docs: Found[] }> {
     const depth = this.path.split("/").length + 1;
-    const all = [...this.docs].filter(
-      ([path]) => path.startsWith(`${this.path}/`) && path.split("/").length === depth,
+    const all = [...this.docs].filter(([path]) =>
+      this.isGroup
+        ? path.split("/").at(-2) === this.path
+        : path.startsWith(`${this.path}/`) && path.split("/").length === depth,
     );
     return {
       docs: this.steps
         .reduce((found, step) => step(found), all)
-        .map(([path, data]) => ({ id: path.split("/").at(-1)!, data: () => structuredClone(data) })),
+        .map(([path, data]) => ({
+          id: path.split("/").at(-1)!,
+          data: () => structuredClone(data),
+          ref: { path },
+        })),
     };
   }
 }
@@ -68,6 +77,13 @@ export class FakeFirestore {
       path,
       get: async () => ({ data: () => this.docs.get(path) }),
       set: async (data: Data) => void this.docs.set(path, data),
+      update: async (data: Data) => {
+        const saved = this.docs.get(path);
+        if (!saved) {
+          throw new Error(`Not found: ${path}`);
+        }
+        this.docs.set(path, { ...saved, ...data });
+      },
       delete: async () => void this.docs.delete(path),
       collection: (name: string) => ({
         doc: (id: string): FakeRef => ({ path: `${path}/${name}/${id}` }),
@@ -78,6 +94,10 @@ export class FakeFirestore {
   collection(name: string) {
     const query = new FakeQuery(this.docs, name);
     return Object.assign(query, { doc: () => this.doc(`${name}/auto${++this.nextId}`) });
+  }
+
+  collectionGroup(name: string) {
+    return new FakeQuery(this.docs, name, true);
   }
 
   async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {

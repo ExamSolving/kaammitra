@@ -37,12 +37,16 @@ class EnquiryPhotos extends ConsumerStatefulWidget {
   const EnquiryPhotos({
     required this.photos,
     required this.onChanged,
+    this.note,
     super.key,
   });
 
   /// Belongs to the form and is changed here.
   final List<EnquiryPhoto> photos;
   final VoidCallback onChanged;
+
+  /// Why a photo helps, when it is not about a repair.
+  final String? note;
 
   @override
   ConsumerState<EnquiryPhotos> createState() => _EnquiryPhotosState();
@@ -139,7 +143,7 @@ class _EnquiryPhotosState extends ConsumerState<EnquiryPhotos> {
       children: <Widget>[
         SectionLabel(
           l10n.enquiryPhotos(EnquiryRules.maxPhotos),
-          note: l10n.enquiryPhotosNote,
+          note: widget.note ?? l10n.enquiryPhotosNote,
         ),
         for (final EnquiryPhoto photo in widget.photos)
           _PhotoRow(

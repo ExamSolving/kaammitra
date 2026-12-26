@@ -21,12 +21,16 @@ class ReviewList extends ConsumerStatefulWidget {
   const ReviewList({
     required this.workerId,
     required this.totals,
+    required this.onReport,
     this.isOwn = false,
     super.key,
   });
 
   final String workerId;
   final RatingTotals totals;
+
+  /// Tells the team about one review.
+  final ValueChanged<String> onReport;
 
   /// The worker reads the own reviews and may answer.
   final bool isOwn;
@@ -102,14 +106,24 @@ class _ReviewListState extends ConsumerState<ReviewList> {
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: ReviewCard(
                       review: review,
-                      footer: widget.isOwn && review.canReply
-                          ? AppButton(
+                      footer: Wrap(
+                        spacing: AppSpacing.sm,
+                        children: <Widget>[
+                          if (widget.isOwn && review.canReply)
+                            AppButton(
                               label: l10n.reviewReply,
                               kind: AppButtonKind.text,
                               isExpanded: false,
                               onPressed: () => unawaited(_reply(review)),
-                            )
-                          : null,
+                            ),
+                          AppButton(
+                            label: l10n.reportReviewTitle,
+                            kind: AppButtonKind.text,
+                            isExpanded: false,
+                            onPressed: () => widget.onReport(review.id),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 if (loaded.failure case final Object failure)

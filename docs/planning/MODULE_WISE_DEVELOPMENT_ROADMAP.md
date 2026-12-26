@@ -312,9 +312,9 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Purpose | Keep people safe and give them control of their data. |
 | Screens | Report, block, help, tickets, delete account, legal pages; admin complaint, ticket and data request queues; website deletion page |
 | Features | Priority for safety, block, ticket replies, 7-day deletion wait, erase and anonymise |
-| App files and folders | `features/support/`; admin `features/moderation/reports/`, `features/support/`; `apps/website/` |
+| App files and folders | `features/support/`; admin `features/reports/`, `features/support/`, `features/public/` |
 | Firebase collections | `reports`, `support_tickets`, `users/blocks`, `deletion_requests` |
-| Cloud Functions | `createReport`, `resolveReport`, `blockUser`, `saveSupportTicket`, `requestAccountDeletion`, `processAccountDeletions` |
+| Cloud Functions | `createReport`, `resolveReport`, `blockUser`, `saveSupportTicket`, `answerSupportTicket`, `requestAccountDeletion`, `processAccountDeletions`, `finishAccountDeletion` |
 | Depends on | M05, M12, M13 |
 | Tests | Reporter's identity hidden; blocked users cannot contact; deletion with open jobs; every data location cleared |
 | Definition of done | A test account is completely removed according to the retention table |

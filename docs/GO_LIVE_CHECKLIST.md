@@ -57,6 +57,10 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] The worker gets a reminder at about 9:30 on the morning after open work (`checkOpenBookings`) | M12 | Same |
 | [ ] Two real phones: review a finished job, change it, reply; the rating in search changes | M13 | The whole way with real messages |
 | [ ] The review lists open, also with a filter by stars, in the app and in the portal | M13 | The live project needs the indexes |
+| [ ] `processAccountDeletions` ran at night, and a test account is gone after 7 days: login, photos, database | M14 | Nothing runs on a schedule locally |
+| [ ] The lists of reports, questions and accounts to delete open in the portal; the questions open in the app | M14 | The live project needs the indexes |
+| [ ] The public page `/delete-account` sends a real SMS and starts the deletion. Its address is in the Play Console, together with `/privacy` | M14 | Google's check for real people is off locally. The page's domain must be allowed under Authentication > Settings |
+| [ ] The support number in Settings is real, and somebody answers it | M14 | The app shows it to everybody |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

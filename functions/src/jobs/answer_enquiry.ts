@@ -2,6 +2,7 @@ import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
+import { blockBetween } from "../support/blocks.js";
 import { requireGoodStanding, toMillis } from "../workers/worker_record.js";
 import { newBooking, newBookingContact, newBookingEvent } from "./booking_record.js";
 import { prepareEnding, toCustomer, toWorker, type JobData } from "./enquiry_record.js";
@@ -65,6 +66,10 @@ export const respondToEnquiryOptions: UserCallOptions<typeof answerInput> = {
     }
 
     requireGoodStanding(worker ?? {});
+    const block = await blockBetween(context, uid, String(enquiry["customerId"]));
+    if (block) {
+      throw new AppError("not-allowed-now", { fields: [block === "own" ? "blocked" : "status"] });
+    }
     const address = (await tx.get(db.doc(`enquiries/${id}/customer_only/address`))).data();
     const contact = (await tx.get(db.doc(`workers/${uid}/private/contact`))).data();
     if (customer?.["accountStatus"] !== "active" || !address) {

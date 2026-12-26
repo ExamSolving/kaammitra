@@ -146,6 +146,28 @@ service cloud.firestore {
       allow list: if resource.data.status == 'published' || isAnyStaff();
     }
 
+    // Only staff read reports. The person who wrote one gets a message.
+    match /reports/{reportId} {
+      allow read: if isAnyStaff();
+    }
+
+    // Questions to the team. Notes between staff stay hidden: the owner's
+    // query must itself ask for isInternal == false.
+    match /support_tickets/{ticketId} {
+      allow read: if isOwner(resource.data.userId) || isAnyStaff();
+
+      match /messages/{messageId} {
+        allow read: if (isOwner(resource.data.userId) && resource.data.isInternal == false)
+          || isAnyStaff();
+      }
+    }
+
+    // A person sees the state of the own deletion.
+    match /deletion_requests/{uid} {
+      allow get: if isOwner(uid);
+      allow read: if isAnyStaff();
+    }
+
     // Everyone sees listed workers only. A search must itself ask for
     // isListed == true. All changes go through Cloud Functions.
     match /workers/{workerId} {
@@ -232,6 +254,11 @@ service cloud.firestore {
           && request.resource.data.schemaVersion == 1
           && get(/databases/$(database)/documents/users/$(uid)).data.accountStatus == 'active'
           && get(/databases/$(database)/documents/workers/$(workerId)).data.isListed == true;
+      }
+
+      // Written by blockUser. The blocked person never learns about it.
+      match /blocks/{otherUid} {
+        allow read: if isOwner(uid);
       }
 
       match /consents/{consentId} {

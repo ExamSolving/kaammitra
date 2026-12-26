@@ -10,6 +10,8 @@ What the apps and Cloud Functions agree on. Dart and TypeScript cannot share cla
 - `enquiry_rules.json`: limits, times of day and reasons for enquiries.
 - `booking_rules.json`: times, limits and reasons for accepted work.
 - `review_rules.json`: times, lengths, labels and reasons for reviews.
+- `report_rules.json`: what can be reported, why, and how staff close a report.
+- `support_rules.json`: subjects and limits for questions to the team.
 - `samples/`: example requests and responses.
 
 Every call sends `{"requestId": "...", "payload": {...}}`. A retry must reuse the same `requestId`, so that an action never happens twice.

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
+import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
@@ -31,6 +32,7 @@ class EnquirySlip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final String place =
         ref
             .watch(areaByIdProvider(enquiry.areaId))
@@ -40,18 +42,14 @@ class EnquirySlip extends ConsumerWidget {
     return JobSlip(
       number: enquiry.number,
       status: slipStatus(enquiry),
-      statusLabel: statusText(
-        AppLocalizations.of(context),
-        enquiry,
-        isWorker: isWorker,
-      ),
+      statusLabel: statusText(l10n, enquiry, isWorker: isWorker),
       service: serviceNameOf(ref, context, enquiry.serviceId),
       person: isWorker
           ? <String>[
-              enquiry.customerName,
+              nameOrFormer(l10n, enquiry.customerName),
               place,
             ].where((String part) => part.isNotEmpty).join(' · ')
-          : enquiry.workerName,
+          : nameOrFormer(l10n, enquiry.workerName),
       timeText: whenText(context, enquiry),
       onTap: onTap,
     );

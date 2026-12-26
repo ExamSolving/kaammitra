@@ -34,6 +34,9 @@
       "@shared/*": [
         "../../packages/*"
       ],
+      "@legal/*": [
+        "../mobile/assets/legal/*"
+      ],
       "@seed/*": [
         "../mobile/assets/seed/*"
       ]

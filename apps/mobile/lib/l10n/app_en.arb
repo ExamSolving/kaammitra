@@ -885,5 +885,112 @@
   "reviewReplyLabel": "Your reply",
   "reviewReplyHelper": "Everybody can read it. You can reply only once.",
   "reviewReplyEmpty": "Write a short reply",
-  "reviewReplySend": "Send reply"
+  "reviewReplySend": "Send reply",
+  "formerUser": "Former user",
+  "chooseOne": "Choose one",
+  "reportOrBlock": "Report or block",
+  "reportTitle": "Report",
+  "reportReviewTitle": "Report review",
+  "reportSignIn": "Sign in, so that we can answer you.",
+  "reportReason": "What happened?",
+  "reportPrivate": "Only our team reads this. We never tell the other person who wrote it.",
+  "reportSafety": "Danger or threat",
+  "reportFraud": "Fraud or money problem",
+  "reportFakeProfile": "False profile",
+  "reportAbuse": "Insult or harassment",
+  "reportNoShow": "Did not come",
+  "reportPrivateDetails": "Private details",
+  "reportFakeReview": "False review",
+  "reportOther": "Something else",
+  "reportEmergency": "In an emergency, call 112 first.",
+  "reportDetails": "Tell us more",
+  "reportDetailsHelper": "When, where and how. You may write phone numbers here.",
+  "reportDetailsMissing": "Please write what happened",
+  "reportPhotosNote": "Only our team sees them.",
+  "reportPhotosWaiting": "Wait until every photo has arrived, or delete it.",
+  "reportAlsoBlock": "Also block this person",
+  "reportSend": "Send report",
+  "reportSent": "Thank you. Our team looks at it.",
+  "reportOwn": "You cannot report yourself.",
+  "reportGone": "This is not available any more.",
+  "blockTitle": "Block this person?",
+  "blockBody": "You cannot send each other new enquiries. The person is not told. Open jobs stay as they are.",
+  "blockAction": "Block",
+  "blockOnly": "Only block, without a report",
+  "blockDone": "Blocked.",
+  "blockedTitle": "Blocked people",
+  "blockedNone": "You have not blocked anybody.",
+  "blockedWorker": "You blocked this worker.",
+  "unblock": "Unblock",
+  "enquiryBlocked": "You blocked this person. Unblock them first under Help and support.",
+  "helpTitle": "Help and support",
+  "helpCall": "Call our team",
+  "helpQuestions": "Common questions",
+  "faqPriceQ": "What does it cost?",
+  "faqPriceA": "The app is free for customers. You agree on the price with the worker and pay the worker directly.",
+  "faqSafeQ": "Are the workers checked?",
+  "faqSafeA": "Our team speaks to each worker and looks at an identity document before customers can see the profile. We cannot promise how good the work is, so read the reviews too.",
+  "faqProblemQ": "Something went wrong with a job. What can I do?",
+  "faqProblemA": "Open the job and speak to the other person first. If that does not help, choose “Report or block” at the bottom of the job.",
+  "faqWorkerQ": "How do I get work through KaamMitra?",
+  "faqWorkerA": "Switch to worker mode and fill in your profile. After our check, customers near you can find you.",
+  "faqNumberQ": "Who sees my phone number?",
+  "faqNumberA": "A customer’s number is shown to a worker only after the worker accepts the job. A worker’s number is shown to customers who sign in and want to call.",
+  "supportTitle": "Questions to our team",
+  "supportAsk": "Ask a question",
+  "supportCategory": "What is it about?",
+  "supportAccount": "Account and login",
+  "supportWorkerProfile": "Worker profile",
+  "supportJob": "A job",
+  "supportApp": "The app",
+  "supportPrivacy": "My personal data",
+  "supportOther": "Something else",
+  "supportText": "Your question",
+  "supportTextHelper": "We answer within {days} days.",
+  "@supportTextHelper": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "supportTextMissing": "Write a few words more",
+  "supportSend": "Send question",
+  "supportTooManyOpen": "You already have open questions. Close one of them first.",
+  "supportStatusOpen": "Waits for our answer",
+  "supportStatusAnswered": "We have answered",
+  "supportStatusClosed": "Closed",
+  "supportTeam": "KaamMitra team",
+  "supportYou": "You",
+  "supportReply": "Your answer",
+  "supportReplySend": "Send answer",
+  "supportSolved": "My question is answered",
+  "supportIsClosed": "This question is closed. You can ask a new one at any time.",
+  "deleteAccount": "Delete my account",
+  "deleteGoneTitle": "What is deleted",
+  "deleteGoneBody": "Your name, phone number, addresses, photos, worker profile, saved workers, messages and questions.",
+  "deleteStaysTitle": "What stays",
+  "deleteStaysBody": "Old jobs and your reviews, without your name. We also keep notes of our team where safety or the law requires it.",
+  "deleteJobsTitle": "Open jobs",
+  "deleteJobsBody": "Finish or cancel them first. A worker profile is hidden from customers at once.",
+  "deleteConfirmTitle": "Delete your account?",
+  "deleteWait": "We wait {days} days. Until then you can keep your account with one tap. After that nobody can bring it back.",
+  "@deleteWait": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePlanned": "Your account will be deleted on {date}",
+  "@deletePlanned": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWaitsForJobs": "You still have open jobs. Finish or cancel them first.",
+  "deleteKeep": "Keep my account",
+  "deleteCancelled": "Your account stays."
 }

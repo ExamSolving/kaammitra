@@ -13,7 +13,11 @@
     { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "scheduledDate", "order": "ASCENDING" }] },
     { "collectionGroup": "reviews", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "workerId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
     { "collectionGroup": "reviews", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "workerId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "rating", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
-    { "collectionGroup": "reviews", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] }
+    { "collectionGroup": "reviews", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "reports", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isClosed", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "support_tickets", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "isClosed", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "support_tickets", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "userId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "deletion_requests", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "scheduledFor", "order": "ASCENDING" }] }
   ],
   "fieldOverrides": [
     { "collectionGroup": "rate_limits", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
@@ -22,6 +26,9 @@
     { "collectionGroup": "assisted_drafts", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "worker_contacts", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "enquiry_locks", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "restricted_phones", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "blocks", "fieldPath": "otherUid", "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] },
+    { "collectionGroup": "favourites", "fieldPath": "workerName", "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] },
     { "collectionGroup": "private", "fieldPath": "phone", "indexes": [{ "order": "ASCENDING", "queryScope": "COLLECTION" }, { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }] }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "requestId": "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90",
+  "payload": {
+    "targetType": "job",
+    "targetId": "e_sample",
+    "reasonCode": "no_show",
+    "details": "Accepted the job but did not come.",
+    "photoIds": [
+      "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90"
+    ],
+    "alsoBlock": true
+  }
+}

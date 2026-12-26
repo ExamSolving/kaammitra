@@ -14,11 +14,13 @@ import 'package:material_ui/material_ui.dart';
 class WorkerReviewsScreen extends ConsumerWidget {
   const WorkerReviewsScreen({
     required this.workerId,
+    required this.onReport,
     required this.onBack,
     super.key,
   });
 
   final String workerId;
+  final ValueChanged<String> onReport;
   final VoidCallback onBack;
 
   @override
@@ -47,7 +49,11 @@ class WorkerReviewsScreen extends ConsumerWidget {
                     actionLabel: l10n.actionBack,
                     onAction: onBack,
                   )
-                : ReviewList(workerId: workerId, totals: worker.rating),
+                : ReviewList(
+                    workerId: workerId,
+                    totals: worker.rating,
+                    onReport: onReport,
+                  ),
           ),
     );
   }

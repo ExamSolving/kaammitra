@@ -35,7 +35,7 @@ No single layer is trusted alone. App Check in particular reduces abuse but does
 - Phone OTP. New Firebase projects [allow no SMS regions by default](https://firebase.google.com/docs/auth/android/phone-auth), so only India is enabled.
 - The app's signing fingerprints are registered so Play Integrity can verify it. Firebase falls back to reCAPTCHA if that is unavailable.
 - Test phone numbers are removed before launch.
-- Sessions stay signed in. Account deletion and changes to payment-related details need a recent login.
+- Sessions stay signed in. Changes to payment-related details need a recent login. Account deletion has a wait of 7 days instead (decision 0014).
 
 **Known weakness:** phone numbers can be recycled or taken over by SIM swap. For this reason an account never holds money, and a sudden device change on a worker account is recorded.
 
@@ -67,7 +67,8 @@ Staff roles are stored only in **`admin_users`**. Rules and staff functions read
 | `bookings.view` | Yes | Yes | Yes |
 | `bookings.resolve` | Yes | Yes | Yes |
 | `reviews.moderate` | Yes | Yes | Yes |
-| `reports.resolve` | Yes | Yes | Yes |
+| `reports.resolve` (also support) | Yes | Yes | Yes |
+| `accounts.delete` (without the wait) | No | No | Yes |
 | `analytics.view` | Operational only | Yes | Yes |
 | `broadcasts.send` | No | Yes | Yes |
 | `reports.export` | No | Yes, logged | Yes, logged |
@@ -109,7 +110,8 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `reviews` | Anyone if published; author and staff in every state. The worker does not see a held one | None |
 | `plans` | Anyone if active; staff | None |
 | `payments`, `subscriptions`, `featured_slots` | Owning worker; staff | None |
-| `support_tickets` | Owner; staff | None |
+| `support_tickets` with `messages` | Owner, without notes of staff; staff | None |
+| `deletion_requests/{uid}` | Owner; staff | None |
 | `reports`, `promotions`, `stats`, `broadcasts` | Staff | None |
 | `audit_logs` | Staff with permission | None |
 | Technical collections, `payment_events`, `pay_links` | None (staff read for events) | None |
@@ -131,7 +133,6 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `workers/{uid}/profile/`, `portfolio/` | Functions | – | Public |
 | `held/{uid}/` | Functions, during a suspension | – | Nobody |
 | `enquiries/{customerId}/` | Functions | – | Whoever knows the random name; it is only in the enquiry |
-| `reports/{reportId}/` | Functions | – | Staff |
 
 No app can write to the storage. Folders cannot be listed.
 

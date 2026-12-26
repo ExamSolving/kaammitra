@@ -22,6 +22,8 @@ export const DEFAULT_LIMITS = {
   previewPromotion: { max: 10, per: "hour" },
   createPurchaseOrder: { max: 10, per: "hour" },
   createSupportTicket: { max: 5, per: "day" },
+  replySupportTicket: { max: 30, per: "day" },
+  blockUser: { max: 30, per: "day" },
   coreCheck: { max: 30, per: "hour" },
 } as const satisfies Record<string, RateLimit>;
 

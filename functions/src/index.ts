@@ -57,6 +57,17 @@ export { submitReview } from "./reviews/submit_review.js";
 export { replyToReview } from "./reviews/reply_to_review.js";
 export { moderateReview } from "./reviews/moderate_review.js";
 
+// M14: reports, blocks, support and account deletion
+export { createReport } from "./support/create_report.js";
+export { resolveReport } from "./support/resolve_report.js";
+export { blockUser } from "./support/blocks.js";
+export { answerSupportTicket, saveSupportTicket } from "./support/support_tickets.js";
+export {
+  finishAccountDeletion,
+  processAccountDeletions,
+  requestAccountDeletion,
+} from "./accounts/account_deletion.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

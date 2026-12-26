@@ -1,0 +1,11 @@
+{
+  "maxDetails": 1000,
+  "minDetailsForOther": 10,
+  "maxPhotos": 3,
+  "reasons": {
+    "user": ["safety", "fraud", "fake_profile", "abuse", "other"],
+    "job": ["safety", "fraud", "abuse", "no_show", "other"],
+    "review": ["abuse", "private_details", "fake_review", "other"]
+  },
+  "outcomes": ["account_action", "content_removed", "warned", "settled", "no_violation"]
+}

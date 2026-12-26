@@ -19,6 +19,7 @@ export const LOWEST_ROLE = {
   "bookings.resolve": "moderator",
   "reviews.moderate": "moderator",
   "reports.resolve": "moderator",
+  "accounts.delete": "super_admin",
   "analytics.view": "moderator",
   "broadcasts.send": "admin",
   "reports.export": "admin",

@@ -38,6 +38,10 @@ import 'package:kaammitra_mobile/features/notifications/domain/repositories/devi
 import 'package:kaammitra_mobile/features/notifications/domain/repositories/notification_repository.dart';
 import 'package:kaammitra_mobile/features/reviews/domain/entities/review.dart';
 import 'package:kaammitra_mobile/features/reviews/domain/repositories/review_repository.dart';
+import 'package:kaammitra_mobile/features/support/domain/entities/account_deletion.dart';
+import 'package:kaammitra_mobile/features/support/domain/entities/report.dart';
+import 'package:kaammitra_mobile/features/support/domain/entities/support_ticket.dart';
+import 'package:kaammitra_mobile/features/support/domain/repositories/support_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -1160,4 +1164,127 @@ Review testReview({
   status: status,
   removeReason: removeReason,
   editableUntil: editableUntil,
+);
+
+class FakeSupportRepository implements SupportRepository {
+  FakeSupportRepository({
+    this.blocked = const <BlockedPerson>[],
+    this.tickets = const <SupportTicket>[],
+    this.messages = const <SupportMessage>[],
+    this.deletion,
+  });
+
+  List<BlockedPerson> blocked;
+  List<SupportTicket> tickets;
+  List<SupportMessage> messages;
+  AccountDeletion? deletion;
+  final List<ReportDraft> reports = <ReportDraft>[];
+  final List<String> requests = <String>[];
+
+  /// When set, the next changes fail with this error.
+  Exception? error;
+  final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  Stream<T> _watch<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+
+  void _change(void Function() change) {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    change();
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> report(ReportDraft draft, {required String requestId}) async {
+    requests.add(requestId);
+    _change(() => reports.add(draft));
+  }
+
+  @override
+  Future<void> setBlocked(String personId, {required bool isBlocked}) async =>
+      _change(
+        () => blocked = <BlockedPerson>[
+          for (final BlockedPerson person in blocked)
+            if (person.uid != personId) person,
+          if (isBlocked) BlockedPerson(uid: personId, name: 'Ramesh Kumar'),
+        ],
+      );
+
+  @override
+  Stream<List<BlockedPerson>> watchBlocked(String uid) => _watch(() => blocked);
+
+  @override
+  Stream<List<SupportTicket>> watchTickets(String uid) => _watch(() => tickets);
+
+  @override
+  Stream<List<SupportMessage>> watchMessages(String uid, String ticketId) =>
+      _watch(() => messages);
+
+  @override
+  Future<String> ask(
+    SupportCategory category,
+    String text, {
+    required String requestId,
+  }) async {
+    requests.add(requestId);
+    _change(() {
+      tickets = <SupportTicket>[
+        testTicket(category: category, firstText: text),
+        ...tickets,
+      ];
+      messages = <SupportMessage>[
+        SupportMessage(text: text, isFromTeam: false, at: DateTime(2027)),
+      ];
+    });
+    return 't1';
+  }
+
+  @override
+  Future<void> reply(
+    String ticketId,
+    String text, {
+    required String requestId,
+  }) async {
+    requests.add(requestId);
+    _change(
+      () => messages = <SupportMessage>[
+        ...messages,
+        SupportMessage(text: text, isFromTeam: false, at: DateTime(2027, 2)),
+      ],
+    );
+  }
+
+  @override
+  Future<void> close(String ticketId) async => _change(
+    () => tickets = <SupportTicket>[testTicket(status: SupportStatus.resolved)],
+  );
+
+  @override
+  Stream<AccountDeletion?> watchDeletion(String uid) => _watch(() => deletion);
+
+  @override
+  Future<void> requestDeletion() async => _change(
+    () => deletion = AccountDeletion(scheduledFor: DateTime(2027, 1, 22)),
+  );
+
+  @override
+  Future<void> cancelDeletion() async => _change(() => deletion = null);
+}
+
+SupportTicket testTicket({
+  SupportCategory category = SupportCategory.app,
+  String firstText = 'The app closes by itself',
+  SupportStatus status = SupportStatus.open,
+}) => SupportTicket(
+  id: 't1',
+  number: 'KM-1001',
+  category: category,
+  firstText: firstText,
+  status: status,
+  createdAt: DateTime(2027),
 );

@@ -1,0 +1,7 @@
+{
+  "categories": ["account", "worker_profile", "job", "app", "privacy", "other"],
+  "minText": 10,
+  "maxText": 1000,
+  "maxOpen": 3,
+  "daysToAnswer": 2
+}

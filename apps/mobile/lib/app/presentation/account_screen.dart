@@ -19,6 +19,7 @@ import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
+import 'package:kaammitra_mobile/features/support/presentation/widgets/deletion_card.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -109,6 +110,7 @@ class AccountScreen extends ConsumerWidget {
           ),
           if (profile != null) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
+            const DeletionCard(),
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -136,6 +138,15 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
           ],
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: _LinkRow(
+              icon: Icons.support_agent,
+              label: l10n.helpTitle,
+              onTap: () => context.push<void>(AppRoutes.help),
+            ),
+          ),
           const SizedBox(height: AppSpacing.xl),
           AppButton(
             label: isWorker

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { UserCallOptions } from "../core/secure_call.js";
+import { blockBetween } from "../support/blocks.js";
 import { zoneOf } from "../workers/review_queue.js";
 import { publicText } from "../workers/worker_fields.js";
 import { toMillis } from "../workers/worker_record.js";
@@ -69,7 +70,11 @@ export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
       throw new AppError("not-allowed-now", { fields: ["openEnquiries"] });
     }
     const worker = (await tx.get(db.doc(`workers/${workerId}`))).data();
-    if (worker?.["isListed"] !== true || !(worker["serviceIds"] as string[]).includes(serviceId)) {
+    const block = await blockBetween(context, uid, workerId);
+    if (block === "own") {
+      throw new AppError("not-allowed-now", { fields: ["blocked"] });
+    }
+    if (block || worker?.["isListed"] !== true || !(worker["serviceIds"] as string[]).includes(serviceId)) {
       throw new AppError("not-found");
     }
     const address = (await tx.get(db.doc(`users/${uid}/addresses/${input.addressId}`))).data();

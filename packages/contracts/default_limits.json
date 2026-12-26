@@ -59,6 +59,14 @@
     "max": 5,
     "per": "day"
   },
+  "replySupportTicket": {
+    "max": 30,
+    "per": "day"
+  },
+  "blockUser": {
+    "max": 30,
+    "per": "day"
+  },
   "coreCheck": {
     "max": 30,
     "per": "hour"

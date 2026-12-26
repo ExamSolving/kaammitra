@@ -14,6 +14,8 @@ import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
+import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
+import 'package:kaammitra_mobile/features/support/presentation/widgets/unblock_button.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -98,6 +100,10 @@ class _ContactBarState extends ConsumerState<ContactBar> {
       ),
     );
 
+    final bool isBlocked = ref
+        .watch(blockedIdsProvider)
+        .contains(widget.worker.id);
+
     Widget button(ContactChannel channel, String label, IconData icon) =>
         Expanded(
           child: AppButton(
@@ -123,6 +129,13 @@ class _ContactBarState extends ConsumerState<ContactBar> {
         ),
         child: isOwn
             ? Center(heightFactor: 1, child: Text(l10n.contactOwn, style: note))
+            : isBlocked
+            ? Row(
+                children: <Widget>[
+                  Expanded(child: Text(l10n.blockedWorker)),
+                  UnblockButton(personId: widget.worker.id),
+                ],
+              )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[

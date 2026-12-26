@@ -8,6 +8,7 @@ import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
@@ -84,7 +85,10 @@ class JobContactCard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          isWorker ? enquiry.customerName : enquiry.workerName,
+          nameOrFormer(
+            l10n,
+            isWorker ? enquiry.customerName : enquiry.workerName,
+          ),
           style: text.titleMedium,
         ),
         if (phone != null) ...<Widget>[

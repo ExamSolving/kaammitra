@@ -160,6 +160,12 @@ void main() {
     final SignedInSession blocked = _signedIn(isActive: false);
     expect(go('/c/home', session: blocked), startsWith(AppRoutes.blocked));
     expect(go(AppRoutes.blocked, session: blocked), isNull);
+    // The number of the team is there.
+    expect(go(AppRoutes.help, session: blocked), isNull);
+    expect(
+      go(AppRoutes.helpDelete, session: blocked),
+      startsWith(AppRoutes.blocked),
+    );
   });
 
   test('nobody is moved while the session is unknown', () {

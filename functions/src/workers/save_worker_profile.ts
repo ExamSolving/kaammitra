@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRestricted } from "../accounts/restricted_phones.js";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
@@ -65,6 +66,9 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
     if (!caller.phone) {
       // Staff sign in with email and must never become workers this way.
       throw new AppError("permission-denied");
+    }
+    if (!saved && (await isRestricted(context, caller.phone))) {
+      throw new AppError("account-blocked");
     }
 
     const statusRef = db.doc(`workers/${uid}/private/status`);

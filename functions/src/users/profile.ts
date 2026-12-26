@@ -52,6 +52,11 @@ export const bootstrapUserOptions: UserCallOptions<typeof bootstrapInput> = {
       throw new AppError("permission-denied");
     }
     await requireCurrentVersions(context, input.acceptedVersions);
+    const deletion = (await tx.get(db.doc(`deletion_requests/${uid}`))).data();
+    if (deletion?.["status"] === "processing" || deletion?.["status"] === "completed") {
+      // The login of a deleted account can stay valid for up to an hour.
+      throw new AppError("account-blocked");
+    }
 
     const ref = db.doc(`users/${uid}`);
     tx.create(ref, {

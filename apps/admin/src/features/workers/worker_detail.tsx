@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Message } from "@/components/message";
+import { Fact, Panel } from "@/components/panel";
 import { useAuditLog } from "@/features/audit/api";
 import { AuditTable } from "@/features/audit/audit_table";
 import { useStaff } from "@/features/staff_auth/session";
@@ -238,20 +239,6 @@ function PendingChanges({
 }
 
 const price = (paise: number | null) => (paise === null ? text.askPrice : formatRupees(paise));
-
-const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="rounded-xl border border-border bg-surface p-5 shadow-card">
-    <h3 className="mb-3 text-xl text-navy">{title}</h3>
-    <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-5 gap-y-2">{children}</dl>
-  </section>
-);
-
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <>
-    <dt className="text-ink-muted">{label}</dt>
-    <dd className="break-words whitespace-pre-wrap">{children}</dd>
-  </>
-);
 
 /** Next.js cannot shrink pictures in a static site, so this is a plain image. */
 const Picture = ({ path, label, className }: { path: string | null; label: string; className: string }) => (

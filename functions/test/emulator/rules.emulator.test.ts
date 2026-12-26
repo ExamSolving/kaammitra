@@ -549,6 +549,56 @@ describe("reviews", () => {
   });
 });
 
+describe("reports, support and deletion", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "reports/r1"), { reporterId: "anita", reportedUserId: "ramesh", isClosed: false });
+      await setDoc(doc(db, "support_tickets/t1"), { userId: "anita", isClosed: false });
+      await setDoc(doc(db, "support_tickets/t1/messages/001"), { userId: "anita", isInternal: false });
+      await setDoc(doc(db, "support_tickets/t1/messages/002"), { userId: "anita", isInternal: true });
+      await setDoc(doc(db, "deletion_requests/anita"), { status: "pending" });
+      await setDoc(doc(db, "users/anita/blocks/ramesh"), { otherUid: "ramesh" });
+      await setDoc(doc(db, "restricted_phones/x"), { kind: "banned" });
+    }),
+  );
+  const words = (db: ReturnType<typeof as>, ...more: ReturnType<typeof where>[]) =>
+    getDocs(query(collection(db, "support_tickets/t1/messages"), ...more));
+
+  it("show reports to staff only", async () => {
+    await assertSucceeds(getDocs(query(collection(asStaff("moderator"), "reports"), where("isClosed", "==", false))));
+    for (const uid of ["anita", "ramesh"]) {
+      await assertFails(getDoc(doc(as(uid), "reports/r1")));
+    }
+    await assertFails(setDoc(doc(as("anita"), "reports/r2"), { reporterId: "anita" }));
+  });
+
+  it("show a question to its owner, without the notes of staff", async () => {
+    const mine = as("anita");
+    await assertSucceeds(getDocs(query(collection(mine, "support_tickets"), where("userId", "==", "anita"))));
+    await assertFails(getDocs(collection(mine, "support_tickets")));
+    const own = where("userId", "==", "anita");
+    await assertSucceeds(words(mine, own, where("isInternal", "==", false)));
+    await assertFails(words(mine, own));
+    await assertFails(getDoc(doc(mine, "support_tickets/t1/messages/002")));
+    await assertFails(getDoc(doc(as("ramesh"), "support_tickets/t1")));
+    await assertSucceeds(words(asStaff("moderator")));
+    await assertFails(updateDoc(doc(mine, "support_tickets/t1"), { isClosed: true }));
+  });
+
+  it("show the own deletion and the own blocks", async () => {
+    await assertSucceeds(getDoc(doc(as("anita"), "deletion_requests/anita")));
+    // Also before there is one.
+    await assertSucceeds(getDoc(doc(as("ramesh"), "deletion_requests/ramesh")));
+    await assertFails(getDoc(doc(as("ramesh"), "deletion_requests/anita")));
+    await assertSucceeds(getDocs(collection(as("anita"), "users/anita/blocks")));
+    await assertFails(getDoc(doc(as("ramesh"), "users/anita/blocks/ramesh")));
+    await assertFails(deleteDoc(doc(as("anita"), "users/anita/blocks/ramesh")));
+    await assertFails(getDocs(query(collectionGroup(as("ramesh"), "blocks"), where("otherUid", "==", "ramesh"))));
+    await assertFails(getDoc(doc(asStaff("super_admin"), "restricted_phones/x")));
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 

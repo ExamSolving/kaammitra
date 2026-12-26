@@ -32,6 +32,7 @@ class EnquiryScreen extends ConsumerWidget {
     this.onFindOthers,
     this.onBookAgain,
     this.onReview,
+    this.onReport,
     super.key,
   });
 
@@ -44,6 +45,7 @@ class EnquiryScreen extends ConsumerWidget {
   final ValueChanged<String>? onFindOthers;
   final ValueChanged<Enquiry>? onBookAgain;
   final ValueChanged<int?>? onReview;
+  final ValueChanged<Enquiry>? onReport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -135,6 +137,13 @@ class EnquiryScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           EnquiryActions(enquiry: enquiry, isWorker: isWorker),
         ],
+        const SizedBox(height: AppSpacing.md),
+        AppButton(
+          label: l10n.reportOrBlock,
+          kind: AppButtonKind.text,
+          icon: Icons.flag_outlined,
+          onPressed: () => onReport?.call(enquiry),
+        ),
       ],
     );
   }

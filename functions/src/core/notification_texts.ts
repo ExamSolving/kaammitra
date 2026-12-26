@@ -128,6 +128,22 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "Your answer was removed", body: "It did not follow our rules for reviews." },
     hi: { title: "आपका जवाब हटा दिया गया", body: "वह राय के हमारे नियमों के अनुसार नहीं था।" },
   },
+  report_closed: {
+    en: { title: "We looked at your report", body: "Thank you. You help to keep KaamMitra safe for everybody." },
+    hi: { title: "हमने आपकी शिकायत देख ली है", body: "धन्यवाद। आपकी मदद से KaamMitra सबके लिए सुरक्षित रहता है।" },
+  },
+  support_answered: {
+    en: { title: "Our team has answered", body: "Open your question to read the answer." },
+    hi: { title: "हमारी टीम ने जवाब दिया है", body: "जवाब पढ़ने के लिए अपना सवाल खोलें।" },
+  },
+  deletion_requested: {
+    en: { title: "Your account will be deleted", body: "Open this if it was not you, or if you want to keep your account." },
+    hi: { title: "आपका खाता हटाया जाएगा", body: "अगर यह आपने नहीं किया या खाता रखना चाहते हैं, तो इसे खोलें।" },
+  },
+  deletion_waiting: {
+    en: { title: "Your account is not deleted yet", body: "Please finish or cancel your open jobs first." },
+    hi: { title: "आपका खाता अभी हटा नहीं है", body: "पहले अपने बाक़ी काम पूरे करें या रद्द करें।" },
+  },
 } as const satisfies Record<string, { en: Text; hi: Text }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TEXTS;

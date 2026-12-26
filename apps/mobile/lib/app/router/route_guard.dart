@@ -60,7 +60,7 @@ String? resolveRedirect({
       return goTo(AppRoutes.welcome);
     case SignedInSession(profile: final UserProfile profile):
       if (!profile.isActive) {
-        return goTo(AppRoutes.blocked);
+        return location == AppRoutes.help ? null : goTo(AppRoutes.blocked);
       }
       if (!profile.hasAccepted(
         privacy: config.privacyVersion,

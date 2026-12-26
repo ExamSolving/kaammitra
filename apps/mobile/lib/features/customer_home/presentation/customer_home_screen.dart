@@ -18,6 +18,7 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worke
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/active_job.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
+import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -164,10 +165,14 @@ class _Nearby extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final String? areaId = ref.watch(selectedAreaProvider)?.id;
-    final List<ListedWorker> workers = areaId == null
-        ? const <ListedWorker>[]
-        : ref.watch(nearbyWorkersProvider(areaId)).value ??
-              const <ListedWorker>[];
+    final Set<String> blocked = ref.watch(blockedIdsProvider);
+    final List<ListedWorker> workers = <ListedWorker>[
+      if (areaId != null)
+        for (final ListedWorker worker
+            in ref.watch(nearbyWorkersProvider(areaId)).value ??
+                const <ListedWorker>[])
+          if (!blocked.contains(worker.id)) worker,
+    ];
     if (workers.isEmpty) {
       return const SizedBox.shrink();
     }

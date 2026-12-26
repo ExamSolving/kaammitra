@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -33,6 +34,7 @@ class WorkerScreen extends ConsumerWidget {
     required this.onSignIn,
     required this.onEnquire,
     required this.onOpenReviews,
+    required this.onReport,
     required this.onBack,
     this.serviceId,
     super.key,
@@ -49,6 +51,9 @@ class WorkerScreen extends ConsumerWidget {
 
   /// Opens all reviews.
   final VoidCallback onOpenReviews;
+
+  /// Opens the form for a report, also for blocking.
+  final VoidCallback onReport;
   final VoidCallback onBack;
 
   @override
@@ -147,6 +152,13 @@ class WorkerScreen extends ConsumerWidget {
                 onOpenAll: onOpenReviews,
               ),
               _WorkPhotos(workerId: worker.id),
+              const SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.reportOrBlock,
+                kind: AppButtonKind.text,
+                icon: Icons.flag_outlined,
+                onPressed: onReport,
+              ),
             ],
           ),
         ),

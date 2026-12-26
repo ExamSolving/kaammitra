@@ -18,6 +18,7 @@ import 'package:kaammitra_mobile/features/discovery/application/results_controll
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_order.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
+import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,8 +182,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final bool hasRating = results.workers.any(
       (ListedWorker worker) => worker.rating.count > 0,
     );
+    final Set<String> blocked = ref.watch(blockedIdsProvider);
     final List<ListedWorker> shown = arrangeWorkers(
-      results.workers,
+      <ListedWorker>[
+        for (final ListedWorker worker in results.workers)
+          if (!blocked.contains(worker.id)) worker,
+      ],
       sort: _sort,
       filter: _filter,
       place: area.centroid,

@@ -18,6 +18,7 @@ import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart
 import 'package:kaammitra_mobile/features/notifications/application/device_registrar.dart';
 import 'package:kaammitra_mobile/features/notifications/application/notification_providers.dart';
 import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
+import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,6 +39,8 @@ Future<void> pumpApp(
   FakeLinkOpener? links,
   FakeJobRepository? jobs,
   FakeReviewRepository? reviews,
+  FakeSupportRepository? support,
+  AppConfig config = const AppConfig(),
   FakePushService? push,
   FakeDeviceRepository? devices,
   FakeNotificationRepository? notifications,
@@ -54,7 +57,7 @@ Future<void> pumpApp(
       retry: (int count, Object error) => null,
       overrides: [
         preferencesStoreProvider.overrideWithValue(store),
-        appConfigSourceProvider.overrideWithValue(const FakeAppConfigSource()),
+        appConfigSourceProvider.overrideWithValue(FakeAppConfigSource(config)),
         authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
         profileRepositoryProvider.overrideWithValue(
           profiles ?? FakeProfileRepository(),
@@ -73,6 +76,9 @@ Future<void> pumpApp(
         jobRepositoryProvider.overrideWithValue(jobs ?? FakeJobRepository()),
         reviewRepositoryProvider.overrideWithValue(
           reviews ?? FakeReviewRepository(),
+        ),
+        supportRepositoryProvider.overrideWithValue(
+          support ?? FakeSupportRepository(),
         ),
         pushServiceProvider.overrideWithValue(push ?? FakePushService()),
         deviceRepositoryProvider.overrideWithValue(

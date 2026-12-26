@@ -37,6 +37,13 @@ import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/notifications_screen.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/review_form_screen.dart';
+import 'package:kaammitra_mobile/features/support/domain/entities/report.dart';
+import 'package:kaammitra_mobile/features/support/presentation/ask_screen.dart';
+import 'package:kaammitra_mobile/features/support/presentation/blocked_screen.dart';
+import 'package:kaammitra_mobile/features/support/presentation/delete_account_screen.dart';
+import 'package:kaammitra_mobile/features/support/presentation/help_screen.dart';
+import 'package:kaammitra_mobile/features/support/presentation/report_screen.dart';
+import 'package:kaammitra_mobile/features/support/presentation/ticket_screen.dart';
 import 'package:kaammitra_mobile/features/worker_dashboard/presentation/worker_dashboard_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/own_reviews_screen.dart';
@@ -197,6 +204,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 Future<ServiceArea?> _chooseArea(BuildContext context, String? selectedId) =>
     context.push<ServiceArea>(AppRoutes.chooseArea(selectedId));
 
+Future<void> _report(
+  BuildContext context,
+  ReportTarget target,
+  String id, {
+  String? personId,
+}) => context.push<void>(AppRoutes.report(target.name, id, personId: personId));
+
 /// The place for searching workers, remembered on this phone.
 Future<void> _chooseHomeArea(BuildContext context, Ref ref) async {
   final ServiceArea? area = await _chooseArea(
@@ -219,6 +233,10 @@ GoRoute _workerRoute() => GoRoute(
         context.go(AppRoutes.withReturn(AppRoutes.login, _workerPage(state))),
     onEnquire: () => context.go(_workerPage(state, '/enquiry')),
     onOpenReviews: () => context.go(_workerPage(state, '/reviews')),
+    onReport: () {
+      final String id = state.pathParameters['id']!;
+      unawaited(_report(context, ReportTarget.user, id, personId: id));
+    },
     onBack: () => context.pop(),
   ),
   routes: <RouteBase>[
@@ -227,6 +245,8 @@ GoRoute _workerRoute() => GoRoute(
       builder: (BuildContext context, GoRouterState state) =>
           WorkerReviewsScreen(
             workerId: state.pathParameters['id']!,
+            onReport: (String id) =>
+                unawaited(_report(context, ReportTarget.review, id)),
             onBack: () => context.pop(),
           ),
     ),
@@ -313,6 +333,14 @@ GoRoute _jobRoute({required bool isWorker}) => GoRoute(
               workerId: enquiry.workerId,
             ),
           ),
+    onReport: (Enquiry enquiry) => unawaited(
+      _report(
+        context,
+        ReportTarget.job,
+        enquiry.id,
+        personId: isWorker ? enquiry.customerId : enquiry.workerId,
+      ),
+    ),
     onReview: isWorker
         ? null
         : (int? stars) =>
@@ -413,8 +441,11 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
   ),
   GoRoute(
     path: 'reviews',
-    builder: (BuildContext context, GoRouterState state) =>
-        OwnReviewsScreen(onBack: () => context.go(AppRoutes.workerProfile)),
+    builder: (BuildContext context, GoRouterState state) => OwnReviewsScreen(
+      onReport: (String id) =>
+          unawaited(_report(context, ReportTarget.review, id)),
+      onBack: () => context.go(AppRoutes.workerProfile),
+    ),
   ),
   GoRoute(
     path: 'appeal',
@@ -506,6 +537,9 @@ List<RouteBase> _accountRoutes(Ref ref) {
         message: AppLocalizations.of(context).errorAccountBlocked,
         actionLabel: AppLocalizations.of(context).accountSignOut,
         onAction: () => unawaited(ref.read(signOutProvider)()),
+        // The page with the support number is open to everybody.
+        otherLabel: AppLocalizations.of(context).helpTitle,
+        onOther: () => context.push<void>(AppRoutes.help),
       ),
     ),
     GoRoute(
@@ -522,6 +556,56 @@ List<RouteBase> _accountRoutes(Ref ref) {
             onBack: () =>
                 context.canPop() ? context.pop() : context.go(AppRoutes.start),
           ),
+    ),
+    GoRoute(
+      path: AppRoutes.help,
+      builder: (BuildContext context, GoRouterState state) => HelpScreen(
+        onAsk: () => context.push<void>(AppRoutes.helpAsk),
+        onOpenTicket: (String id) =>
+            context.push<void>(AppRoutes.helpTicket(id)),
+        onOpenBlocked: () => context.push<void>(AppRoutes.helpBlocked),
+        onDeleteAccount: () => context.push<void>(AppRoutes.helpDelete),
+        onBack: () => _leave(context),
+      ),
+      routes: <RouteBase>[
+        GoRoute(
+          path: 'ask',
+          builder: (BuildContext context, GoRouterState state) => AskScreen(
+            onSent: (String id) =>
+                context.pushReplacement(AppRoutes.helpTicket(id)),
+            onBack: () => _leave(context),
+          ),
+        ),
+        GoRoute(
+          path: 'ticket/:id',
+          builder: (BuildContext context, GoRouterState state) => TicketScreen(
+            ticketId: state.pathParameters['id']!,
+            onBack: () => _leave(context),
+          ),
+        ),
+        GoRoute(
+          path: 'blocked',
+          builder: (BuildContext context, GoRouterState state) =>
+              BlockedScreen(onBack: () => _leave(context)),
+        ),
+        GoRoute(
+          path: 'delete',
+          builder: (BuildContext context, GoRouterState state) =>
+              DeleteAccountScreen(onBack: () => _leave(context)),
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/report/:target/:id',
+      builder: (BuildContext context, GoRouterState state) => ReportScreen(
+        target:
+            ReportTarget.values.asNameMap()[state.pathParameters['target']] ??
+            ReportTarget.job,
+        targetId: state.pathParameters['id']!,
+        personId: state.uri.queryParameters['person'],
+        onSignIn: () => context.go(AppRoutes.login),
+        onDone: () => _leave(context),
+      ),
     ),
     GoRoute(
       path: AppRoutes.area,
@@ -541,3 +625,8 @@ List<RouteBase> _accountRoutes(Ref ref) {
     ),
   ];
 }
+
+/// Closes a page of both modes. Opened from a message, there may be nothing
+/// below it.
+void _leave(BuildContext context) =>
+    context.canPop() ? context.pop() : context.go(AppRoutes.start);

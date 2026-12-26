@@ -12,6 +12,7 @@ class AppConfig {
     this.privacyVersion = 1,
     this.termsVersion = 1,
     this.catalogueVersion = 0,
+    this.supportPhone,
   });
 
   final String minVersion;
@@ -21,6 +22,9 @@ class AppConfig {
 
   /// Rises when staff change a service or place. 0 means never.
   final int catalogueVersion;
+
+  /// Set by staff. Null when nobody answers calls yet.
+  final String? supportPhone;
 
   bool requiresUpdate(String installed) =>
       compareVersions(installed, minVersion) < 0;

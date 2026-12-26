@@ -1,3 +1,5 @@
+import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +11,8 @@ class StatusScreen extends StatelessWidget {
     required this.message,
     this.actionLabel,
     this.onAction,
+    this.otherLabel,
+    this.onOther,
     super.key,
   });
 
@@ -17,8 +21,13 @@ class StatusScreen extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// A second, less important way out.
+  final String? otherLabel;
+  final VoidCallback? onOther;
+
   @override
   Widget build(BuildContext context) {
+    final String? otherLabel = this.otherLabel;
     return Scaffold(
       appBar: const BrandAppBar(),
       body: MessageView(
@@ -27,6 +36,16 @@ class StatusScreen extends StatelessWidget {
         actionLabel: actionLabel,
         onAction: onAction,
       ),
+      bottomNavigationBar: otherLabel == null
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.all(AppSpacing.screen),
+              child: AppButton(
+                label: otherLabel,
+                kind: AppButtonKind.text,
+                onPressed: onOther,
+              ),
+            ),
     );
   }
 }
