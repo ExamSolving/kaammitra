@@ -17,6 +17,7 @@ import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/notifications/application/device_registrar.dart';
 import 'package:kaammitra_mobile/features/notifications/application/notification_providers.dart';
+import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +37,7 @@ Future<void> pumpApp(
   FakeSavedWorkerRepository? saved,
   FakeLinkOpener? links,
   FakeJobRepository? jobs,
+  FakeReviewRepository? reviews,
   FakePushService? push,
   FakeDeviceRepository? devices,
   FakeNotificationRepository? notifications,
@@ -69,6 +71,9 @@ Future<void> pumpApp(
         ),
         linkOpenerProvider.overrideWithValue(links ?? FakeLinkOpener()),
         jobRepositoryProvider.overrideWithValue(jobs ?? FakeJobRepository()),
+        reviewRepositoryProvider.overrideWithValue(
+          reviews ?? FakeReviewRepository(),
+        ),
         pushServiceProvider.overrideWithValue(push ?? FakePushService()),
         deviceRepositoryProvider.overrideWithValue(
           devices ?? FakeDeviceRepository(),

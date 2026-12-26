@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
+import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 
@@ -46,8 +47,7 @@ abstract final class ListedWorkerModel {
           WorkerAvailability.available,
       availableFrom: availableFrom is Timestamp ? availableFrom.toDate() : null,
       isVerified: badges is List<Object?> && badges.contains('verified'),
-      ratingAvg: _number(data['ratingAvg'])?.toDouble() ?? 0,
-      ratingCount: _number(data['ratingCount'])?.toInt() ?? 0,
+      rating: RatingTotals.fromMap(data),
       responseRate: _number(data['responseRate'])?.toDouble(),
       hasWhatsapp: data['hasWhatsapp'] == true,
     );

@@ -1,0 +1,9 @@
+{
+  "daysToReview": 30,
+  "hoursToEdit": 48,
+  "maxComment": 500,
+  "maxReply": 300,
+  "goodTags": ["on_time", "good_work", "fair_price", "friendly"],
+  "badTags": ["late", "poor_work", "high_price", "unfriendly"],
+  "removeReasons": ["abusive", "private_details", "not_genuine", "not_about_work", "other"]
+}

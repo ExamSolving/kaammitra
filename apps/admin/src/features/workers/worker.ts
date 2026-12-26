@@ -40,6 +40,8 @@ export interface Worker extends WorkerRow {
   startingPricePaise: number | null;
   radiusKm: number | null;
   workingHours: Record<string, [string, string]>;
+  ratingAvg: number;
+  ratingCount: number;
   isListed: boolean;
   /** Places where customers find this worker. */
   reachedAreaIds: string[];

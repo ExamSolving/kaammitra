@@ -454,33 +454,43 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 | Field | Type | Notes |
 |---|---|---|
 | `workerId`, `customerId`, `serviceId` | string | |
-| `customerFirstName` | string | |
+| `zoneId` | string or null | The worker's town; its staff decide |
+| `customerFirstName`, `workerName` | string | Names when it was written |
 | `rating` | number | Whole number, 1–5 |
 | `tags` | array of string | For example `on_time`, `fair_price` |
 | `comment` | string or null | Up to 500 characters |
-| `reply` | map or null | `text`, `at` |
+| `reply` | map or null | `text`, `at`; one for a review |
+| `replyRemoved` | boolean | Staff removed the reply; there is no second one |
 | `status` | string | `published`, `held`, `removed` |
-| `moderation` | map or null | `reasonCode`, `by`, `at` |
-| `editableUntil` | timestamp | 48 hours |
+| `heldFor` | string or null | `words` (insult) or `repeat` (third review for the same worker) |
+| `removeReason` | string or null | A code from `packages/contracts/review_rules.json`. Who decided is in `audit_logs` |
+| `editableUntil` | timestamp | 48 hours. Ends with the change or the reply |
+| `isEdited` | boolean | |
+| `createdAt`, `updatedAt` | timestamp | |
 
 ```json
 {
   "workerId": "w_ramesh",
   "customerId": "c_anita",
   "serviceId": "electrician",
+  "zoneId": "padrauna",
   "customerFirstName": "Anita",
+  "workerName": "Ramesh Kumar",
   "rating": 5,
   "tags": ["on_time", "fair_price"],
   "comment": "Came on time and explained the problem.",
   "reply": null,
   "status": "published",
-  "moderation": null,
+  "replyRemoved": false,
+  "heldFor": null,
+  "removeReason": null,
+  "isEdited": false,
   "editableUntil": "2027-02-14T10:00:00+05:30"
 }
 ```
 
 - **Relationships:** booking, worker, customer.
-- **Indexes:** `workerId` + `status` + `createdAt` desc; `status` + `createdAt`.
+- **Indexes:** `workerId` + `status` + `createdAt` desc; the same with `rating`; `status` + `createdAt` desc.
 - **Permissions:** public read when `published`. The author and staff read in any state. Function writes.
 - **Security:** the review and the worker's rating totals change in one transaction. Removing or editing a review reverses its effect. `customerId` is a random ID and reveals no contact details.
 

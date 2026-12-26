@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
+import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 
 enum WorkerAvailability { available, busy, off }
 
@@ -27,8 +28,7 @@ class ListedWorker {
     this.availability = WorkerAvailability.available,
     this.availableFrom,
     this.isVerified = false,
-    this.ratingAvg = 0,
-    this.ratingCount = 0,
+    this.rating = const RatingTotals(),
     this.responseRate,
     this.hasWhatsapp = false,
   });
@@ -64,8 +64,7 @@ class ListedWorker {
   /// The first working day after a break.
   final DateTime? availableFrom;
   final bool isVerified;
-  final double ratingAvg;
-  final int ratingCount;
+  final RatingTotals rating;
 
   /// From 0 to 1. Null until there are enough enquiries.
   final double? responseRate;

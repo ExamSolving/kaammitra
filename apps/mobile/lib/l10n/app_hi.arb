@@ -639,5 +639,71 @@
   "stepDone": "कारीगर ने पूरा किया",
   "stepDisputed": "दिक़्क़त बताई गई",
   "stepCompleted": "पूरा मानकर बंद",
-  "stepCancelled": "रद्द करके बंद"
+  "stepCancelled": "रद्द करके बंद",
+  "reviewsTitle": "रिव्यू",
+  "reviewsAll": "सभी रिव्यू",
+  "reviewsOwn": "मेरे रिव्यू",
+  "reviewsNoneOwn": "अभी कोई रिव्यू नहीं है। काम पूरा होने के बाद ग्राहक रिव्यू लिख सकते हैं।",
+  "reviewsFilterAll": "सभी",
+  "reviewCount": "रिव्यू: {count}",
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starsOf": "5 में से {count} स्टार",
+  "@starsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stars1": "बहुत ख़राब",
+  "stars2": "ख़राब",
+  "stars3": "ठीक-ठाक",
+  "stars4": "अच्छा",
+  "stars5": "बहुत अच्छा",
+  "tagOnTime": "समय पर आए",
+  "tagGoodWork": "अच्छा काम",
+  "tagFairPrice": "सही दाम",
+  "tagFriendly": "अच्छा व्यवहार",
+  "tagLate": "देर से आए",
+  "tagPoorWork": "काम ठीक नहीं",
+  "tagHighPrice": "दाम ज़्यादा",
+  "tagUnfriendly": "व्यवहार ठीक नहीं",
+  "reviewAsk": "काम कैसा रहा?",
+  "reviewTitle": "रिव्यू लिखें",
+  "reviewComment": "दूसरों को क्या पता होना चाहिए? (वैकल्पिक)",
+  "reviewCommentHelper": "सिर्फ़ काम के बारे में लिखें। फ़ोन नंबर न लिखें।",
+  "reviewPublic": "यह रिव्यू आपके पहले नाम के साथ सबको दिखेगा। 48 घंटे के अंदर इसे एक बार बदल सकते हैं।",
+  "reviewLastChange": "रिव्यू सिर्फ़ इसी एक बार बदला जा सकता है।",
+  "reviewSend": "रिव्यू भेजें",
+  "reviewSaved": "धन्यवाद! आपका रिव्यू अब सबको दिख रहा है।",
+  "reviewHeld": "दूसरों को दिखने से पहले हमारी टीम यह रिव्यू जाँचेगी।",
+  "reviewOwn": "आपका रिव्यू",
+  "reviewChange": "रिव्यू बदलें",
+  "reviewRemoved": "हमारी टीम ने यह रिव्यू हटा दिया: {reason}",
+  "@reviewRemoved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRemovedAbusive": "इसमें अपशब्द हैं।",
+  "reviewRemovedPrivate": "इसमें निजी जानकारी है।",
+  "reviewRemovedNotGenuine": "यह किसी असली काम का नहीं लगता।",
+  "reviewRemovedNotAbout": "यह काम के बारे में नहीं है।",
+  "reviewRemovedOther": "यह हमारे नियमों के अनुसार नहीं है।",
+  "reviewTooLate": "यह अब नहीं हो सकता। वापस जाकर काम को फिर से देखें।",
+  "reviewWordsRefused": "कृपया लिखे हुए शब्द बदलकर फिर कोशिश करें।",
+  "reviewReply": "जवाब दें",
+  "reviewReplyTitle": "कारीगर का जवाब",
+  "reviewReplyLabel": "आपका जवाब",
+  "reviewReplyHelper": "इसे सब पढ़ सकते हैं। जवाब सिर्फ़ एक बार दे सकते हैं।",
+  "reviewReplyEmpty": "छोटा सा जवाब लिखें",
+  "reviewReplySend": "जवाब भेजें"
 }

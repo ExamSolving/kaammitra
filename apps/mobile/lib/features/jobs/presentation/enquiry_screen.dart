@@ -31,6 +31,7 @@ class EnquiryScreen extends ConsumerWidget {
     this.onOpenWorker,
     this.onFindOthers,
     this.onBookAgain,
+    this.onReview,
     super.key,
   });
 
@@ -42,6 +43,7 @@ class EnquiryScreen extends ConsumerWidget {
   final void Function(String workerId, String serviceId)? onOpenWorker;
   final ValueChanged<String>? onFindOthers;
   final ValueChanged<Enquiry>? onBookAgain;
+  final ValueChanged<int?>? onReview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -96,6 +98,7 @@ class EnquiryScreen extends ConsumerWidget {
             onBookAgain: onBookAgain == null
                 ? null
                 : () => onBookAgain?.call(enquiry),
+            onReview: onReview,
           )
         else
           Semantics(

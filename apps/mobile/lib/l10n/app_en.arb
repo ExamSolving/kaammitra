@@ -819,5 +819,71 @@
   "stepDone": "Finished by the worker",
   "stepDisputed": "Problem reported",
   "stepCompleted": "Closed as completed",
-  "stepCancelled": "Closed as cancelled"
+  "stepCancelled": "Closed as cancelled",
+  "reviewsTitle": "Reviews",
+  "reviewsAll": "All reviews",
+  "reviewsOwn": "My reviews",
+  "reviewsNoneOwn": "No reviews yet. Customers can write one after finished work.",
+  "reviewsFilterAll": "All",
+  "reviewCount": "Reviews: {count}",
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starsOf": "{count} of 5 stars",
+  "@starsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stars1": "Very bad",
+  "stars2": "Bad",
+  "stars3": "Okay",
+  "stars4": "Good",
+  "stars5": "Very good",
+  "tagOnTime": "On time",
+  "tagGoodWork": "Good work",
+  "tagFairPrice": "Fair price",
+  "tagFriendly": "Friendly",
+  "tagLate": "Came late",
+  "tagPoorWork": "Poor work",
+  "tagHighPrice": "Price too high",
+  "tagUnfriendly": "Unfriendly",
+  "reviewAsk": "How was the work?",
+  "reviewTitle": "Write a review",
+  "reviewComment": "What should others know? (optional)",
+  "reviewCommentHelper": "Write only about the work. No phone numbers.",
+  "reviewPublic": "Everybody can read this review with your first name. You can change it once within 48 hours.",
+  "reviewLastChange": "You can change your review only this one time.",
+  "reviewSend": "Send review",
+  "reviewSaved": "Thank you! Your review is public now.",
+  "reviewHeld": "Our team checks this review before others can see it.",
+  "reviewOwn": "Your review",
+  "reviewChange": "Change review",
+  "reviewRemoved": "Our team removed this review: {reason}",
+  "@reviewRemoved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewRemovedAbusive": "it contains insults.",
+  "reviewRemovedPrivate": "it contains private details.",
+  "reviewRemovedNotGenuine": "it does not seem to be about a real job.",
+  "reviewRemovedNotAbout": "it is not about the work.",
+  "reviewRemovedOther": "it does not follow our rules.",
+  "reviewTooLate": "This is not possible any more. Go back and look at the job again.",
+  "reviewWordsRefused": "Please change the text and try again.",
+  "reviewReply": "Reply",
+  "reviewReplyTitle": "Reply of the worker",
+  "reviewReplyLabel": "Your reply",
+  "reviewReplyHelper": "Everybody can read it. You can reply only once.",
+  "reviewReplyEmpty": "Write a short reply",
+  "reviewReplySend": "Send reply"
 }

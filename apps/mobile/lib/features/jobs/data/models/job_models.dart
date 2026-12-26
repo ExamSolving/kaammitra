@@ -65,6 +65,10 @@ abstract final class JobModels {
       startedAt: _time(data['startedAt']),
       doneAt: _time(data['workerDoneAt']),
       completedAt: _time(data['completedAt']),
+      reviewId: switch (data['reviewId']) {
+        final String id => id,
+        _ => null,
+      },
       isAutomatic: data['completionType'] == 'automatic',
       autoCompleteAt: _time(data['autoCompleteAt']),
       cancelledAt: _time(data['cancelledAt']),

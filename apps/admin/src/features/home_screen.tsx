@@ -10,6 +10,7 @@ import { useAuditLog } from "./audit/api";
 import { AuditTable } from "./audit/audit_table";
 import { useAreas, useServices } from "./catalogue/api";
 import { useStaffList } from "./staff/api";
+import { useHeldReviews } from "./reviews/api";
 import { useStaff } from "./staff_auth/session";
 import { useQueue } from "./workers/api";
 import { isLate, looksAfter } from "./workers/worker";
@@ -35,8 +36,9 @@ export function HomeScreen() {
           </Link>
         </Message>
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Waiting />
+        <HeldReviews />
         {canEdit && (
           <>
             <Count href="/services" label={text.services} items={services.data} error={services.error} />
@@ -72,6 +74,21 @@ function Waiting() {
         {queue.error
           ? errorMessage(queue.error)
           : mine && (mine.length === 0 ? text.waitingNone : late ? text.waitingLate(late) : text.waitingInTime)}
+      </span>
+    </Link>
+  );
+}
+
+function HeldReviews() {
+  const me = useStaff();
+  const held = useHeldReviews();
+  const mine = held.data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  return (
+    <Link href="/reviews" className={CARD}>
+      <span className="font-medium text-ink-muted">{text.heldReviews}</span>
+      <span className="my-1 block font-display text-4xl font-semibold text-navy">{mine?.length ?? "–"}</span>
+      <span className={`text-sm ${held.error || mine?.length ? "text-warning-text" : "text-success"}`}>
+        {held.error ? errorMessage(held.error) : mine && (mine.length === 0 ? text.waitingNone : text.heldHint)}
       </span>
     </Link>
   );

@@ -80,8 +80,8 @@ class WorkerCard extends ConsumerWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: <Widget>[
                       RatingLabel(
-                        rating: worker.ratingAvg,
-                        count: worker.ratingCount,
+                        rating: worker.rating.average,
+                        count: worker.rating.count,
                       ),
                       if (distance != null) Text(distance, style: muted),
                     ],

@@ -50,6 +50,8 @@ const worker: Worker = {
   startingPricePaise: null,
   radiusKm: 5,
   workingHours: {},
+  ratingAvg: 0,
+  ratingCount: 0,
   isListed: false,
   reachedAreaIds: [],
   phone: "+919800000002",

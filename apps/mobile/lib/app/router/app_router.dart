@@ -27,6 +27,7 @@ import 'package:kaammitra_mobile/features/customer_profile/presentation/address_
 import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_name_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/results_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/saved_workers_screen.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/worker_reviews_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_screen.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_form_screen.dart';
@@ -35,8 +36,10 @@ import 'package:kaammitra_mobile/features/jobs/presentation/job_list_screen.dart
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/notifications_screen.dart';
+import 'package:kaammitra_mobile/features/reviews/presentation/review_form_screen.dart';
 import 'package:kaammitra_mobile/features/worker_dashboard/presentation/worker_dashboard_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/own_reviews_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_section_screen.dart';
@@ -142,6 +145,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (BuildContext context) => WorkerDashboardScreen(
                 onOpenJob: (String id) => context.go(AppRoutes.workerJob(id)),
                 onOpenProfile: () => context.go(AppRoutes.workerProfile),
+                onOpenReviews: () => context.go(AppRoutes.workerReviews),
                 onImprove: (WorkerSection section) =>
                     context.go(AppRoutes.workerEdit(section.name)),
                 onOpenNotifications: () =>
@@ -166,6 +170,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 onEdit: (WorkerSection section) =>
                     context.go(AppRoutes.workerEdit(section.name)),
                 onAppeal: () => context.go(AppRoutes.workerAppeal),
+                onOpenReviews: () => context.go(AppRoutes.workerReviews),
               ),
             ),
             routes: _workerProfileRoutes,
@@ -213,9 +218,18 @@ GoRoute _workerRoute() => GoRoute(
     onSignIn: () =>
         context.go(AppRoutes.withReturn(AppRoutes.login, _workerPage(state))),
     onEnquire: () => context.go(_workerPage(state, '/enquiry')),
+    onOpenReviews: () => context.go(_workerPage(state, '/reviews')),
     onBack: () => context.pop(),
   ),
   routes: <RouteBase>[
+    GoRoute(
+      path: 'reviews',
+      builder: (BuildContext context, GoRouterState state) =>
+          WorkerReviewsScreen(
+            workerId: state.pathParameters['id']!,
+            onBack: () => context.pop(),
+          ),
+    ),
     GoRoute(
       path: 'enquiry',
       builder: (BuildContext context, GoRouterState state) => EnquiryFormScreen(
@@ -299,8 +313,24 @@ GoRoute _jobRoute({required bool isWorker}) => GoRoute(
               workerId: enquiry.workerId,
             ),
           ),
+    onReview: isWorker
+        ? null
+        : (int? stars) =>
+              context.go(AppRoutes.review(state.pathParameters['id']!, stars)),
     onBack: () => context.pop(),
   ),
+  routes: <RouteBase>[
+    if (!isWorker)
+      GoRoute(
+        path: 'review',
+        builder: (BuildContext context, GoRouterState state) =>
+            ReviewFormScreen(
+              bookingId: state.pathParameters['id']!,
+              stars: int.tryParse(state.uri.queryParameters['stars'] ?? ''),
+              onDone: () => context.pop(),
+            ),
+      ),
+  ],
 );
 
 GoRoute _resultsRoute(Ref ref) => GoRoute(
@@ -380,6 +410,11 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
       onDone: () => context.go(AppRoutes.workerProfile),
       onBack: () => context.go(AppRoutes.workerProfile),
     ),
+  ),
+  GoRoute(
+    path: 'reviews',
+    builder: (BuildContext context, GoRouterState state) =>
+        OwnReviewsScreen(onBack: () => context.go(AppRoutes.workerProfile)),
   ),
   GoRoute(
     path: 'appeal',

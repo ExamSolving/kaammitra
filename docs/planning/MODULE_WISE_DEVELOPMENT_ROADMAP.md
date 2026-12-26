@@ -296,7 +296,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Purpose | Build reputation from real jobs. |
 | Screens | Leave a review, review list, worker reply; admin review queue |
 | Features | One review per booking, edit time, tags, filter, reply, hold, remove, correct totals |
-| App files and folders | `features/reviews/`; admin `features/moderation/reviews/` |
+| App files and folders | `features/reviews/`; admin `features/reviews/` |
 | Firebase collections | `reviews`, `workers`, `bookings` |
 | Cloud Functions | `submitReview`, `replyToReview`, `moderateReview` |
 | Depends on | M12 |

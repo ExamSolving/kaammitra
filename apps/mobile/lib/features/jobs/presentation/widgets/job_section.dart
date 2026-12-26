@@ -10,6 +10,7 @@ import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_actions.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_contact_card.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_timeline.dart';
+import 'package:kaammitra_mobile/features/reviews/presentation/widgets/job_review.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,12 +20,17 @@ class JobSection extends ConsumerWidget {
     required this.enquiry,
     required this.isWorker,
     this.onBookAgain,
+    this.onReview,
     super.key,
   });
 
   final Enquiry enquiry;
   final bool isWorker;
   final VoidCallback? onBookAgain;
+
+  /// Opens the review with the chosen stars, or with null to change it. Only
+  /// for customers.
+  final ValueChanged<int?>? onReview;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,6 +54,7 @@ class JobSection extends ConsumerWidget {
 
   Widget _content(BuildContext context, Booking booking) {
     const Widget gap = SizedBox(height: AppSpacing.md);
+    final ValueChanged<int?>? onReview = this.onReview;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -59,6 +66,12 @@ class JobSection extends ConsumerWidget {
           ),
         ),
         gap,
+        if (onReview != null && booking.status == BookingStatus.completed)
+          JobReview(
+            reviewId: booking.reviewId,
+            completedAt: booking.completedAt,
+            onWrite: onReview,
+          ),
         JobActions(
           enquiry: enquiry,
           booking: booking,

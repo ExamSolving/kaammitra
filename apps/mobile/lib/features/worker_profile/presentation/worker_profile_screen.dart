@@ -11,6 +11,7 @@ import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/push_permission_card.dart';
+import 'package:kaammitra_mobile/features/reviews/presentation/widgets/own_rating_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -32,6 +33,7 @@ class WorkerProfileScreen extends ConsumerWidget {
     required this.onSubmit,
     required this.onEdit,
     required this.onAppeal,
+    required this.onOpenReviews,
     required this.onOpenNotifications,
     super.key,
   });
@@ -41,6 +43,7 @@ class WorkerProfileScreen extends ConsumerWidget {
   final VoidCallback onSubmit;
   final ValueChanged<WorkerSection> onEdit;
   final VoidCallback onAppeal;
+  final VoidCallback onOpenReviews;
   final VoidCallback onOpenNotifications;
 
   @override
@@ -102,6 +105,7 @@ class WorkerProfileScreen extends ConsumerWidget {
           onAppeal: onAppeal,
         ),
         const SizedBox(height: AppSpacing.md),
+        OwnRatingCard(totals: profile.rating, onOpen: onOpenReviews),
         // After sending the profile there is something to wait for.
         if (profile.verification != Verification.draft)
           const PushPermissionCard(),

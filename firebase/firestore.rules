@@ -137,6 +137,15 @@ service cloud.firestore {
       }
     }
 
+    // Guests read published reviews. The author also sees one that waits for
+    // staff or was removed. The worker does not.
+    match /reviews/{reviewId} {
+      allow get: if resource.data.status == 'published'
+        || isOwner(resource.data.customerId)
+        || isAnyStaff();
+      allow list: if resource.data.status == 'published' || isAnyStaff();
+    }
+
     // Everyone sees listed workers only. A search must itself ask for
     // isListed == true. All changes go through Cloud Functions.
     match /workers/{workerId} {

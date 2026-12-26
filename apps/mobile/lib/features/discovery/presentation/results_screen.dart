@@ -179,7 +179,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   ) {
     final Object? failure = results.failure;
     final bool hasRating = results.workers.any(
-      (ListedWorker worker) => worker.ratingCount > 0,
+      (ListedWorker worker) => worker.rating.count > 0,
     );
     final List<ListedWorker> shown = arrangeWorkers(
       results.workers,

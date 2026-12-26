@@ -13,6 +13,7 @@ import { Icon, type IconName } from "./icon";
 const MENU: { path: string; name: IconName & keyof typeof en.nav; permission?: Permission }[] = [
   { path: "/", name: "home" },
   { path: "/workers", name: "workers", permission: "workers.review" },
+  { path: "/reviews", name: "reviews", permission: "reviews.moderate" },
   { path: "/services", name: "services", permission: "catalogue.edit" },
   { path: "/localities", name: "localities", permission: "catalogue.edit" },
   { path: "/staff", name: "staff", permission: "staff.manage" },

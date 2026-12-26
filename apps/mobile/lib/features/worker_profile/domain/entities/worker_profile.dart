@@ -1,3 +1,4 @@
+import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
 
 /// How far the check by staff has come. Only the backend changes it.
@@ -27,6 +28,7 @@ class WorkerProfile {
     this.availability = Availability.available,
     this.availableFrom,
     this.verification = Verification.draft,
+    this.rating = const RatingTotals(),
     this.isPaused = false,
     this.isBlocked = false,
   });
@@ -52,6 +54,8 @@ class WorkerProfile {
   /// The first working day after a break, if the worker chose one.
   final DateTime? availableFrom;
   final Verification verification;
+
+  final RatingTotals rating;
 
   /// The worker is hidden from search by choice.
   final bool isPaused;

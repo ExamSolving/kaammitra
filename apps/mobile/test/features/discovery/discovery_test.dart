@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
+import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/discovery/data/models/listed_worker_model.dart';
 import 'package:kaammitra_mobile/features/discovery/data/repositories/firestore_discovery_repository.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
@@ -69,6 +70,8 @@ void main() {
         },
         'badges': <Object?>['verified'],
         'ratingAvg': 4,
+        'ratingCount': 2,
+        'ratingBreakdown': <String, Object?>{'3': 1, '5': 1, '4': 'x'},
         'startingPricePaise': 'cheap',
       },
     );
@@ -79,7 +82,9 @@ void main() {
       7: (from: 600, to: 870),
     });
     expect(worker.isVerified, isTrue);
-    expect(worker.ratingAvg, 4);
+    expect(worker.rating.average, 4);
+    expect(worker.rating.count, 2);
+    expect(worker.rating.byStars, <int, int>{1: 0, 2: 0, 3: 1, 4: 0, 5: 1});
     expect(worker.startingPricePaise, isNull);
     expect(worker.hasWhatsapp, isFalse);
   });
@@ -92,8 +97,7 @@ void main() {
       ListedWorker(
         id: 'rated',
         displayName: 'B',
-        ratingAvg: 4.5,
-        ratingCount: 3,
+        rating: RatingTotals(average: 4.5, count: 3),
         startingPricePaise: 9000,
       ),
     ];

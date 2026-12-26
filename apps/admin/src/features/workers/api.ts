@@ -168,6 +168,8 @@ function toWorker(
     startingPricePaise: data["startingPricePaise"] ?? null,
     radiusKm: data["radiusKm"] ?? null,
     workingHours: data["workingHours"] ?? {},
+    ratingAvg: data["ratingAvg"] ?? 0,
+    ratingCount: data["ratingCount"] ?? 0,
     isListed: data["isListed"] === true,
     // One key "any|place" for each place, see functions/src/workers/worker_listing.ts.
     reachedAreaIds: ((data["searchKeys"] ?? []) as string[])

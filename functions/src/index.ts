@@ -52,6 +52,11 @@ export { deleteOldEnquiryPhotos, expireEnquiries } from "./jobs/enquiry_jobs.js"
 export { cancelBooking, updateBookingStatus } from "./jobs/change_booking.js";
 export { autoCompleteBookings, checkOpenBookings } from "./jobs/booking_jobs.js";
 
+// M13: reviews
+export { submitReview } from "./reviews/submit_review.js";
+export { replyToReview } from "./reviews/reply_to_review.js";
+export { moderateReview } from "./reviews/moderate_review.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

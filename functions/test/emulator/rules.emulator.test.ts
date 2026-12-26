@@ -517,6 +517,38 @@ describe("enquiries and bookings", () => {
   });
 });
 
+describe("reviews", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const review = { workerId: "ramesh", customerId: "anita", rating: 5 };
+      await setDoc(doc(context.firestore(), "reviews/r1"), { ...review, status: "published" });
+      await setDoc(doc(context.firestore(), "reviews/r2"), { ...review, status: "held" });
+    }),
+  );
+  const of = (db: ReturnType<typeof as>, ...more: ReturnType<typeof where>[]) =>
+    getDocs(query(collection(db, "reviews"), where("workerId", "==", "ramesh"), ...more));
+
+  it("are public when published", async () => {
+    await assertSucceeds(getDoc(doc(guest(), "reviews/r1")));
+    await assertSucceeds(of(guest(), where("status", "==", "published")));
+    await assertFails(of(guest()));
+  });
+
+  it("are otherwise seen by the author and staff, not by the worker", async () => {
+    await assertSucceeds(getDoc(doc(as("anita"), "reviews/r2")));
+    await assertSucceeds(getDoc(doc(asStaff("moderator"), "reviews/r2")));
+    await assertSucceeds(of(asStaff("moderator")));
+    await assertFails(getDoc(doc(as("ramesh"), "reviews/r2")));
+    await assertFails(getDoc(doc(guest(), "reviews/r2")));
+  });
+
+  it("are written by nobody", async () => {
+    await assertFails(updateDoc(doc(as("anita"), "reviews/r1"), { rating: 1 }));
+    await assertFails(deleteDoc(doc(as("ramesh"), "reviews/r1")));
+    await assertFails(updateDoc(doc(asStaff("super_admin"), "reviews/r1"), { status: "removed" }));
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -41,6 +42,7 @@ abstract final class WorkerProfileModel {
       availableFrom: availableFrom is Timestamp ? availableFrom.toDate() : null,
       verification:
           _verification[data['verificationStatus']] ?? Verification.draft,
+      rating: RatingTotals.fromMap(data),
       isPaused: accountStatus == 'paused',
       isBlocked: accountStatus == 'suspended' || accountStatus == 'banned',
     );

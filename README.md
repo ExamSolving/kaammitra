@@ -4,10 +4,10 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M12: from the enquiry to the finished job, for customers and workers |
-| `apps/admin` | Next.js admin portal | M08: worker checks, staff, services, localities, settings, audit log |
+| `apps/mobile` | Flutter Android app | M13: from the enquiry to the review, for customers and workers |
+| `apps/admin` | Next.js admin portal | M13: worker checks, reviews, staff, services, localities, settings, audit log |
 | `apps/website` | Next.js public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M12: login, services, localities, staff, settings, worker profiles, checks, search, messages, enquiries, bookings |
+| `functions` | Cloud Functions, the only backend | M13: login, services, localities, staff, settings, worker profiles, checks, search, messages, enquiries, bookings, reviews |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |

@@ -51,6 +51,10 @@ abstract final class AppRoutes {
   static String savedWorker(String workerId) => '/c/saved/worker/$workerId';
   static const String customerJobs = '/c/jobs';
   static String customerJob(String id) => '$customerJobs/$id';
+  static String review(String bookingId, int? stars) => Uri(
+    path: '${customerJob(bookingId)}/review',
+    queryParameters: stars == null ? null : <String, String>{'stars': '$stars'},
+  ).toString();
   static const String customerSaved = '/c/saved';
   static const String customerProfile = '/c/profile';
 
@@ -67,6 +71,7 @@ abstract final class AppRoutes {
   static const String workerMore = '/w/more';
   static String workerRegister(String step) => '/w/profile/register/$step';
   static const String workerSubmit = '/w/profile/submit';
+  static const String workerReviews = '/w/profile/reviews';
   static const String workerAppeal = '/w/profile/appeal';
   static String workerEdit(String section) => '/w/profile/edit/$section';
 

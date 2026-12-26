@@ -8,6 +8,7 @@ import 'package:kaammitra_mobile/app/router/app_routes.dart';
 bool openNotificationTarget(Ref ref, GoRouter router, String kind, String id) {
   final (AppMode, String)? target = switch (kind) {
     'worker' => (AppMode.worker, AppRoutes.workerProfile),
+    'own_reviews' => (AppMode.worker, AppRoutes.workerReviews),
     'received_enquiry' => (AppMode.worker, AppRoutes.workerJob(id)),
     'sent_enquiry' => (AppMode.customer, AppRoutes.customerJob(id)),
     _ => null,

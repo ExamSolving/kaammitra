@@ -95,6 +95,7 @@ class Booking {
     this.disputedAt,
     this.disputeReason,
     this.finalAmountPaise,
+    this.reviewId,
   });
 
   /// The same limits as in packages/contracts/booking_rules.json.
@@ -124,6 +125,9 @@ class Booking {
 
   /// A note for both people, not a payment.
   final int? finalAmountPaise;
+
+  /// Set after the customer wrote a review.
+  final String? reviewId;
 
   bool isLateToCancelAt(DateTime now) => now.isAfter(
     DateTime(day.year, day.month, day.day, slot.from).subtract(lateBefore),

@@ -65,6 +65,12 @@ function Content({ worker }: { worker: Worker }) {
             )}
           </div>
           <p className="mt-2 text-sm text-ink-muted">{worker.isListed ? text.listed : text.notListed}</p>
+          <Link
+            href={`/reviews?tab=published&worker=${encodeURIComponent(worker.uid)}`}
+            className="font-semibold text-primary underline"
+          >
+            {text.rating(worker.ratingAvg, worker.ratingCount)}
+          </Link>
         </div>
         <div className="flex flex-wrap gap-2">
           {decisions.map((decision) => (

@@ -13,6 +13,7 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_slip.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/push_permission_card.dart';
+import 'package:kaammitra_mobile/features/reviews/presentation/widgets/own_rating_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -26,6 +27,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
     required this.onOpenJob,
     required this.onOpenProfile,
     required this.onImprove,
+    required this.onOpenReviews,
     required this.onOpenNotifications,
     super.key,
   });
@@ -33,6 +35,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
   final ValueChanged<String> onOpenJob;
   final VoidCallback onOpenProfile;
   final ValueChanged<WorkerSection> onImprove;
+  final VoidCallback onOpenReviews;
   final VoidCallback onOpenNotifications;
 
   @override
@@ -130,6 +133,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
             onOpen: onOpenJob,
           ),
         ],
+        OwnRatingCard(totals: profile.rating, onOpen: onOpenReviews),
         if (!profile.isBlocked) _Tip(profile: profile, onImprove: onImprove),
       ],
     );

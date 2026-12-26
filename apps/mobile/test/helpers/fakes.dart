@@ -36,6 +36,8 @@ import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_reposi
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/repositories/device_repository.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/repositories/notification_repository.dart';
+import 'package:kaammitra_mobile/features/reviews/domain/entities/review.dart';
+import 'package:kaammitra_mobile/features/reviews/domain/repositories/review_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -980,6 +982,11 @@ class FakeJobRepository implements JobRepository {
     ]);
   }
 
+  /// What the server does after a review.
+  Future<void> markReviewed() => _setBooking(
+    testBooking(status: BookingStatus.completed, reviewId: 'enquiry1'),
+  );
+
   @override
   Future<void> startWork(String id) =>
       _setBooking(testBooking(status: BookingStatus.inProgress));
@@ -1043,6 +1050,8 @@ Booking testBooking({
   BookingCancelReason? cancelReason,
   DisputeReason? disputeReason,
   int? finalAmountPaise,
+  DateTime? completedAt,
+  String? reviewId,
 }) {
   final DateTime now = DateTime.now();
   return Booking(
@@ -1056,5 +1065,99 @@ Booking testBooking({
     cancelReason: cancelReason,
     disputeReason: disputeReason,
     finalAmountPaise: finalAmountPaise,
+    completedAt:
+        completedAt ?? (status == BookingStatus.completed ? now : null),
+    reviewId: reviewId,
   );
 }
+
+class FakeReviewRepository implements ReviewRepository {
+  FakeReviewRepository([this.items = const <Review>[]]);
+
+  List<Review> items;
+  final List<ReviewDraft> drafts = <ReviewDraft>[];
+  final List<String> requests = <String>[];
+  final List<(String, String)> replies = <(String, String)>[];
+
+  /// What the customer of this phone wrote.
+  Review? own;
+
+  /// The state that a sent review gets.
+  ReviewStatus result = ReviewStatus.published;
+  Exception? error;
+
+  void _check() {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+  }
+
+  @override
+  Future<ReviewPage> getPage(
+    String workerId, {
+    int? stars,
+    Object? after,
+    int pageSize = 10,
+  }) async {
+    _check();
+    final List<Review> rest = items
+        .where((Review item) => stars == null || item.stars == stars)
+        .skip(after is int ? after : 0)
+        .toList();
+    return ReviewPage(
+      reviews: rest.take(pageSize).toList(),
+      next: rest.length > pageSize
+          ? (after is int ? after : 0) + pageSize
+          : null,
+    );
+  }
+
+  @override
+  Stream<Review?> watchOwn(String id) => Stream<Review?>.value(own);
+
+  @override
+  Future<ReviewStatus> submit(
+    ReviewDraft draft, {
+    required String requestId,
+  }) async {
+    requests.add(requestId);
+    _check();
+    drafts.add(draft);
+    return result;
+  }
+
+  @override
+  Future<void> reply(String id, String text) async {
+    _check();
+    replies.add((id, text));
+    items = <Review>[
+      for (final Review item in items)
+        item.id == id ? testReview(id: id, reply: text) : item,
+    ];
+  }
+}
+
+Review testReview({
+  String id = 'enquiry1',
+  int stars = 5,
+  String comment = 'Quick and clean work',
+  String? reply,
+  ReviewStatus status = ReviewStatus.published,
+  RemoveReason? removeReason,
+  DateTime? editableUntil,
+}) => Review(
+  id: id,
+  customerName: 'Anita',
+  stars: stars,
+  createdAt: DateTime(2026, 12, 20),
+  tags: stars >= ReviewRules.goodFrom
+      ? const <ReviewTag>[ReviewTag.onTime]
+      : const <ReviewTag>[ReviewTag.late],
+  comment: comment,
+  reply: reply,
+  canReply: reply == null,
+  status: status,
+  removeReason: removeReason,
+  editableUntil: editableUntil,
+);

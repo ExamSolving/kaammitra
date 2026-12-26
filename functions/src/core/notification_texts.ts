@@ -112,6 +112,22 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "How did the work go?", body: "Open the job and mark it as started or done." },
     hi: { title: "काम कैसा रहा?", body: "काम खोलकर बताएँ कि वह शुरू हुआ या पूरा हो गया।" },
   },
+  review_received: {
+    en: { title: "You have a new review", body: "Open it to read it and to answer once." },
+    hi: { title: "आपको नई रेटिंग मिली है", body: "पढ़ने और एक बार जवाब देने के लिए खोलें।" },
+  },
+  review_answered: {
+    en: { title: "The worker answered your review", body: "Open the job to read the answer." },
+    hi: { title: "कारीगर ने आपकी राय का जवाब दिया", body: "जवाब पढ़ने के लिए काम खोलें।" },
+  },
+  review_removed: {
+    en: { title: "Your review was removed", body: "Open the job to see why." },
+    hi: { title: "आपकी राय हटा दी गई", body: "कारण देखने के लिए काम खोलें।" },
+  },
+  reply_removed: {
+    en: { title: "Your answer was removed", body: "It did not follow our rules for reviews." },
+    hi: { title: "आपका जवाब हटा दिया गया", body: "वह राय के हमारे नियमों के अनुसार नहीं था।" },
+  },
 } as const satisfies Record<string, { en: Text; hi: Text }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TEXTS;

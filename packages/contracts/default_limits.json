@@ -39,6 +39,14 @@
     "max": 3,
     "per": "day"
   },
+  "submitReview": {
+    "max": 10,
+    "per": "day"
+  },
+  "replyToReview": {
+    "max": 20,
+    "per": "day"
+  },
   "previewPromotion": {
     "max": 10,
     "per": "hour"

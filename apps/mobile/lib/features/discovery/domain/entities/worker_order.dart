@@ -34,7 +34,7 @@ class WorkerFilter {
           worker.availabilityAt(now) == WorkerAvailability.available) &&
       (!isExperienced || (worker.experienceYears ?? 0) >= experiencedYears) &&
       (!isWellRated ||
-          (worker.ratingCount > 0 && worker.ratingAvg >= goodRating));
+          (worker.rating.count > 0 && worker.rating.average >= goodRating));
 }
 
 /// Filters and sorts what is loaded. Equal workers keep the recommended order,
@@ -51,7 +51,7 @@ List<ListedWorker> arrangeWorkers(
     WorkerSort.recommended => 0,
     WorkerSort.nearest => worker.distanceKmFrom(place) ?? double.infinity,
     WorkerSort.rating =>
-      worker.ratingCount == 0 ? double.infinity : -worker.ratingAvg,
+      worker.rating.count == 0 ? double.infinity : -worker.rating.average,
     WorkerSort.price =>
       worker.startingPricePaise?.toDouble() ?? double.infinity,
   };

@@ -106,7 +106,7 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `enquiries`, `bookings` | Participants; staff | None |
 | `enquiries/{id}/customer_only/address` | Customer only | None |
 | `bookings/{id}/contact/details` | Participants until `visibleUntil` | None |
-| `reviews` | Anyone if published; author; staff | None |
+| `reviews` | Anyone if published; author and staff in every state. The worker does not see a held one | None |
 | `plans` | Anyone if active; staff | None |
 | `payments`, `subscriptions`, `featured_slots` | Owning worker; staff | None |
 | `support_tickets` | Owner; staff | None |

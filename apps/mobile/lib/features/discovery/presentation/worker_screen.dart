@@ -22,6 +22,7 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_detai
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/contact_bar.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/save_worker_button.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_texts.dart';
+import 'package:kaammitra_mobile/features/reviews/presentation/widgets/worker_reviews.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +32,7 @@ class WorkerScreen extends ConsumerWidget {
     required this.workerId,
     required this.onSignIn,
     required this.onEnquire,
+    required this.onOpenReviews,
     required this.onBack,
     this.serviceId,
     super.key,
@@ -44,6 +46,9 @@ class WorkerScreen extends ConsumerWidget {
 
   /// Opens the form for an enquiry.
   final VoidCallback onEnquire;
+
+  /// Opens all reviews.
+  final VoidCallback onOpenReviews;
   final VoidCallback onBack;
 
   @override
@@ -136,6 +141,11 @@ class WorkerScreen extends ConsumerWidget {
                     ),
                 ],
               ),
+              WorkerReviews(
+                workerId: worker.id,
+                totals: worker.rating,
+                onOpenAll: onOpenReviews,
+              ),
               _WorkPhotos(workerId: worker.id),
             ],
           ),
@@ -208,8 +218,8 @@ class _Header extends ConsumerWidget {
                     ),
                   ),
                 RatingLabel(
-                  rating: worker.ratingAvg,
-                  count: worker.ratingCount,
+                  rating: worker.rating.average,
+                  count: worker.rating.count,
                 ),
                 Text(
                   <String>[
