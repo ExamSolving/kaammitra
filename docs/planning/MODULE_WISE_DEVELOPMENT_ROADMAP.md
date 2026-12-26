@@ -328,9 +328,9 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Purpose | Let a small team run the town each day. |
 | Screens | Overview, unanswered enquiries, customers, bookings, disputes, broadcasts, reports |
 | Features | 30-minute follow-up list, dispute decision, customer block, daily totals, CSV, broadcasts |
-| App files and folders | None. Admin `features/overview/`, `customers/`, `operations/`, `communications/`, `reports/` |
+| App files and folders | None. Admin `features/jobs/`, `customers/`, `news/`, `statistics/` |
 | Firebase collections | `stats`, `broadcasts`, `enquiries`, `bookings`, `users` |
-| Cloud Functions | `setUserAccountStatus`, `resolveBookingDispute`, `sendBroadcast`, `aggregateDailyStats`, `exportReport` |
+| Cloud Functions | `setUserAccountStatus`, `liftBlocks`, `resolveBookingDispute`, `noteFollowUp`, `sendBroadcast`, `deliverNews`, `aggregateDailyStats`, `refreshStats`, `exportReport` |
 | Depends on | M08, M12, M13, M14 |
 | Tests | Totals against sample data; permission tests; broadcast respects choice and daily limit; export logged |
 | Definition of done | Staff can complete a full day's tasks using a written checklist |

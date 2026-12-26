@@ -23,18 +23,24 @@ class FakeQuery {
   private then(step: (found: [string, Data][]) => [string, Data][]) {
     return new FakeQuery(this.docs, this.path, this.isGroup, [...this.steps, step]);
   }
-  where(field: string, is: "==" | "<=", value: unknown) {
-    return this.then((found) =>
-      found.filter(([, data]) =>
-        is === "==" ? data[field] === value : isUpTo(data[field], value),
-      ),
-    );
+  where(field: string, is: "==" | "<=" | "<" | ">=", value: unknown) {
+    const fits = {
+      "==": (saved: unknown) => saved === value,
+      "<=": (saved: unknown) => isUpTo(saved, value),
+      ">=": (saved: unknown) => isUpTo(value, saved),
+      // Never true for a missing value, like in Firestore.
+      "<": (saved: unknown) => isUpTo(saved, value) && !isUpTo(value, saved),
+    }[is];
+    return this.then((found) => found.filter(([, data]) => fits(data[field])));
   }
   orderBy(field: string, direction: "asc" | "desc" = "asc") {
     const sign = direction === "desc" ? -1 : 1;
     return this.then((found) =>
-      [...found].sort(([, a], [, b]) => sign * (Number(a[field]) - Number(b[field]))),
+      [...found].sort(([, a], [, b]) => sign * order(a[field], b[field])),
     );
+  }
+  startAfter(last: { ref: FakeRef }) {
+    return this.then((found) => found.slice(found.findIndex(([path]) => path === last.ref.path) + 1));
   }
   limit(max: number) {
     return this.then((found) => found.slice(0, max));
@@ -76,7 +82,8 @@ export class FakeFirestore {
     return {
       path,
       get: async () => ({ data: () => this.docs.get(path) }),
-      set: async (data: Data) => void this.docs.set(path, data),
+      set: async (data: Data, options?: { merge?: boolean }) =>
+        void this.docs.set(path, options?.merge ? merge(this.docs.get(path) ?? {}, data) : data),
       update: async (data: Data) => {
         const saved = this.docs.get(path);
         if (!saved) {
@@ -149,6 +156,9 @@ export class FakeFirestore {
     return this as unknown as Firestore;
   }
 }
+
+const order = (a: unknown, b: unknown): number =>
+  typeof a === "string" && typeof b === "string" ? (a < b ? -1 : a > b ? 1 : 0) : Number(a) - Number(b);
 
 /** Texts in the order of the alphabet, and times. Missing values never match. */
 const isUpTo = (saved: unknown, limit: unknown): boolean =>

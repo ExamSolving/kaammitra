@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kaammitra_mobile/app/presentation/account_blocked_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/account_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/gallery_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/not_found_screen.dart';
@@ -532,15 +533,11 @@ List<RouteBase> _accountRoutes(Ref ref) {
     ),
     GoRoute(
       path: AppRoutes.blocked,
-      builder: (BuildContext context, GoRouterState state) => StatusScreen(
-        icon: Icons.pause_circle_outline,
-        message: AppLocalizations.of(context).errorAccountBlocked,
-        actionLabel: AppLocalizations.of(context).accountSignOut,
-        onAction: () => unawaited(ref.read(signOutProvider)()),
-        // The page with the support number is open to everybody.
-        otherLabel: AppLocalizations.of(context).helpTitle,
-        onOther: () => context.push<void>(AppRoutes.help),
-      ),
+      builder: (BuildContext context, GoRouterState state) =>
+          AccountBlockedScreen(
+            // The page with the support number is open to everybody.
+            onOpenHelp: () => context.push<void>(AppRoutes.help),
+          ),
     ),
     GoRoute(
       path: AppRoutes.notifications,

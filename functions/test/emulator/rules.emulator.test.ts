@@ -599,6 +599,34 @@ describe("reports, support and deletion", () => {
   });
 });
 
+describe("daily work of staff", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "stats/daily_2027-01-14_all"), { zoneId: "all" });
+      await setDoc(doc(context.firestore(), "broadcasts/2027-01-14"), { status: "sent" });
+      await setDoc(doc(context.firestore(), "users/anita/addresses/1"), { line1: "House 4" });
+    }),
+  );
+
+  it("lets staff find customers, but not their addresses", async () => {
+    const staff = asStaff("moderator");
+    await assertSucceeds(getDocs(query(collection(staff, "users"), where("phone", "==", "+919800000001"))));
+    await assertSucceeds(getDoc(doc(staff, "users/anita")));
+    await assertFails(getDoc(doc(staff, "users/anita/addresses/1")));
+    await assertFails(updateDoc(doc(asStaff("super_admin"), "users/anita"), { accountStatus: "suspended" }));
+    await assertFails(getDocs(query(collection(as("other"), "users"), where("phone", "==", "+919800000001"))));
+  });
+
+  it("shows totals to staff and news to admins", async () => {
+    await assertSucceeds(getDoc(doc(asStaff("moderator"), "stats/daily_2027-01-14_all")));
+    await assertSucceeds(getDoc(doc(asStaff("admin"), "broadcasts/2027-01-14")));
+    await assertFails(getDoc(doc(asStaff("moderator"), "broadcasts/2027-01-14")));
+    for (const path of ["stats/daily_2027-01-14_all", "broadcasts/2027-01-14"]) {
+      await assertFails(getDoc(doc(as("anita"), path)));
+    }
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 

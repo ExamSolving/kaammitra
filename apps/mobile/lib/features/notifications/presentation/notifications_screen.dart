@@ -138,6 +138,7 @@ class _NotificationCard extends StatelessWidget {
               'own_reviews' => Icons.star_outline,
               'support' || 'support_ticket' => Icons.support_agent,
               'account_deletion' => Icons.delete_outline,
+              'news' => Icons.campaign_outlined,
               'sent_enquiry' ||
               'received_enquiry' => Icons.receipt_long_outlined,
               _ => Icons.notifications_outlined,

@@ -33,9 +33,9 @@ beforeEach(() => vi.resetAllMocks());
 
 describe("menu and pages", () => {
   it.each<[Role, string[]]>([
-    ["moderator", ["Home", "Workers", "Reviews", "Reports", "Support", "Audit log"]],
-    ["admin", ["Home", "Workers", "Reviews", "Reports", "Support", "Services", "Localities", "Audit log"]],
-    ["super_admin", ["Home", "Workers", "Reviews", "Reports", "Support", "Services", "Localities", "Staff", "Audit log", "Settings"]],
+    ["moderator", ["Home", "Enquiries", "Jobs", "Customers", "Workers", "Reviews", "Reports", "Support", "Statistics", "Audit log"]],
+    ["admin", ["Home", "Enquiries", "Jobs", "Customers", "Workers", "Reviews", "Reports", "Support", "News", "Statistics", "Services", "Localities", "Audit log"]],
+    ["super_admin", ["Home", "Enquiries", "Jobs", "Customers", "Workers", "Reviews", "Reports", "Support", "News", "Statistics", "Services", "Localities", "Staff", "Audit log", "Settings"]],
   ])("%s", (role, expected) => {
     session.role = role;
     show(<Shell>content</Shell>);

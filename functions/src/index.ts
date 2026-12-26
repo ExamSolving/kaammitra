@@ -68,6 +68,13 @@ export {
   requestAccountDeletion,
 } from "./accounts/account_deletion.js";
 
+// M15: daily work of the team
+export { liftBlocks, setUserAccountStatus } from "./operations/account_status.js";
+export { resolveBookingDispute } from "./operations/resolve_dispute.js";
+export { noteFollowUp } from "./operations/follow_up.js";
+export { deliverNews, sendBroadcast } from "./operations/broadcasts.js";
+export { aggregateDailyStats, exportReport, refreshStats } from "./operations/daily_stats.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

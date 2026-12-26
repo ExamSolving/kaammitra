@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 
 abstract final class UserProfileModel {
@@ -22,6 +23,22 @@ abstract final class UserProfileModel {
       homeAreaId: homeAreaId is String ? homeAreaId : null,
       defaultAddressId: defaultAddressId is String ? defaultAddressId : null,
       marketingOptIn: data['marketingOptIn'] == true,
+      block: _block(data['block']),
+    );
+  }
+
+  static AccountBlock? _block(Object? value) {
+    if (value is! Map<Object?, Object?>) {
+      return null;
+    }
+    final Object? until = value['until'];
+    return (
+      reason:
+          BlockReason.values
+              .where((BlockReason item) => item.code == value['reasonCode'])
+              .firstOrNull ??
+          BlockReason.other,
+      until: until is Timestamp ? until.toDate() : null,
     );
   }
 

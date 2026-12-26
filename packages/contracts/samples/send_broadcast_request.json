@@ -1,0 +1,19 @@
+{
+  "requestId": "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90",
+  "payload": {
+    "action": "send",
+    "title": {
+      "en": "New workers near you",
+      "hi": "आपके पास नए कामगार"
+    },
+    "body": {
+      "en": "See who is available today.",
+      "hi": "देखें आज कौन उपलब्ध है।"
+    },
+    "mode": "customer",
+    "zoneIds": [
+      "zone"
+    ],
+    "reason": "New workers in Padrauna"
+  }
+}

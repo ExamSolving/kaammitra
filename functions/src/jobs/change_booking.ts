@@ -26,7 +26,7 @@ export function saveBooking(
   { db, tx }: { db: Firestore; tx: Transaction },
   id: string,
   changes: JobData,
-  event: { type: string; actorId: string; actorRole: Role | "system"; note?: string | null },
+  event: { type: string; actorId: string; actorRole: Role | "system" | "staff"; note?: string | null },
   now: Date,
   contactUntil?: Date,
 ): void {

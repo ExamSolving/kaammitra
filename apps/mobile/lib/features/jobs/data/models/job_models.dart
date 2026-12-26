@@ -70,6 +70,7 @@ abstract final class JobModels {
         _ => null,
       },
       isAutomatic: data['completionType'] == 'automatic',
+      isDecidedByStaff: data['completionType'] == 'staff',
       autoCompleteAt: _time(data['autoCompleteAt']),
       cancelledAt: _time(data['cancelledAt']),
       cancelledBy: BookingSide.values.asNameMap()[data['cancelledBy']],

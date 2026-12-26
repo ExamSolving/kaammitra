@@ -112,7 +112,8 @@ A moderator can also be limited to zones. Nobody can change their own role or ap
 | `payments`, `subscriptions`, `featured_slots` | Owning worker; staff | None |
 | `support_tickets` with `messages` | Owner, without notes of staff; staff | None |
 | `deletion_requests/{uid}` | Owner; staff | None |
-| `reports`, `promotions`, `stats`, `broadcasts` | Staff | None |
+| `reports`, `promotions`, `stats` | Staff | None |
+| `broadcasts` | Admin, Super Admin | None |
 | `audit_logs` | Staff with permission | None |
 | Technical collections, `payment_events`, `pay_links` | None (staff read for events) | None |
 

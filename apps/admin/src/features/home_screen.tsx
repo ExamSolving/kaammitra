@@ -4,15 +4,19 @@ import Link from "next/link";
 import { Message } from "@/components/message";
 import { Page } from "@/components/page";
 import { errorMessage } from "@/lib/error_message";
+import { indiaToday } from "@/lib/format";
 import { can, seesWholeAuditLog } from "@/lib/permissions";
 import { en } from "@/text/en";
 import { useAuditLog } from "./audit/api";
 import { AuditTable } from "./audit/audit_table";
 import { useAreas, useServices } from "./catalogue/api";
 import { useStaffList } from "./staff/api";
+import { useBookingList, useEnquiries } from "./jobs/api";
+import { needsCall } from "./jobs/job";
 import { useReports } from "./reports/api";
 import { useHeldReviews } from "./reviews/api";
 import { useStaff } from "./staff_auth/session";
+import { ALL_ZONES, useStats } from "./statistics/api";
 import { isOverdue, useTickets } from "./support/api";
 import { useQueue } from "./workers/api";
 import { isLate, looksAfter } from "./workers/worker";
@@ -38,7 +42,10 @@ export function HomeScreen() {
           </Link>
         </Message>
       )}
+      <Yesterday />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Unanswered />
+        <Complaints />
         <Waiting />
         <HeldReviews />
         <OpenReports />
@@ -64,6 +71,57 @@ export function HomeScreen() {
 }
 
 const CARD = "rounded-xl border border-border bg-surface p-5 shadow-card transition hover:border-primary";
+
+/** What the town did on the last finished day. */
+function Yesterday() {
+  const me = useStaff();
+  const { data } = useStats(me.zoneIds[0] ?? ALL_ZONES, 2);
+  const day = data?.find(({ date }) => date !== indiaToday());
+  if (!day) return null;
+  return (
+    <Link href="/statistics" className={`${CARD} flex flex-wrap gap-x-8 gap-y-2`}>
+      <span className="font-medium text-ink-muted">{text.lastDay(day.date)}</span>
+      {(["newCustomers", "enquiries", "accepted", "completed"] as const).map((field) => (
+        <span key={field}>
+          <strong className="text-navy">{day[field] ?? "–"}</strong> {en.statistics.fields[field]}
+        </span>
+      ))}
+    </Link>
+  );
+}
+
+function Unanswered() {
+  const me = useStaff();
+  const { data, error } = useEnquiries("pending");
+  const mine = data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  const late = mine?.filter((enquiry) => needsCall(enquiry)).length ?? 0;
+  return (
+    <ToDo
+      href="/enquiries"
+      label={text.unanswered}
+      count={mine?.length}
+      error={error}
+      isWarning={late > 0}
+      hint={mine?.length ? (late ? text.callNow(late) : text.stillInTime) : text.waitingNone}
+    />
+  );
+}
+
+function Complaints() {
+  const me = useStaff();
+  const { data, error } = useBookingList("disputed");
+  const mine = data?.filter(({ zoneId }) => looksAfter(me, zoneId));
+  return (
+    <ToDo
+      href="/jobs"
+      label={text.complaints}
+      count={mine?.length}
+      error={error}
+      isWarning={!!mine?.length}
+      hint={mine?.length ? text.complaintsHint : text.waitingNone}
+    />
+  );
+}
 
 function Waiting() {
   const me = useStaff();

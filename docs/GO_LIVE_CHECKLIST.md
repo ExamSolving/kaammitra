@@ -61,6 +61,11 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] The lists of reports, questions and accounts to delete open in the portal; the questions open in the app | M14 | The live project needs the indexes |
 | [ ] The public page `/delete-account` sends a real SMS and starts the deletion. Its address is in the Play Console, together with `/privacy` | M14 | Google's check for real people is off locally. The page's domain must be allowed under Authentication > Settings |
 | [ ] The support number in Settings is real, and somebody answers it | M14 | The app shows it to everybody |
+| [ ] Every page of the portal menu opens, with each filter and tab | M15 | The live project needs the indexes |
+| [ ] `aggregateDailyStats` ran at night, and Statistics shows yesterday | M15 | Nothing runs on a schedule locally |
+| [ ] A block of one day ends by itself (`liftBlocks`) | M15 | Same |
+| [ ] News: a test arrives on your own phone. Then send real news to one town | M15 | Google's servers are not used locally |
+| [ ] Two staff members work one day with `docs/STAFF_DAILY_CHECKLIST.md` | M15 | Tests the work, not the program |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

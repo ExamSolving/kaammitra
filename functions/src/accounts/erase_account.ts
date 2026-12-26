@@ -1,7 +1,8 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { notificationDocument, notificationPath, type NotificationInput } from "../core/notifications.js";
 import { saveBooking } from "../jobs/change_booking.js";
-import { prepareEnding, toCustomer, toWorker, type JobData } from "../jobs/enquiry_record.js";
+import { closePendingEnquiries } from "../jobs/close_enquiries.js";
+import { toCustomer, toWorker, type JobData } from "../jobs/enquiry_record.js";
 import { toMillis } from "../workers/worker_record.js";
 import type { AccountServices } from "./account_services.js";
 import { restriction } from "./restricted_phones.js";
@@ -122,27 +123,7 @@ export async function eraseAccount(
 /** Unanswered enquiries always, and agreed work after the longest delay. */
 async function endOpenWork(db: Firestore, uid: string, jobs: Found[], now: Date): Promise<void> {
   for (const side of SIDES) {
-    const isCustomer = side === "customerId";
-    for (const { id } of await find(db, "enquiries", { [side]: uid, status: "pending" })) {
-      await db.runTransaction(async (tx) => {
-        const enquiry = (await tx.get(db.doc(`enquiries/${id}`))).data();
-        if (enquiry?.["status"] !== "pending") {
-          return;
-        }
-        const { end } = await prepareEnding({ db, tx }, id, enquiry);
-        end({
-          now,
-          status: isCustomer ? "cancelled" : "declined",
-          actorId: "system",
-          actorRole: "system",
-          changes: isCustomer ? { cancelReason: "other" } : { declineReason: "other", respondedAt: now },
-        });
-        const message: NotificationInput = isCustomer
-          ? { ...toWorker(enquiry, id), type: "enquiry_cancelled", state: "cancelled" }
-          : { ...toCustomer(enquiry, id), type: "enquiry_declined", state: "declined" };
-        tx.set(db.doc(notificationPath(message)), notificationDocument(message, now));
-      });
-    }
+    await closePendingEnquiries(db, uid, side, now);
   }
   for (const { id, data } of jobs) {
     await db.runTransaction(async (tx) => {

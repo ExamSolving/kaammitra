@@ -150,9 +150,13 @@ This is the complete list. Other documents refer to these names.
 | `processAccountDeletions` | Scheduled, daily | Erases or anonymises data | M14 |
 | `finishAccountDeletion` | Callable, Super Admin | The same at once, when the person asked for it | M14 |
 | `setUserAccountStatus` | Callable, staff | Block or unblock a customer | M15 |
+| `liftBlocks` | Scheduled, hourly | Ends blocks whose time is over | M15 |
+| `noteFollowUp` | Callable, staff | Remembers a call about an unanswered enquiry | M15 |
 | `resolveBookingDispute` | Callable, staff | Dispute outcome | M15 |
-| `sendBroadcast` | Callable, staff | Push campaign | M15 |
-| `aggregateDailyStats` | Scheduled, nightly | Dashboard totals | M15 |
+| `sendBroadcast` | Callable, staff | News to people who agreed, or a test to one phone | M15 |
+| `deliverNews` | Trigger on `broadcasts` | Writes the news into every list | M15 |
+| `aggregateDailyStats` | Scheduled, nightly | Totals of the last 8 days | M15 |
+| `refreshStats` | Callable, staff | The same at once | M15 |
 | `exportReport` | Callable, staff | CSV, recorded in the audit log | M15 |
 | `upsertPlan` | Callable, Super Admin | New plan versions | M17 |
 | `createPurchaseOrder` | Callable | Prices the purchase and creates a Razorpay order | M18 |

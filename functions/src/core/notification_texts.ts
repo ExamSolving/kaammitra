@@ -108,6 +108,10 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "A job was closed", body: "The other person says that you were not there." },
     hi: { title: "एक काम बंद किया गया", body: "दूसरे व्यक्ति ने बताया कि आप वहाँ नहीं थे।" },
   },
+  booking_decided: {
+    en: { title: "Our team has decided", body: "Open the job to see how the complaint ended." },
+    hi: { title: "हमारी टीम ने फ़ैसला किया है", body: "शिकायत का नतीजा देखने के लिए काम खोलें।" },
+  },
   booking_reminder: {
     en: { title: "How did the work go?", body: "Open the job and mark it as started or done." },
     hi: { title: "काम कैसा रहा?", body: "काम खोलकर बताएँ कि वह शुरू हुआ या पूरा हो गया।" },

@@ -1056,6 +1056,8 @@ Booking testBooking({
   int? finalAmountPaise,
   DateTime? completedAt,
   String? reviewId,
+  BookingSide? cancelledBy,
+  bool isDecidedByStaff = false,
 }) {
   final DateTime now = DateTime.now();
   return Booking(
@@ -1072,6 +1074,8 @@ Booking testBooking({
     completedAt:
         completedAt ?? (status == BookingStatus.completed ? now : null),
     reviewId: reviewId,
+    cancelledBy: cancelledBy,
+    isDecidedByStaff: isDecidedByStaff,
   );
 }
 

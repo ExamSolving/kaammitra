@@ -177,4 +177,24 @@ void main() {
     await tester.ensureVisible(find.text('Your open work'));
     expect(find.text('Your open work'), findsOneWidget);
   });
+
+  testWidgets('both people read what staff decided', (tester) async {
+    await open(
+      tester,
+      testBooking(status: BookingStatus.completed, isDecidedByStaff: true),
+    );
+    expect(find.textContaining('The work counts as completed'), findsOneWidget);
+  });
+
+  testWidgets('a complaint can end without completed work', (tester) async {
+    await open(
+      tester,
+      testBooking(
+        status: BookingStatus.cancelled,
+        cancelledBy: BookingSide.staff,
+      ),
+      isWorker: true,
+    );
+    expect(find.textContaining('closed this work'), findsOneWidget);
+  });
 }

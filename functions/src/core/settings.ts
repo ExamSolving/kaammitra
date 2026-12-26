@@ -24,6 +24,7 @@ export const DEFAULT_LIMITS = {
   createSupportTicket: { max: 5, per: "day" },
   replySupportTicket: { max: 30, per: "day" },
   blockUser: { max: 30, per: "day" },
+  refreshStats: { max: 20, per: "hour" },
   coreCheck: { max: 30, per: "hour" },
 } as const satisfies Record<string, RateLimit>;
 

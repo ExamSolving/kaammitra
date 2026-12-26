@@ -147,7 +147,11 @@ String jobExplanation(
           ? l10n.jobDoneWorker(until)
           : l10n.jobDoneCustomer(name, until);
     case BookingStatus.completed:
-      return booking.isAutomatic ? l10n.jobEndedAutomatic : l10n.jobEnded;
+      return booking.isDecidedByStaff
+          ? l10n.jobEndedStaff
+          : booking.isAutomatic
+          ? l10n.jobEndedAutomatic
+          : l10n.jobEnded;
     case BookingStatus.disputed:
       final String reason = disputeText(
         l10n,
@@ -177,6 +181,7 @@ String _cancelledText(
       isWorker ? l10n.jobCancelledByCustomer : l10n.jobCancelledSelf,
     BookingSide.worker =>
       isWorker ? l10n.jobCancelledSelf : l10n.jobCancelledByWorker(workerName),
+    BookingSide.staff => l10n.jobCancelledStaff,
     BookingSide.system || null => l10n.enquiryStatusCancelled,
   },
 };

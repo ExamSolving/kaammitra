@@ -1,3 +1,20 @@
+/// Why staff stopped an account. The codes are the same as in
+/// packages/contracts/operation_rules.json; a test compares them.
+enum BlockReason {
+  falseEnquiries('false_enquiries'),
+  abuse('abuse'),
+  noShow('no_show'),
+  fraud('fraud'),
+  other('other');
+
+  const BlockReason(this.code);
+
+  final String code;
+}
+
+/// `until` is null when staff decide again.
+typedef AccountBlock = ({BlockReason reason, DateTime? until});
+
 /// The account of a customer or worker. Only the backend can change the status.
 class UserProfile {
   const UserProfile({
@@ -9,6 +26,7 @@ class UserProfile {
     this.homeAreaId,
     this.defaultAddressId,
     this.marketingOptIn = false,
+    this.block,
   });
 
   final String uid;
@@ -30,6 +48,9 @@ class UserProfile {
   /// Offers and news. Messages about jobs do not depend on it.
   final bool marketingOptIn;
 
+  /// Set only while staff have stopped the account.
+  final AccountBlock? block;
+
   bool hasAccepted({required int privacy, required int terms}) =>
       privacyVersion >= privacy && termsVersion >= terms;
 
@@ -43,7 +64,8 @@ class UserProfile {
       other.termsVersion == termsVersion &&
       other.homeAreaId == homeAreaId &&
       other.defaultAddressId == defaultAddressId &&
-      other.marketingOptIn == marketingOptIn;
+      other.marketingOptIn == marketingOptIn &&
+      other.block == block;
 
   @override
   int get hashCode => Object.hash(
@@ -55,5 +77,6 @@ class UserProfile {
     homeAreaId,
     defaultAddressId,
     marketingOptIn,
+    block,
   );
 }

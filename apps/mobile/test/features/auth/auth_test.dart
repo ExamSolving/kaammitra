@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
@@ -133,5 +134,37 @@ void main() {
         }
       }
     }
+  });
+
+  test('reads why staff stopped an account', () {
+    final Map<String, Object?> rules =
+        jsonDecode(
+              File(
+                '../../packages/contracts/operation_rules.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, Object?>;
+    expect(
+      rules['blockReasons'],
+      BlockReason.values.map((BlockReason item) => item.code),
+    );
+    AccountBlock? read(Object? block) => UserProfileModel.fromMap(
+      'u1',
+      <String, Object?>{'accountStatus': 'suspended', 'block': block},
+    ).block;
+    final DateTime until = DateTime(2027, 1, 22);
+    expect(
+      read(<String, Object?>{
+        'reasonCode': 'fraud',
+        'until': Timestamp.fromDate(until),
+      }),
+      (reason: BlockReason.fraud, until: until),
+    );
+    // A reason from a newer portal.
+    expect(read(<String, Object?>{'reasonCode': 'new', 'until': null}), (
+      reason: BlockReason.other,
+      until: null,
+    ));
+    expect(read(null), isNull);
   });
 }

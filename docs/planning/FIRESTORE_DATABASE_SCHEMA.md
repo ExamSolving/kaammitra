@@ -92,6 +92,7 @@ erDiagram
 | `defaultAddressId` | string or null | Main address, `1` to `5` |
 | `hasWorkerProfile` | boolean | Function |
 | `accountStatus` | string | `active`, `suspended`, `banned`, `deleted`; Function |
+| `block` | map or null | `reasonCode`, `until`, `byRole`, `at`, while staff have stopped the account; Function |
 | `marketingOptIn` | boolean | Default false |
 | `acceptedVersions` | map | Latest `privacy` and `terms` versions accepted; Function |
 | `counters` | map | `openEnquiries`, `lateCancels`; Function |
@@ -116,7 +117,7 @@ erDiagram
 ```
 
 - **Relationships:** one optional `workers` document with the same ID.
-- **Indexes:** `accountStatus` + `createdAt` descending (admin list).
+- **Indexes:** `accountStatus` + `createdAt` desc (portal); `marketingOptIn` + `createdAt` (news).
 - **Permissions:** the owner reads. The owner updates only `displayName`, `photoPath`, `language`, `activeMode`, `homeAreaId`, `defaultAddressId`, `marketingOptIn` and `lastActiveAt`. Staff with `customers.view` read. Created by Function.
 - **Security:** never readable by other users. Names needed elsewhere are copied by Functions.
 
@@ -355,6 +356,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 | `respondedAt` | timestamp or null | |
 | `bookingId` | string or null | |
 | `bookingStatus` | string or null | Copy of the booking's state, for the lists |
+| `followedUpAt` | timestamp or missing | Staff called about it. The words are in `events`, for staff |
 | `source` | string | `profile`, `featured`, `repeat` |
 
 ```json
@@ -383,7 +385,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 ```
 
 - **Relationships:** customer, worker, one optional booking. `customer_only/address` holds `customerId`, `line1`, `landmark`, `areaId`, `pincode` and `geo`. `events/{autoId}` holds the history: `type`, `actorId`, `actorRole`, `at`, `note`.
-- **Indexes:** `customerId` + `createdAt` desc; `workerId` + `createdAt` desc; `status` + `expiresAt`. From M15: `zoneId` + `status` + `createdAt`.
+- **Indexes:** `customerId` + `createdAt` desc; `workerId` + `createdAt` desc; `status` + `expiresAt`; `status` + `createdAt` both ways (portal, which sorts out other towns itself).
 - **Permissions:** the two participants and staff with `enquiries.view` read. Function writes.
 - **Security:** the enquiry itself shows only the locality. The exact address is saved in `customer_only/address`, which only the customer can read, and is copied to the booking's private contact document when the worker accepts. Descriptions are checked for phone numbers and abusive words.
 
@@ -402,7 +404,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 | `rescheduleProposal` | map or null | `date`, `slot`, `proposedBy` (`customer` or `worker`) |
 | `rescheduleCount` | number | At most 6 suggestions |
 | `status` | string | See architecture section 8 |
-| `cancelledBy`, `cancelReason` | string or null | `customer`, `worker` or `system` |
+| `cancelledBy`, `cancelReason` | string or null | `customer`, `worker`, `system` or `staff` (`staff_decision`) |
 | `cancelledAt`, `disputedAt` | timestamp or null | |
 | `disputeReason` | string or null | The customer's words are in `events`, for staff |
 | `isLateCancel` | boolean | Within 2 hours of the slot |
@@ -442,7 +444,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Relationships:** enquiry, customer, worker, one optional review. `events/{autoId}` as for enquiries.
 - **Private subdocument** `contact/details`: `participants`, `customerPhone`, `workerPhone`, `line1`, `landmark`, `areaId`, `pincode`, `geo`, `visibleUntil`. Visible until 7 days after the job ends.
-- **Indexes:** `status` + `autoCompleteAt`; `status` + `scheduledDate`. The lists in the app come from `enquiries`. From M15: `zoneId` + `status` + `createdAt`.
+- **Indexes:** `status` + `autoCompleteAt`; `status` + `scheduledDate`. The lists in the app come from `enquiries`. Portal: `status` + `createdAt` desc; `status` + `completedAt` desc; `isLateCancel` + `cancelledAt` desc.
 - **Permissions:** participants and staff with `bookings.view` read. For `contact/details`, participants read only before `visibleUntil`, and staff need `bookings.resolve`. Function writes.
 - **Security:** each action is checked against the caller's part in the booking and its current status.
 
@@ -912,48 +914,52 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 ### 5.6 `stats`
 
 - **Purpose:** ready-made dashboard totals.
-- **Document ID:** `daily_{yyyy-mm-dd}_{zoneId}`; from Release 2 also `revenue_{yyyy-mm-dd}`.
-- **Fields:** `date`, `zoneId`, `newUsers`, `listedWorkers`, `searches`, `enquiries`, `accepted`, `expired`, `completed`, `cancelled`, `openReports`.
+- **Document ID:** `daily_{yyyy-mm-dd}_{zoneId}`, and `all` for every town; from Release 2 also `revenue_{yyyy-mm-dd}`.
+- **Fields:** `date`, `zoneId`, `newCustomers`, `newWorkers`, `listedWorkers`, `contacts`, `enquiries`, `accepted`, `declined`, `expired`, `completed`, `cancelled`, `disputed`, `reviews`, `reports`, `updatedAt`. Searches are not recorded.
 
 ```json
 {
   "date": "2027-02-10",
   "zoneId": "up_kushinagar_padrauna",
-  "newUsers": 18,
+  "newCustomers": 18,
+  "newWorkers": 2,
   "listedWorkers": 64,
-  "searches": 212,
+  "contacts": 41,
   "enquiries": 23,
   "accepted": 16,
+  "declined": 4,
   "expired": 3,
   "completed": 11,
   "cancelled": 1,
-  "openReports": 1
+  "disputed": 0,
+  "reviews": 7,
+  "reports": 1
 }
 ```
 
-- **Relationships:** zone. **Indexes:** `zoneId` + `date` desc.
+- **Relationships:** zone. **Indexes:** `zoneId` + `date` both ways.
 - **Permissions:** staff with `analytics.view` read. Function writes.
 - **Security:** revenue is never added here, because more staff can read this collection. From Release 2 it is stored in `revenue_{yyyy-mm-dd}`, readable only with `payments.view`.
 
 ### 5.7 `broadcasts`
 
 - **Purpose:** record of push campaigns.
-- **Document ID:** auto.
-- **Fields:** `title` (map), `body` (map), `audience` (map: mode, zones), `status` (`draft`, `sending`, `sent`, `failed`), `sentCount`, `createdBy`, `sentAt`.
+- **Document ID:** the day in India, `yyyy-mm-dd`, so there is at most one a day.
+- **Fields:** `title` (map), `body` (map), `audience` (map: `mode` `all`, `customer` or `worker`; `zoneIds`), `status` (`sending`, `sent`, `failed`), `sentCount`, `createdBy` (map), `createdAt`, `sentAt`.
 
 ```json
 {
   "title": {"en": "New workers near you", "hi": "आपके पास नए कामगार"},
   "body": {"en": "See who is available today.", "hi": "देखें आज कौन उपलब्ध है।"},
-  "audience": {"mode": "customer", "zones": ["up_kushinagar_padrauna"]},
+  "audience": {"mode": "customer", "zoneIds": ["up_kushinagar_padrauna"]},
   "status": "sent",
   "sentCount": 412,
-  "createdBy": "s_owner",
+  "createdBy": {"uid": "s_owner", "name": "Owner"},
   "sentAt": "2027-02-15T17:00:00+05:30"
 }
 ```
 
-- **Relationships:** staff member. **Indexes:** `status` + `createdAt` desc.
+- **Relationships:** staff member. **Indexes:** none.
 - **Permissions:** staff with `broadcasts.send` read. Function writes.
 - **Security:** sent only to people who agreed to marketing messages. At most one a day.
 

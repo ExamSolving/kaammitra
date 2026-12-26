@@ -812,5 +812,20 @@
   },
   "deleteWaitsForJobs": "आपके काम अभी बाक़ी हैं। पहले उन्हें पूरा करें या रद्द करें।",
   "deleteKeep": "मेरा खाता रहने दें",
-  "deleteCancelled": "आपका खाता बना रहेगा।"
+  "deleteCancelled": "आपका खाता बना रहेगा।",
+  "accountBlockedUntil": "यह {date} से फिर चलेगा।",
+  "@accountBlockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountBlockedFalse": "कारण: ऐसे अनुरोध जो सच में काम के लिए नहीं थे।",
+  "accountBlockedAbuse": "कारण: गाली या धमकी।",
+  "accountBlockedNoShow": "कारण: तय समय पर कोई नहीं मिला।",
+  "accountBlockedFraud": "कारण: धोखे की शिकायत।",
+  "accountBlockedOther": "कारण: हमारे नियमों का पालन नहीं हुआ।",
+  "jobEndedStaff": "हमारी टीम ने शिकायत देखी। काम पूरा माना गया है।",
+  "jobCancelledStaff": "हमारी टीम ने शिकायत देखी और यह काम बंद कर दिया।"
 }

@@ -67,6 +67,10 @@
     "max": 30,
     "per": "day"
   },
+  "refreshStats": {
+    "max": 20,
+    "per": "hour"
+  },
   "coreCheck": {
     "max": 30,
     "per": "hour"

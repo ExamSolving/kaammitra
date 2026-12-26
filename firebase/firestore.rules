@@ -162,6 +162,14 @@ service cloud.firestore {
       }
     }
 
+    // Totals without names. News are written by admins.
+    match /stats/{day} {
+      allow read: if isAnyStaff();
+    }
+    match /broadcasts/{broadcastId} {
+      allow read: if isStaff(['admin', 'super_admin']);
+    }
+
     // A person sees the state of the own deletion.
     match /deletion_requests/{uid} {
       allow get: if isOwner(uid);
@@ -187,7 +195,9 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow get: if isOwner(uid);
+      // Staff find a customer by name or number. Addresses stay hidden.
+      allow get: if isOwner(uid) || isAnyStaff();
+      allow list: if isAnyStaff();
 
       // A profile is created only by bootstrapUser. People may change their
       // own display preferences, and nothing that affects trust or money.

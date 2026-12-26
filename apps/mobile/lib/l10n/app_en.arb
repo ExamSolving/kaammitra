@@ -992,5 +992,20 @@
   },
   "deleteWaitsForJobs": "You still have open jobs. Finish or cancel them first.",
   "deleteKeep": "Keep my account",
-  "deleteCancelled": "Your account stays."
+  "deleteCancelled": "Your account stays.",
+  "accountBlockedUntil": "It works again from {date}.",
+  "@accountBlockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "accountBlockedFalse": "Reason: enquiries that were not meant seriously.",
+  "accountBlockedAbuse": "Reason: insults or threats.",
+  "accountBlockedNoShow": "Reason: nobody was there at the agreed times.",
+  "accountBlockedFraud": "Reason: a report about fraud.",
+  "accountBlockedOther": "Reason: our rules were not followed.",
+  "jobEndedStaff": "Our team looked at the complaint. The work counts as completed.",
+  "jobCancelledStaff": "Our team looked at the complaint and closed this work."
 }

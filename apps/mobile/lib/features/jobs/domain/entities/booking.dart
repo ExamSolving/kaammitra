@@ -64,7 +64,7 @@ enum BookingCancelReason {
   ];
 }
 
-enum BookingSide { customer, worker, system }
+enum BookingSide { customer, worker, system, staff }
 
 /// Another time that one of the two people suggested.
 class TimeProposal {
@@ -88,6 +88,7 @@ class Booking {
     this.doneAt,
     this.completedAt,
     this.isAutomatic = false,
+    this.isDecidedByStaff = false,
     this.autoCompleteAt,
     this.cancelledAt,
     this.cancelledBy,
@@ -114,6 +115,9 @@ class Booking {
 
   /// Completed without an answer of the customer.
   final bool isAutomatic;
+
+  /// Staff ended a complaint this way.
+  final bool isDecidedByStaff;
 
   /// Without an answer the work counts as completed then.
   final DateTime? autoCompleteAt;

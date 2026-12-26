@@ -147,20 +147,25 @@ export function ReportDetail({ id }: { id: string }) {
             {name(report.reporterName)} <PhoneLink phone={report.reporterPhone} />
           </Fact>
           <Fact label={text.about}>
-            {report.reportedRole === "worker" ? (
-              <Link href={`/workers?id=${encodeURIComponent(report.reportedUserId)}`} className={LINK}>
-                {name(report.reportedName)}
-              </Link>
-            ) : (
-              name(report.reportedName)
-            )}{" "}
+            <Link
+              href={`/${report.reportedRole === "worker" ? "workers" : "customers"}?id=${encodeURIComponent(report.reportedUserId)}`}
+              className={LINK}
+            >
+              {name(report.reportedName)}
+            </Link>{" "}
             <PhoneLink phone={report.reportedPhone} />
           </Fact>
           <Fact label={text.privacy}>{text.privacyHint}</Fact>
         </Panel>
         <Panel title={text.what}>
           <Fact label={text.target}>
-            {text.targets[report.targetType]}
+            {report.targetType === "job" ? (
+              <Link href={`/jobs?id=${encodeURIComponent(report.targetId)}`} className={LINK}>
+                {text.targets.job}
+              </Link>
+            ) : (
+              text.targets[report.targetType]
+            )}
             <span className="block text-sm break-all text-ink-muted">{report.targetId}</span>
           </Fact>
           <Fact label={text.date}>{formatDateTime(report.createdAt)}</Fact>

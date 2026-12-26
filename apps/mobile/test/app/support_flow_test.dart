@@ -28,6 +28,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     bool isGuest = false,
+    AccountBlock? block,
     FakeNotificationRepository? notifications,
   }) => pumpApp(
     tester,
@@ -38,13 +39,14 @@ void main() {
             user: const AuthUser(uid: 'u1', phone: '+919800000001'),
           ),
     profiles: FakeProfileRepository(
-      profile: const UserProfile(
+      profile: UserProfile(
         uid: 'u1',
         displayName: 'Anita',
-        isActive: true,
+        isActive: block == null,
         privacyVersion: 1,
         termsVersion: 1,
         homeAreaId: 'padrauna',
+        block: block,
       ),
     ),
     discovery: FakeDiscoveryRepository(<ListedWorker>[ramesh, sunil]),
@@ -229,5 +231,18 @@ void main() {
     await tapText(tester, 'Team answered');
     expect(find.text('Please open the app again'), findsOneWidget);
     expect(find.textContaining('KaamMitra team'), findsOneWidget);
+  });
+
+  testWidgets('a blocked person reads why and can call', (tester) async {
+    await open(
+      tester,
+      block: (reason: BlockReason.noShow, until: DateTime(2027, 1, 22)),
+    );
+    expect(find.textContaining('agreed times'), findsOneWidget);
+    expect(find.textContaining('works again from'), findsOneWidget);
+    await tapText(tester, 'Help and support');
+    await tapText(tester, 'Call our team');
+    expect(links.opened, <String>['call +919800000099']);
+    expect(find.text('Ask a question'), findsNothing);
   });
 }

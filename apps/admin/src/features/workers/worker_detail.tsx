@@ -8,6 +8,8 @@ import { Message } from "@/components/message";
 import { Fact, Panel } from "@/components/panel";
 import { useAuditLog } from "@/features/audit/api";
 import { AuditTable } from "@/features/audit/audit_table";
+import { useJobsOf } from "@/features/jobs/api";
+import { JobTable } from "@/features/jobs/job_table";
 import { useStaff } from "@/features/staff_auth/session";
 import { errorMessage } from "@/lib/error_message";
 import { formatDateTime, formatRupees } from "@/lib/format";
@@ -47,6 +49,7 @@ function Content({ worker }: { worker: Worker }) {
     { actorId: seesWholeAuditLog(me.role) ? "" : me.uid, targetId: worker.uid, from: "", to: "" },
     10,
   );
+  const jobs = useJobsOf(worker.uid, "workerId");
   const isStopped = worker.account === "suspended" || worker.account === "banned";
   const isMine = !names.isReady || looksAfter(me, names.zoneOf(worker.homeAreaId));
   const decisions = isMine ? possibleDecisions(worker, me) : [];
@@ -186,6 +189,17 @@ function Content({ worker }: { worker: Worker }) {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-xl text-navy">{text.jobs}</h3>
+        <JobTable
+          caption={text.jobs}
+          rows={jobs.data}
+          empty={en.customers.noJobs}
+          error={jobs.error}
+          onRetry={() => void jobs.refetch()}
+        />
       </section>
 
       <section className="flex flex-col gap-3">
