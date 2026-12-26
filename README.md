@@ -4,10 +4,10 @@ Your Local Worker, Just One Tap Away.
 
 | Folder | Contents | Status |
 |---|---|---|
-| `apps/mobile` | Flutter Android app | M14: from the enquiry to the review, with reports, support and account deletion |
+| `apps/mobile` | Flutter Android app | M16: everything for the first release is built; the pilot is next |
 | `apps/admin` | Next.js admin portal | M15: enquiries, jobs, customers, worker checks, reviews, reports, support, news, statistics, staff, services, localities, settings, audit log |
 | `apps/website` | Next.js public site | Not created yet |
-| `functions` | Cloud Functions, the only backend | M15: login, services, localities, staff, settings, worker profiles, checks, search, messages, enquiries, bookings, reviews, reports, support, account deletion, news, statistics |
+| `functions` | Cloud Functions, the only backend | M16: login, services, localities, staff, settings, worker profiles, checks, search, messages, enquiries, bookings, reviews, reports, support, account deletion, news, statistics |
 | `packages/contracts` | Error codes and samples shared by apps and backend | Started |
 | `data` | The list of localities; see `data/README.md` | Starter list, to be checked |
 | `design` | Shared colours | Started |
@@ -84,6 +84,20 @@ apps/mobile/lib/
 
 ## Before the first release
 
-- The Android ID is `com.appvora.kaammitra`, the same as in Firebase. After publishing on Google Play it can never change.
-- Release builds are still signed with the debug key from the Flutter template. Module M16 replaces it.
-- Hindi text needs review by a native speaker.
+Follow `docs/GO_LIVE_CHECKLIST.md` from top to bottom.
+
+| Paper | For |
+|---|---|
+| `docs/OPERATIONS.md` | Backup, warnings, emergencies |
+| `docs/store/GOOGLE_PLAY.md` | Texts, pictures and forms for Google Play |
+| `docs/PILOT.md` | Testers, speed, a page in Hindi for workers |
+
+```bash
+bash scripts/test_app.sh                # test the real app with the local backend
+bash scripts/fill_sample.sh             # 300 invented workers, local only
+bash scripts/run_app.sh --speed         # as fast as in the store, for a real phone
+bash scripts/create_upload_key.sh       # once, before the first upload
+bash scripts/build_release.sh           # check everything and build the file for Google Play
+```
+
+The Android ID is `com.appvora.kaammitra`, the same as in Firebase. After publishing on Google Play it can never change.

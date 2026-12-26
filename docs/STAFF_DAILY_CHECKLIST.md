@@ -10,6 +10,7 @@ For moderators and admins. Print it, or keep it open beside the portal.
 
 ## In the morning
 
+- [ ] **Statistics:** yesterday is in the table. If not, tell the owner: the night work did not run.
 - [ ] **Workers > To check:** call each new worker. Approve only what you have checked yourself.
 - [ ] **Jobs > Complaints:** talk to both people. Give them a day to settle it, then decide.
 - [ ] **Support:** answer the oldest question first.

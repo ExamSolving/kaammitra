@@ -256,3 +256,13 @@ Target time to restore: 8 hours. **Practise a restore into a temporary database 
 8. Each function rejects missing login, wrong role, bad input and repeated requests.
 9. Oversized, renamed or non-image files are rejected.
 10. Location data is absent from processed photos.
+
+**Where they are** (in `functions/test`; `bash scripts/test_backend.sh` runs all of them):
+
+| Points | Test |
+|---|---|
+| 1 to 4 | `emulator/rules.emulator.test.ts`, with the real database rules |
+| 5, 6 | the same file, "everything without a rule of its own" and "staff data". Payments do not exist yet and are closed for everybody |
+| 5 to 8 | `unit/access.test.ts`: every function, every role. A new function must be added there |
+| 8 | `unit/secure_call.test.ts` and `emulator/core.emulator.test.ts` for repeated and parallel requests |
+| 9, 10 | `unit/workers.test.ts` and `unit/enquiries.test.ts` |

@@ -124,7 +124,7 @@ These are design targets to measure in M09 and M16. Before launch, run a load te
 | Cost | Budget alerts | 50%, 80%, 100% |
 | Operations | Admin overview | Enquiries unanswered for 30 minutes |
 
-**Analytics events:** `search_performed`, `worker_viewed`, `contact_tapped`, `enquiry_started`, `enquiry_sent`, `enquiry_answered`, `booking_completed`, `review_submitted`, `onboarding_step`, `onboarding_submitted`. Properties contain service and zone only, never names, phone numbers, addresses or free text.
+**Analytics events** (not in the first release, see decision 0016)**:** `search_performed`, `worker_viewed`, `contact_tapped`, `enquiry_started`, `enquiry_sent`, `enquiry_answered`, `booking_completed`, `review_submitted`, `onboarding_step`, `onboarding_submitted`. Properties contain service and zone only, never names, phone numbers, addresses or free text.
 
 ## 10. Environments and configuration
 
@@ -184,6 +184,8 @@ These are design targets to measure in M09 and M16. Before launch, run a load te
 Use staged release percentages for later updates. With a small number of users, percentages show little, so watch crashes and support calls closely.
 
 ## 14. Release checklist
+
+The list in use is `docs/GO_LIVE_CHECKLIST.md`. It contains these points in working order.
 
 **Product**
 - [ ] All R1 modules accepted

@@ -627,6 +627,40 @@ describe("daily work of staff", () => {
   });
 });
 
+describe("everything without a rule of its own", () => {
+  // Counters, locks and what later modules bring, such as payments.
+  const closed = [
+    "request_keys/anita_1",
+    "rate_limits/createEnquiry_anita_1",
+    "enquiry_locks/anita_draft_plumber",
+    "restricted_phones/1",
+    "worker_contacts/anita_draft_1",
+    "payments/1",
+    "subscriptions/anita",
+    "refunds/1",
+    "coupons/WELCOME",
+    "webhook_events/1",
+    "users/anita/wallet/1",
+    "workers/draft/plans/1",
+  ];
+
+  it("is closed for guests, users and every role of staff", async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      for (const path of closed) {
+        await setDoc(doc(context.firestore(), path), { customerId: "anita", userId: "anita" });
+      }
+    });
+    for (const db of [guest(), as("anita"), asStaff("moderator"), asStaff("admin"), asStaff("super_admin")]) {
+      for (const path of closed) {
+        await assertFails(getDoc(doc(db, path)));
+        await assertFails(setDoc(doc(db, path), { status: "paid" }));
+        await assertFails(deleteDoc(doc(db, path)));
+      }
+      await assertFails(getDocs(collection(db, "payments")));
+    }
+  });
+});
+
 describe("files", () => {
   const path = "workers/draft/profile/photo.jpg";
 

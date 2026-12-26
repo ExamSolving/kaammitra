@@ -346,7 +346,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 | Features | Security tests, speed, backup practice, App Check enforcement, store listing, closed test, field training |
 | App files and folders | Fixes only; `integration_test/`; release configuration |
 | Firebase collections | All R1 collections |
-| Cloud Functions | All R1 functions; no new ones |
+| Cloud Functions | All R1 functions; one nightly check, `checkRatings` |
 | Depends on | M00–M15; decision D11 |
 | Tests | Everything in `TESTING_AND_RELEASE_PLAN.md` sections 2–8 except payments |
 | Definition of done | Release checklist is signed, no critical defects remain, and the app is approved on Google Play |

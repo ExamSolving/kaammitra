@@ -3,6 +3,8 @@
 # phone connected by USB. Start scripts/dev.sh first, in another window.
 #   bash scripts/run_app.sh             the only connected device
 #   bash scripts/run_app.sh <device>    one of several, as shown in the list
+#   bash scripts/run_app.sh --speed     without the development helpers, so it is
+#                                       as fast as in the store; for speed tests
 #   bash scripts/run_app.sh --connect   only connect every device; the Run button
 #                                       in VS Code does this before it starts
 set -euo pipefail
@@ -38,6 +40,12 @@ if [[ "${1:-}" == "--connect" ]]; then
   exit 0
 fi
 
+MODE=""
+if [[ "${1:-}" == "--speed" || "${1:-}" == "--test" ]]; then
+  MODE="$1"
+  shift
+fi
+
 DEVICE="${1:-}"
 if [[ -z "$DEVICE" ]]; then
   LIST="$("$ADB" devices | awk '$2 == "device" { print $1 }')"
@@ -57,4 +65,18 @@ fi
 connect "$DEVICE"
 
 if command -v flutter >/dev/null; then FLUTTER=(flutter); else FLUTTER=(fvm flutter); fi
-exec "${FLUTTER[@]}" run -d "$DEVICE" --dart-define=EMULATOR_HOST=127.0.0.1
+LOCAL=(-d "$DEVICE" --dart-define=EMULATOR_HOST=127.0.0.1)
+case "$MODE" in
+  --test)
+    # Settings and logins of an earlier start would change the way.
+    "$ADB" -s "$DEVICE" shell pm clear com.appvora.kaammitra >/dev/null 2>&1 || true
+    "${FLUTTER[@]}" pub get
+    "${FLUTTER[@]}" gen-l10n
+    exec "${FLUTTER[@]}" test integration_test "${LOCAL[@]}"
+    ;;
+  --speed)
+    echo "Real phones only; the Android emulator cannot show the real speed."
+    exec "${FLUTTER[@]}" run --profile "${LOCAL[@]}"
+    ;;
+  *) exec "${FLUTTER[@]}" run "${LOCAL[@]}" ;;
+esac

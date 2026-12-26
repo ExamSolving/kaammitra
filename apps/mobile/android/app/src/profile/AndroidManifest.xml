@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Speed tests use the Firebase emulator on a computer, without HTTPS. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

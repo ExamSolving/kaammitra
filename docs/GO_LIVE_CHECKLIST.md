@@ -1,29 +1,63 @@
 # Going live: checklist
 
-The emulator runs the same functions and database rules as the live project. The points below cannot be tested there. Plan one to two weeks for them **before** the launch. Each module adds its own lines.
+One list from the last day of development to the launch. Work from top to bottom. Plan about six weeks: one for the setup, one for our own test, at least two for the closed test, and time for Google's checks.
 
-## 1. Prepare
+The emulator runs the same functions and database rules as the live project. Section 4 lists what cannot be tested there.
+
+**Other papers:** `ADMIN_PORTAL_SETUP.md` (portal), `OPERATIONS.md` (backup, warnings, emergencies), `store/GOOGLE_PLAY.md` (texts and forms), `PILOT.md` (testers and workers), `STAFF_DAILY_CHECKLIST.md`.
+
+## 0. Start these early, others need time for them
+
+- [ ] Google Play account: decide "Personal" or "Organisation" (decision D11) and open it
+- [ ] Lawyer: privacy notice and terms. Mention that a worker sees the number of a customer who calls or writes on WhatsApp, that the app saves a technical address of the phone for notifications, and that it sends reports about crashes
+- [ ] Somebody from Padrauna checks `data/localities.csv`
+- [ ] A native speaker checks the Hindi in the app, the store texts and the page for workers
+- [ ] Support number and hours, and who answers
+- [ ] Person in charge of emergencies: name and number in `OPERATIONS.md`
+- [ ] 60 workers to visit, and 20 to 25 testers
+
+## 1. On your computer
 
 - [ ] All checks pass: `bash scripts/test_backend.sh`, `bash scripts/test_admin.sh`, `bash scripts/setup_mobile.sh`
-- [ ] Firebase console: plan is **Blaze**, with a budget alert
-- [ ] Phone login allows India only, with a test number for the store review
-- [ ] Storage is switched on: Firebase console → Storage → Get started, location **asia-south1 (Mumbai)**. The location cannot be changed later
+- [ ] The app test passes: `bash scripts/dev.sh`, then `bash scripts/test_app.sh` in a second window
+- [ ] The way of `PILOT.md` section 2 works completely on the emulator
+- [ ] The lawyer's texts are in `apps/mobile/assets/legal/notices_v1.json`, and the section "Draft" is gone. The public pages of the portal use the same file
 - [ ] Decide about push addresses: `firebase_push_service.dart` uses `getToken()`, which Google will remove one day. Check https://github.com/firebase/firebase-android-sdk/issues/8874. Once it is solved, change to `register()` and `fid`, and test it on real phones
-- [ ] Release signing key exists and its SHA-256 fingerprint is in Firebase
 
-## 2. Deploy
+## 2. Firebase
+
+- [ ] Plan **Blaze**, with a budget and warnings to two people (`OPERATIONS.md` section 3)
+- [ ] Storage: Firebase console > Storage > Get started, location **asia-south1 (Mumbai)**. The location cannot be changed later
+- [ ] Phone login allows India only, with a test number for Google's reviewers (`store/GOOGLE_PLAY.md` section 7)
+- [ ] App Check: the Android app is registered with Play Integrity
 
 ```bash
 npx firebase-tools@15.40.0 deploy --only firestore,storage,functions
-bash scripts/deploy_admin.sh
+npx firebase-tools@15.40.0 functions:artifacts:setpolicy --location asia-south1 --days 1
 ```
 
 The first deploy with database triggers can stop with a permission message about Eventarc. Wait five minutes and run it again.
 
-- [ ] `functions:artifacts:setpolicy --location asia-south1 --days 1` was run once, so old deploy files do not cost money
-- [ ] `docs/ADMIN_PORTAL_SETUP.md` is finished
+- [ ] Both commands finished. The second one removes old deploy files, so they do not cost money
+- [ ] `ADMIN_PORTAL_SETUP.md` is finished, and `bash scripts/deploy_admin.sh` ran
+- [ ] Backups run every day and every week, and a restore was practised once (`OPERATIONS.md` section 1)
+- [ ] The warnings arrive: test each one (`OPERATIONS.md` section 3)
 
-## 3. Check on the live project
+## 3. The app file
+
+```bash
+bash scripts/create_upload_key.sh          # once
+bash scripts/build_release.sh --draft      # internal test, before the lawyer is ready
+bash scripts/build_release.sh 0.2.0        # later, with a new version number
+```
+
+- [ ] Two copies of the upload key are in different places, not only on this computer. The password is in the password manager
+- [ ] Fingerprints of the upload key **and** of the Google Play signing key are in Firebase
+- [ ] The file is in the internal test track, and every form of `store/GOOGLE_PLAY.md` is filled in
+
+## 4. Check on the live project
+
+Use the internal test track of the Play Console and real phones.
 
 | Check | Module | Why the emulator cannot show it |
 |---|---|---|
@@ -71,10 +105,32 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |
 | [ ] The database indexes are ready; audit log filters work | M05 | The emulator needs no indexes |
 | [ ] Two active Super Admins exist | M05 | – |
+| [ ] `checkRatings` ran at night (log "Ratings checked") | M16 | Nothing runs on a schedule locally |
+| [ ] The login works in the version **from the Play Store**, not only from the USB cable | M16 | Only that one is signed by Google |
+| [ ] An update over the version before keeps the login and the language | M16 | Needs two versions in the store |
 
-## 4. Before inviting people
+## 5. Closed test and safety
 
-- [ ] The locality list was checked by someone from Padrauna
-- [ ] A lawyer approved the privacy notice and terms. Mention that a worker sees the number of a customer who calls or writes on WhatsApp, and that the app saves a technical address of the phone for notifications
-- [ ] A native speaker checked the Hindi text
-- [ ] A backup was restored into a test database once
+- [ ] At least 12 people stay in the closed test for 14 days without a break
+- [ ] `PILOT.md` section 2: every line works on at least four phone brands
+- [ ] `PILOT.md` section 3: the speed was measured on a cheap phone
+- [ ] After one week: App Check for Firestore is on **Enforce**; Storage is not (`OPERATIONS.md` section 2)
+- [ ] Settings in the portal: unverified apps are refused, and the limits are sensible
+- [ ] Only people who need it have a staff account and access to the Firebase project
+- [ ] The team practised `OPERATIONS.md` section 4: maintenance on and off, and the last good version
+- [ ] Test accounts and invented jobs are deleted from the live project, except the login for Google's reviewers
+
+## 6. Signed off
+
+No open critical or high fault. Critical: safety, private data, or nobody can use the app. High: one of the main ways is broken.
+
+| Area | Name | Date |
+|---|---|---|
+| Product and Hindi | | |
+| Safety and privacy | | |
+| Law and Google Play | | |
+| Daily work and support | | |
+
+- [ ] 60 workers are checked, at least 5 in each service
+- [ ] Google approved the app
+- [ ] Soft launch in one part of the town (`PILOT.md` section 1)

@@ -75,6 +75,9 @@ export { noteFollowUp } from "./operations/follow_up.js";
 export { deliverNews, sendBroadcast } from "./operations/broadcasts.js";
 export { aggregateDailyStats, exportReport, refreshStats } from "./operations/daily_stats.js";
 
+// M16: nightly check
+export { checkRatings } from "./reviews/check_ratings.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

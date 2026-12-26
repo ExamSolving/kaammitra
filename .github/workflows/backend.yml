@@ -23,3 +23,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: bash scripts/test_backend.sh
+      # Known weaknesses in packages that run on the server.
+      - run: npm --prefix functions audit --omit=dev --audit-level=high
+      - run: bash scripts/check_secrets.sh

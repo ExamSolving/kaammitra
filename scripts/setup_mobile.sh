@@ -40,7 +40,7 @@ step "Installing packages and creating translations"
 "${FLUTTER[@]}" gen-l10n
 
 step "Formatting and analysing"
-"${DART[@]}" format lib test
+"${DART[@]}" format lib test integration_test
 "${FLUTTER[@]}" analyze
 
 step "Testing"

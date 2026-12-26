@@ -51,12 +51,16 @@ import 'package:kaammitra_mobile/features/support/data/repositories/firestore_su
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
-/// Every development build uses the local backend, however it is started. Only
-/// `--dart-define=EMULATOR_HOST=` (empty) connects one to the live project.
-/// Builds for the store always use the live project.
-const String _emulatorHost = kDebugMode
-    ? String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1')
-    : '';
+/// Debug and profile builds use the local backend, however they are started.
+/// Only `--dart-define=EMULATOR_HOST=` (empty) connects one to the live
+/// project. Builds for the store always use the live project.
+const String _emulatorHost = kReleaseMode
+    ? ''
+    : String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
+
+/// Sends one invented problem at the start, to see that crash reports and
+/// alerts arrive: `flutter run --release --dart-define=TEST_REPORT=true`.
+const bool _sendsTestReport = bool.fromEnvironment('TEST_REPORT');
 
 /// Starts the app. This is the only place where interfaces are connected to
 /// their real implementations, so features never import a data layer directly.
@@ -72,6 +76,14 @@ Future<void> bootstrap() async {
     reporter.record(error, stack, fatal: true);
     return true;
   };
+
+  if (_sendsTestReport) {
+    reporter.record(
+      StateError('Test report from KaamMitra'),
+      StackTrace.current,
+      fatal: true,
+    );
+  }
 
   final PreferencesStore preferences = await SharedPreferencesStore.open();
 
@@ -182,6 +194,10 @@ Future<ErrorReporter> _connectFirebase() async {
       FirebaseCrashlytics.instance,
     );
     try {
+      // Mistakes during development stay on this computer.
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+        kReleaseMode,
+      );
       await _protectOrRedirect();
     } on Object catch (error, stack) {
       reporter.record(error, stack, fatal: false);

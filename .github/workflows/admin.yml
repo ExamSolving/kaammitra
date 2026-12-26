@@ -19,3 +19,4 @@ jobs:
           cache: npm
           cache-dependency-path: apps/admin/package-lock.json
       - run: bash scripts/test_admin.sh
+      - run: npm --prefix apps/admin audit --omit=dev --audit-level=high
