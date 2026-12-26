@@ -34,11 +34,17 @@ class EnquiryForm extends ConsumerStatefulWidget {
     required this.serviceId,
     required this.onAddAddress,
     required this.onSent,
+    this.description = '',
+    this.isRepeat = false,
     super.key,
   });
 
   final ListedWorker worker;
   final String serviceId;
+
+  /// Filled in from an earlier enquiry.
+  final String description;
+  final bool isRepeat;
   final VoidCallback onAddAddress;
   final ValueChanged<String> onSent;
 
@@ -47,7 +53,9 @@ class EnquiryForm extends ConsumerStatefulWidget {
 }
 
 class _EnquiryFormState extends ConsumerState<EnquiryForm> {
-  final TextEditingController _description = TextEditingController();
+  late final TextEditingController _description = TextEditingController(
+    text: widget.description,
+  );
   final List<EnquiryPhoto> _photos = <EnquiryPhoto>[];
   late String _serviceId = widget.serviceId;
   late DateTime _day;
@@ -134,6 +142,7 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
               slot: _slot,
               isUrgent: _isUrgent,
               addressId: address.id,
+              isRepeat: widget.isRepeat,
             ),
             requestId: requestId,
           );

@@ -85,11 +85,16 @@ class WorkerDashboardScreen extends ConsumerWidget {
     );
     final DateTime now = DateTime.now();
     final List<Enquiry> items = state.value ?? const <Enquiry>[];
-    final List<Enquiry> waiting = items
-        .where((Enquiry item) => item.statusAt(now) == EnquiryStatus.pending)
-        .toList();
-    final List<Enquiry> upcoming =
-        items.where((Enquiry item) => item.isUpcomingAt(now)).toList()..sort(
+    final Iterable<Enquiry> open = items.where(
+      (Enquiry item) => item.statusAt(now) == EnquiryStatus.pending,
+    );
+    // Urgent work first; otherwise the newest is on top.
+    final List<Enquiry> waiting = <Enquiry>[
+      ...open.where((Enquiry item) => item.isUrgent),
+      ...open.where((Enquiry item) => !item.isUrgent),
+    ];
+    final List<Enquiry> current =
+        items.where((Enquiry item) => item.isActiveJob).toList()..sort(
           (Enquiry a, Enquiry b) => a.day == b.day
               ? a.slot.from.compareTo(b.slot.from)
               : a.day.compareTo(b.day),
@@ -121,7 +126,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
           _Part(
             title: l10n.dashboardUpcoming,
             empty: l10n.dashboardUpcomingEmpty,
-            items: upcoming,
+            items: current,
             onOpen: onOpenJob,
           ),
         ],

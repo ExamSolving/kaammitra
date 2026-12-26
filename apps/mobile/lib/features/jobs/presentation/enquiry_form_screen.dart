@@ -8,6 +8,8 @@ import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
+import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_form.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +22,7 @@ class EnquiryFormScreen extends ConsumerWidget {
     required this.onAddAddress,
     required this.onSent,
     required this.onBack,
+    this.repeatOf,
     super.key,
   });
 
@@ -27,6 +30,9 @@ class EnquiryFormScreen extends ConsumerWidget {
 
   /// What the customer searched for. Null when opened from another list.
   final String? serviceId;
+
+  /// The ID of an earlier enquiry, to fill in the same work again.
+  final String? repeatOf;
   final VoidCallback onAddAddress;
   final ValueChanged<String> onSent;
   final VoidCallback onBack;
@@ -34,6 +40,14 @@ class EnquiryFormScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String? repeatOf = this.repeatOf;
+    final AsyncValue<Enquiry?> earlier = repeatOf == null
+        ? const AsyncData<Enquiry?>(null)
+        : ref.watch(enquiryProvider(repeatOf));
+    const Widget waiting = Padding(
+      padding: EdgeInsets.all(AppSpacing.screen),
+      child: SkeletonGroup(child: Skeleton(height: 240)),
+    );
     return Scaffold(
       appBar: BrandAppBar(
         title: l10n.enquirySend,
@@ -44,10 +58,7 @@ class EnquiryFormScreen extends ConsumerWidget {
           .watch(workerProvider(workerId))
           .when(
             skipLoadingOnReload: true,
-            loading: () => const Padding(
-              padding: EdgeInsets.all(AppSpacing.screen),
-              child: SkeletonGroup(child: Skeleton(height: 240)),
-            ),
+            loading: () => waiting,
             error: (Object error, StackTrace stack) => MessageView(
               icon: Icons.cloud_off_outlined,
               message: failureMessage(l10n, error),
@@ -61,11 +72,15 @@ class EnquiryFormScreen extends ConsumerWidget {
                     actionLabel: l10n.actionBack,
                     onAction: onBack,
                   )
+                : earlier.isLoading && !earlier.hasValue && !earlier.hasError
+                ? waiting
                 : EnquiryForm(
                     worker: worker,
                     serviceId: worker.serviceIds.contains(serviceId)
                         ? serviceId!
                         : worker.serviceIds.firstOrNull ?? '',
+                    description: earlier.value?.description ?? '',
+                    isRepeat: repeatOf != null,
                     onAddAddress: onAddAddress,
                     onSent: onSent,
                   ),

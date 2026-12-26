@@ -1,6 +1,7 @@
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,21 +42,34 @@ String whenText(BuildContext context, Enquiry enquiry) {
   ].join(' · ');
 }
 
-JobSlipStatus slipStatus(EnquiryStatus status) => switch (status) {
-  EnquiryStatus.pending => JobSlipStatus.waiting,
-  EnquiryStatus.accepted => JobSlipStatus.accepted,
-  EnquiryStatus.declined ||
-  EnquiryStatus.expired ||
-  EnquiryStatus.cancelled => JobSlipStatus.closed,
-};
+JobSlipStatus slipStatus(Enquiry enquiry) =>
+    switch (enquiry.statusAt(DateTime.now())) {
+      EnquiryStatus.pending => JobSlipStatus.waiting,
+      EnquiryStatus.accepted => switch (enquiry.bookingStatus) {
+        BookingStatus.confirmed || null => JobSlipStatus.accepted,
+        BookingStatus.inProgress => JobSlipStatus.inProgress,
+        BookingStatus.awaitingConfirmation => JobSlipStatus.needsConfirmation,
+        BookingStatus.completed => JobSlipStatus.completed,
+        BookingStatus.cancelled => JobSlipStatus.closed,
+        BookingStatus.disputed => JobSlipStatus.disputed,
+      },
+      EnquiryStatus.declined ||
+      EnquiryStatus.expired ||
+      EnquiryStatus.cancelled => JobSlipStatus.closed,
+    };
 
-String statusText(
+/// More exact than the usual word of the slip, or null.
+String? statusText(
   AppLocalizations l10n,
-  EnquiryStatus status, {
+  Enquiry enquiry, {
   required bool isWorker,
-}) => switch (status) {
-  EnquiryStatus.pending => isWorker ? l10n.enquiryStatusNew : l10n.slipWaiting,
-  EnquiryStatus.accepted => l10n.slipAccepted,
+}) => switch (enquiry.statusAt(DateTime.now())) {
+  EnquiryStatus.pending => isWorker ? l10n.enquiryStatusNew : null,
+  EnquiryStatus.accepted => switch (enquiry.bookingStatus) {
+    BookingStatus.awaitingConfirmation when isWorker => l10n.jobStatusWaiting,
+    BookingStatus.cancelled => l10n.enquiryStatusCancelled,
+    _ => null,
+  },
   EnquiryStatus.declined => l10n.enquiryStatusDeclined,
   EnquiryStatus.expired => l10n.enquiryStatusExpired,
   EnquiryStatus.cancelled => l10n.enquiryStatusCancelled,
@@ -111,6 +125,81 @@ String cancelText(AppLocalizations l10n, CancelReason reason) =>
       CancelReason.other => l10n.cancelOther,
     };
 
+/// How accepted work goes on, and what to do now.
+String jobExplanation(
+  BuildContext context,
+  Enquiry enquiry,
+  Booking booking, {
+  required bool isWorker,
+}) {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final String name = enquiry.workerName;
+  switch (booking.status) {
+    case BookingStatus.confirmed:
+      return explanation(context, enquiry, isWorker: isWorker);
+    case BookingStatus.inProgress:
+      return isWorker ? l10n.jobRunningWorker : l10n.jobRunningCustomer(name);
+    case BookingStatus.awaitingConfirmation:
+      final DateTime? end = booking.autoCompleteAt;
+      final String until = end == null ? '' : momentText(context, end);
+      return isWorker
+          ? l10n.jobDoneWorker(until)
+          : l10n.jobDoneCustomer(name, until);
+    case BookingStatus.completed:
+      return booking.isAutomatic ? l10n.jobEndedAutomatic : l10n.jobEnded;
+    case BookingStatus.disputed:
+      final String reason = disputeText(
+        l10n,
+        booking.disputeReason ?? DisputeReason.other,
+      );
+      return isWorker
+          ? l10n.jobDisputedWorker(reason)
+          : l10n.jobDisputedCustomer(reason, name);
+    case BookingStatus.cancelled:
+      return _cancelledText(l10n, booking, name, isWorker: isWorker);
+  }
+}
+
+String _cancelledText(
+  AppLocalizations l10n,
+  Booking booking,
+  String workerName, {
+  required bool isWorker,
+}) => switch (booking.cancelReason) {
+  BookingCancelReason.noShowWorker =>
+    isWorker ? l10n.jobNoShowWorkerSelf : l10n.jobNoShowWorker(workerName),
+  BookingCancelReason.noShowCustomer =>
+    isWorker ? l10n.jobNoShowCustomer : l10n.jobNoShowCustomerSelf(workerName),
+  BookingCancelReason.noReport => l10n.jobNoReport,
+  _ => switch (booking.cancelledBy) {
+    BookingSide.customer =>
+      isWorker ? l10n.jobCancelledByCustomer : l10n.jobCancelledSelf,
+    BookingSide.worker =>
+      isWorker ? l10n.jobCancelledSelf : l10n.jobCancelledByWorker(workerName),
+    BookingSide.system || null => l10n.enquiryStatusCancelled,
+  },
+};
+
+String disputeText(AppLocalizations l10n, DisputeReason reason) =>
+    switch (reason) {
+      DisputeReason.notFinished => l10n.disputeNotFinished,
+      DisputeReason.badWork => l10n.disputeBadWork,
+      DisputeReason.price => l10n.disputePrice,
+      DisputeReason.other => l10n.disputeOther,
+    };
+
+String bookingCancelText(AppLocalizations l10n, BookingCancelReason reason) =>
+    switch (reason) {
+      BookingCancelReason.foundOther => l10n.cancelFound,
+      BookingCancelReason.notNeeded => l10n.cancelNotNeeded,
+      BookingCancelReason.emergency => l10n.cancelEmergency,
+      BookingCancelReason.busy => l10n.declineBusy,
+      BookingCancelReason.noShowWorker => l10n.cancelNoShowWorker,
+      BookingCancelReason.noShowCustomer => l10n.cancelNoShowCustomer,
+      BookingCancelReason.other ||
+      BookingCancelReason.noReport => l10n.cancelOther,
+    };
+
 /// More helpful than the general message where the reason is known.
 String enquiryFailureMessage(AppLocalizations l10n, Object error) {
   final List<String> fields = switch (error) {
@@ -125,6 +214,8 @@ String enquiryFailureMessage(AppLocalizations l10n, Object error) {
     _ when fields.contains('areaId') => l10n.enquiryTooFar,
     _ when fields.contains('addressId') => l10n.enquiryAddressWaiting,
     _ when fields.contains('preferredDate') => l10n.enquiryTimeOver,
+    _ when fields.contains('sameTime') => l10n.jobSameTime,
+    _ when fields.contains('rescheduleCount') => l10n.jobTooManyTimes,
     _ when fields.contains('expiresAt') => l10n.enquiryExpiredWorker,
     _ => failureMessage(l10n, error),
   };

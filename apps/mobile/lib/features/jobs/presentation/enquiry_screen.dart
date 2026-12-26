@@ -18,11 +18,11 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_actions.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_slip.dart';
-import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_contact_card.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_section.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One enquiry, for the customer who sent it or the worker who got it.
+/// One enquiry and the work that follows from it, for the customer who sent it or the worker who got it.
 class EnquiryScreen extends ConsumerWidget {
   const EnquiryScreen({
     required this.enquiryId,
@@ -30,6 +30,7 @@ class EnquiryScreen extends ConsumerWidget {
     required this.onBack,
     this.onOpenWorker,
     this.onFindOthers,
+    this.onBookAgain,
     super.key,
   });
 
@@ -40,6 +41,7 @@ class EnquiryScreen extends ConsumerWidget {
   /// Only for customers, when this worker cannot come.
   final void Function(String workerId, String serviceId)? onOpenWorker;
   final ValueChanged<String>? onFindOthers;
+  final ValueChanged<Enquiry>? onBookAgain;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,18 +89,23 @@ class EnquiryScreen extends ConsumerWidget {
       children: <Widget>[
         EnquirySlip(enquiry: enquiry, isWorker: isWorker),
         const SizedBox(height: AppSpacing.md),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            explanation(context, enquiry, isWorker: isWorker),
-            style: text.bodyLarge,
+        if (status == EnquiryStatus.accepted)
+          JobSection(
+            enquiry: enquiry,
+            isWorker: isWorker,
+            onBookAgain: onBookAgain == null
+                ? null
+                : () => onBookAgain?.call(enquiry),
+          )
+        else
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              explanation(context, enquiry, isWorker: isWorker),
+              style: text.bodyLarge,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        if (status == EnquiryStatus.accepted) ...<Widget>[
-          JobContactCard(enquiry: enquiry, isWorker: isWorker),
-          const SizedBox(height: AppSpacing.md),
-        ],
+        const SizedBox(height: AppSpacing.md),
         if (needsOther) ...<Widget>[
           _OtherWorkers(
             enquiry: enquiry,

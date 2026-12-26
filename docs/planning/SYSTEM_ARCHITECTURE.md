@@ -137,6 +137,7 @@ This is the complete list. Other documents refer to these names.
 | `updateBookingStatus` | Callable | Start, done, confirm, dispute, reschedule | M12 |
 | `cancelBooking` | Callable | Cancel with a reason | M12 |
 | `autoCompleteBookings` | Scheduled, hourly | Completes after 72 hours | M12 |
+| `checkOpenBookings` | Scheduled, daily | Reminds workers, closes forgotten work | M12 |
 | `submitReview` | Callable | Review and rating totals | M13 |
 | `replyToReview` | Callable | Worker reply | M13 |
 | `moderateReview` | Callable, staff | Publish or remove | M13 |
@@ -245,7 +246,7 @@ Each event first writes a notification record and then attempts a push. If the p
 | Payment | `created`, `authorized`, `captured`, `failed`, `expired`, `refund_pending`, `partially_refunded`, `refunded`, `needs_review` |
 | Subscription | `scheduled`, `active`, `grace`, `expired`, `cancelled`, `refunded` |
 
-Allowed booking changes: `confirmed` → `in_progress` or `cancelled`; `in_progress` → `awaiting_confirmation` or `disputed`; `awaiting_confirmation` → `completed` or `disputed`; `disputed` → `completed` or `cancelled` by staff. A no-show is recorded as `cancelled` with the reason `no_show_worker` or `no_show_customer`.
+Allowed booking changes: `confirmed` → `in_progress` or `cancelled`; `in_progress` → `awaiting_confirmation` or `disputed`; `awaiting_confirmation` → `completed` or `disputed`; `disputed` → `completed` by the customer, or `completed` or `cancelled` by staff. After 7 days without news, `confirmed` → `cancelled` (`no_report`) and `in_progress` → `awaiting_confirmation` by the system. A no-show is recorded as `cancelled` with the reason `no_show_worker` or `no_show_customer`.
 
 ## 9. Environments
 

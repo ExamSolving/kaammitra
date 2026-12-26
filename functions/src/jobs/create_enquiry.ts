@@ -29,6 +29,8 @@ const enquiryInput = z.strictObject({
   isUrgent: z.boolean(),
   /** One of the customer's saved addresses. */
   addressId: z.enum(["1", "2", "3", "4", "5"]),
+  /** Started with "book again". Older apps do not send it. */
+  isRepeat: z.boolean().default(false),
 });
 
 export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
@@ -108,7 +110,9 @@ export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
       expiresAt,
       respondedAt: null,
       bookingId: null,
-      source: "profile",
+      /** A copy of the booking's state, for the lists. */
+      bookingStatus: null,
+      source: input.isRepeat ? "repeat" : "profile",
       createdAt: now,
       updatedAt: now,
       schemaVersion: 1,

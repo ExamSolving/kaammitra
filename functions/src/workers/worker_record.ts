@@ -69,6 +69,7 @@ export function newWorker(now: Date): WorkerData {
     ratingBreakdown: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
     completedJobs: 0,
     responseRate: null,
+    completionRate: null,
     rankScore: 0,
     createdAt: now,
     updatedAt: now,

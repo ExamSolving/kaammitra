@@ -1,3 +1,5 @@
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
+
 /// Part of the day for the work, in full hours.
 enum TimeSlot {
   morning(8, 12),
@@ -54,6 +56,7 @@ class Enquiry {
     this.photoPaths = const <String>[],
     this.isUrgent = false,
     this.declineReason,
+    this.bookingStatus,
   });
 
   final String id;
@@ -74,6 +77,9 @@ class Enquiry {
   final DateTime expiresAt;
   final DeclineReason? declineReason;
 
+  /// How the accepted work goes on. Null before the worker accepts.
+  final BookingStatus? bookingStatus;
+
   /// Short enough to read out on the phone.
   String get number => (id.length > 6 ? id.substring(0, 6) : id).toUpperCase();
 
@@ -84,10 +90,8 @@ class Enquiry {
       ? EnquiryStatus.expired
       : status;
 
-  /// Accepted work that is not in the past.
-  bool isUpcomingAt(DateTime now) =>
-      status == EnquiryStatus.accepted &&
-      !day.isBefore(DateTime(now.year, now.month, now.day));
+  /// Accepted work that has not ended yet.
+  bool get isActiveJob => bookingStatus?.isActive ?? false;
 
   static String smallPhoto(String path) =>
       path.replaceFirst(RegExp(r'\.jpg$'), '_thumb.jpg');

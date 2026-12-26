@@ -354,6 +354,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 | `expiresAt` | timestamp | Counts 7 am to 9 pm only |
 | `respondedAt` | timestamp or null | |
 | `bookingId` | string or null | |
+| `bookingStatus` | string or null | Copy of the booking's state, for the lists |
 | `source` | string | `profile`, `featured`, `repeat` |
 
 ```json
@@ -398,9 +399,12 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 | `customerFirstName`, `workerName` | string | |
 | `serviceId`, `areaId`, `zoneId` | string | |
 | `scheduledDate`, `timeSlot` | string | |
-| `rescheduleProposal` | map or null | `date`, `slot`, `proposedBy` |
+| `rescheduleProposal` | map or null | `date`, `slot`, `proposedBy` (`customer` or `worker`) |
+| `rescheduleCount` | number | At most 6 suggestions |
 | `status` | string | See architecture section 8 |
-| `cancelledBy`, `cancelReason` | string or null | |
+| `cancelledBy`, `cancelReason` | string or null | `customer`, `worker` or `system` |
+| `cancelledAt`, `disputedAt` | timestamp or null | |
+| `disputeReason` | string or null | The customer's words are in `events`, for staff |
 | `isLateCancel` | boolean | Within 2 hours of the slot |
 | `finalAmountPaise` | number or null | A note, not a payment record |
 | `startedAt`, `workerDoneAt`, `completedAt` | timestamp or null | |
@@ -438,7 +442,7 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Relationships:** enquiry, customer, worker, one optional review. `events/{autoId}` as for enquiries.
 - **Private subdocument** `contact/details`: `participants`, `customerPhone`, `workerPhone`, `line1`, `landmark`, `areaId`, `pincode`, `geo`, `visibleUntil`. Visible until 7 days after the job ends.
-- **Indexes:** `customerId` + `createdAt` desc; `workerId` + `status` + `scheduledDate`; `status` + `autoCompleteAt`; `status` + `updatedAt`; `zoneId` + `status` + `createdAt`.
+- **Indexes:** `status` + `autoCompleteAt`; `status` + `scheduledDate`. The lists in the app come from `enquiries`. From M15: `zoneId` + `status` + `createdAt`.
 - **Permissions:** participants and staff with `bookings.view` read. For `contact/details`, participants read only before `visibleUntil`, and staff need `bookings.resolve`. Function writes.
 - **Security:** each action is checked against the caller's part in the booking and its current status.
 
@@ -967,6 +971,7 @@ None needs a composite index. `expireAt` uses Firestore's automatic deletion, wh
 | Copy | Source | Updated by |
 |---|---|---|
 | Worker name and service in favourites | `workers` | Refreshed when the list opens |
+| State and time of a booking, in its enquiry | `bookings` | Saved together by `saveBooking` |
 | Names in enquiries and bookings | `users`, `workers` | Not updated; it is the name at that time |
 | `searchKeys`, `isListed` | Services, localities, status, entitlement | `syncWorkerListing` |
 | Ratings | `reviews` | Review transaction, with a nightly check |

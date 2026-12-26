@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/features/jobs/data/models/job_models.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 
@@ -114,10 +115,21 @@ void main() {
     });
   });
 
-  test('accepted work counts as upcoming until the end of its day', () {
-    final Enquiry item = testEnquiry(status: EnquiryStatus.accepted);
-    expect(item.isUpcomingAt(item.day.add(const Duration(hours: 23))), isTrue);
-    expect(item.isUpcomingAt(item.day.add(const Duration(days: 1))), isFalse);
-    expect(testEnquiry().isUpcomingAt(item.day), isFalse);
+  test('work that was accepted before the bookings existed is open', () {
+    expect(testEnquiry().isActiveJob, isFalse);
+    expect(
+      testEnquiry(
+        status: EnquiryStatus.accepted,
+        bookingStatus: BookingStatus.completed,
+      ).isActiveJob,
+      isFalse,
+    );
+    final Enquiry old = JobModels.enquiry('a', <String, dynamic>{
+      'status': 'accepted',
+      'timeSlot': 'evening',
+      'preferredDate': '2027-01-15',
+      'expiresAt': Timestamp.fromDate(DateTime(2027)),
+    })!;
+    expect(old.isActiveJob, isTrue);
   });
 }

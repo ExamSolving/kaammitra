@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_error_mapper.dart';
 import 'package:kaammitra_mobile/features/jobs/data/models/job_models.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
@@ -50,17 +51,27 @@ class FirestoreJobRepository implements JobRepository {
       .handleError(_rethrow);
 
   @override
-  Stream<Enquiry?> watchEnquiry(String id) => _firestore
-      .doc('enquiries/$id')
+  Stream<Enquiry?> watchEnquiry(String id) =>
+      _watchOne('enquiries/$id', JobModels.enquiry);
+
+  @override
+  Stream<Booking?> watchBooking(String id) =>
+      _watchOne('bookings/$id', JobModels.booking);
+
+  Stream<T?> _watchOne<T>(
+    String path,
+    T? Function(String id, Map<String, dynamic> data) read,
+  ) => _firestore
+      .doc(path)
       .snapshots(includeMetadataChanges: true)
-      // Offline, an unknown enquiry looks missing.
+      // Offline, an unknown record looks missing.
       .where(
         (_Snapshot snapshot) =>
             snapshot.exists || !snapshot.metadata.isFromCache,
       )
       .map((_Snapshot snapshot) {
         final Map<String, dynamic>? data = snapshot.data();
-        return data == null ? null : JobModels.enquiry(id, data);
+        return data == null ? null : read(snapshot.id, data);
       })
       .handleError(_rethrow);
 
@@ -131,6 +142,55 @@ class FirestoreJobRepository implements JobRepository {
   Future<void> cancel(String id, CancelReason reason) => _backend.call(
     'cancelEnquiry',
     payload: <String, Object?>{'enquiryId': id, 'reasonCode': reason.code},
+  );
+
+  @override
+  Future<void> startWork(String id) => _update(id, 'start');
+
+  @override
+  Future<void> finishWork(String id, {required int? finalAmountPaise}) =>
+      _update(id, 'done', <String, Object?>{
+        'finalAmountPaise': finalAmountPaise,
+      });
+
+  @override
+  Future<void> confirmWork(String id) => _update(id, 'confirm');
+
+  @override
+  Future<void> dispute(
+    String id,
+    DisputeReason reason, {
+    required String note,
+  }) => _update(id, 'dispute', <String, Object?>{
+    'reasonCode': reason.code,
+    'note': note.trim(),
+  });
+
+  @override
+  Future<void> proposeTime(String id, DateTime day, TimeSlot slot) => _update(
+    id,
+    'propose',
+    <String, Object?>{'date': JobModels.date(day), 'timeSlot': slot.name},
+  );
+
+  @override
+  Future<void> answerProposal(String id, {required bool isAccepted}) =>
+      _update(id, isAccepted ? 'accept_time' : 'refuse_time');
+
+  @override
+  Future<void> cancelBooking(String id, BookingCancelReason reason) =>
+      _backend.call(
+        'cancelBooking',
+        payload: <String, Object?>{'bookingId': id, 'reasonCode': reason.code},
+      );
+
+  Future<void> _update(
+    String id,
+    String action, [
+    Map<String, Object?> values = const <String, Object?>{},
+  ]) => _backend.call(
+    'updateBookingStatus',
+    payload: <String, Object?>{'action': action, 'bookingId': id, ...values},
   );
 
   static String _id(Map<String, Object?> result, String field) =>

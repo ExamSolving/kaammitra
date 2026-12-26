@@ -8,6 +8,7 @@
     "preferredDate": "2027-01-15",
     "timeSlot": "evening",
     "isUrgent": false,
-    "addressId": "1"
+    "addressId": "1",
+    "isRepeat": false
   }
 }

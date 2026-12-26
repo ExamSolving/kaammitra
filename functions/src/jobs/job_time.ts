@@ -27,10 +27,13 @@ export function addWorkingHours(start: Date, hours: number): Date {
   }
 }
 
-export function slotEnd(date: string, slot: TimeSlot): Date {
-  const hour = String(ENQUIRY_RULES.slots[slot].to).padStart(2, "0");
-  return new Date(`${date}T${hour}:00:00+05:30`);
-}
+const atHour = (date: string, hour: number): Date =>
+  new Date(`${date}T${String(hour).padStart(2, "0")}:00:00+05:30`);
+
+export const slotStart = (date: string, slot: TimeSlot): Date =>
+  atHour(date, ENQUIRY_RULES.slots[slot].from);
+export const slotEnd = (date: string, slot: TimeSlot): Date =>
+  atHour(date, ENQUIRY_RULES.slots[slot].to);
 
 /** An answer after the wanted time helps nobody. */
 export function answerDeadline(now: Date, date: string, slot: TimeSlot): Date {

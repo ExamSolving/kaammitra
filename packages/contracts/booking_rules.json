@@ -1,0 +1,9 @@
+{
+  "daysToConfirm": 3,
+  "contactDays": 7,
+  "maxProposals": 6,
+  "maxAmountPaise": 10000000,
+  "disputeReasons": ["not_finished", "bad_work", "price", "other"],
+  "customerCancelReasons": ["found_other", "not_needed", "other", "no_show_worker"],
+  "workerCancelReasons": ["emergency", "busy", "other", "no_show_customer"]
+}

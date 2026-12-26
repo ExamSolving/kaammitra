@@ -52,6 +52,9 @@ The first deploy with database triggers can stop with a permission message about
 | [ ] An enquiry without an answer is closed within 15 minutes after its end, and both people get a message | M11 | Nothing runs on a schedule locally |
 | [ ] The job list opens for customer and worker | M11 | The live project needs the indexes |
 | [ ] `deleteOldEnquiryPhotos` ran at night (Firebase console > Functions > Logs) | M11 | Same |
+| [ ] Two real phones: start, finish, confirm; move a job; cancel one; report a problem | M12 | The whole way with real messages |
+| [ ] Work without an answer is completed after 72 hours | M12 | Nothing runs on a schedule locally |
+| [ ] The worker gets a reminder at about 9:30 on the morning after open work (`checkOpenBookings`) | M12 | Same |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
 | [ ] Login with the authenticator app, also after "New phone" | M05 | No authenticator locally |
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |

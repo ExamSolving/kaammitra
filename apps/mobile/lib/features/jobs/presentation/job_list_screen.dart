@@ -85,7 +85,7 @@ class JobListScreen extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime now = DateTime.now();
     bool isOpen(Enquiry item) =>
-        item.statusAt(now) == EnquiryStatus.pending || item.isUpcomingAt(now);
+        item.statusAt(now) == EnquiryStatus.pending || item.isActiveJob;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screen),

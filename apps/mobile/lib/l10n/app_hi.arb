@@ -487,7 +487,7 @@
   "jobContactGone": "इस काम का नंबर और पता अब नहीं दिखाया जाता।",
   "dashboardNew": "नए अनुरोध",
   "dashboardNewEmpty": "अभी कुछ नया नहीं है। ग्राहक का अनुरोध आते ही हम बताएँगे।",
-  "dashboardUpcoming": "आने वाले काम",
+  "dashboardUpcoming": "चालू काम",
   "dashboardUpcomingEmpty": "आप जो काम स्वीकार करेंगे, वह यहाँ दिखेगा।",
   "dashboardNotLive": "प्रोफ़ाइल मंज़ूर होते ही अनुरोध यहाँ आने लगेंगे।",
   "dashboardToProfile": "मेरी प्रोफ़ाइल पर जाएँ",
@@ -495,5 +495,149 @@
   "tipPhotos": "अपने काम की कम से कम 2 फ़ोटो जोड़ें।",
   "tipPrice": "लिखें कि आपका काम किस रेट से शुरू होता है।",
   "tipAbout": "अपने काम के बारे में एक वाक्य लिखें।",
-  "tipAction": "अभी जोड़ें"
+  "tipAction": "अभी जोड़ें",
+  "homeActiveJob": "आपका चालू काम",
+  "jobStatusWaiting": "ग्राहक के जवाब का इंतज़ार",
+  "jobRunningCustomer": "{name} ने काम शुरू कर दिया है।",
+  "@jobRunningCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobRunningWorker": "काम चल रहा है। पूरा होने पर यहाँ बताएँ।",
+  "jobDoneCustomer": "{name} ने बताया कि काम पूरा हो गया। क्या यह सही है? जवाब न मिलने पर इस समय काम पूरा माना जाएगा: {time}",
+  "@jobDoneCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDoneWorker": "हमने ग्राहक से पुष्टि माँगी है। जवाब न मिलने पर इस समय काम पूरा माना जाएगा: {time}",
+  "@jobDoneWorker": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEnded": "यह काम पूरा हो चुका है।",
+  "jobEndedAutomatic": "किसी ने दिक़्क़त नहीं बताई, इसलिए यह काम अपने आप पूरा माना गया।",
+  "jobDisputedCustomer": "आपने दिक़्क़त बताई है: {reason}। इसे सुलझाने के लिए {name} को फ़ोन करें।",
+  "@jobDisputedCustomer": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDisputedWorker": "ग्राहक ने दिक़्क़त बताई है: {reason}। इसे सुलझाने के लिए ग्राहक को फ़ोन करें।",
+  "@jobDisputedWorker": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "jobCancelledSelf": "आपने यह काम रद्द किया।",
+  "jobCancelledByCustomer": "ग्राहक ने यह काम रद्द किया।",
+  "jobCancelledByWorker": "{name} ने यह काम रद्द किया।",
+  "@jobCancelledByWorker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoShowWorker": "आपने बताया कि {name} नहीं आए।",
+  "@jobNoShowWorker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoShowWorkerSelf": "ग्राहक ने बताया कि आप नहीं आए।",
+  "jobNoShowCustomer": "आपने बताया कि ग्राहक वहाँ नहीं थे।",
+  "jobNoShowCustomerSelf": "{name} ने बताया कि वहाँ कोई नहीं था।",
+  "@jobNoShowCustomerSelf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoReport": "यह काम बंद कर दिया गया, क्योंकि किसी ने नहीं बताया कि क्या हुआ।",
+  "jobStart": "काम शुरू करें",
+  "jobFinish": "काम पूरा हो गया",
+  "jobFinishTitle": "क्या काम पूरा हो गया?",
+  "jobAmount": "रक़म (ज़रूरी नहीं)",
+  "jobAmountHelper": "सिर्फ़ आपके और ग्राहक के लिए नोट। KaamMitra पैसे नहीं लेता।",
+  "jobAmountError": "{amount} तक का अंक लिखें",
+  "@jobAmountError": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAmountNoted": "रक़म: {amount}",
+  "@jobAmountNoted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAmountPrivate": "कारीगर ने लिखी है। यहाँ सिर्फ़ आप दोनों को दिखती है।",
+  "jobConfirm": "हाँ, काम पूरा हो गया",
+  "jobReport": "कुछ दिक़्क़त है",
+  "jobSettled": "दिक़्क़त सुलझ गई",
+  "jobDisputeTitle": "क्या दिक़्क़त है?",
+  "jobDisputeNote": "और बताएँ (ज़रूरी नहीं)",
+  "jobDisputeNoteHelper": "इसे सिर्फ़ हमारी टीम पढ़ती है।",
+  "jobDisputeSend": "दिक़्क़त बताएँ",
+  "disputeNotFinished": "काम पूरा नहीं हुआ",
+  "disputeBadWork": "काम ठीक से नहीं हुआ",
+  "disputePrice": "रेट तय बात से अलग है",
+  "disputeOther": "कुछ और",
+  "jobNewTime": "दूसरा समय सुझाएँ",
+  "jobNewTimeSend": "सुझाव भेजें",
+  "jobNewTimeNote": "दूसरे व्यक्ति के मानने तक पुराना समय ही रहेगा।",
+  "jobProposal": "{name} ने दूसरा समय सुझाया है:",
+  "@jobProposal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobProposalOwn": "आपने दूसरा समय सुझाया है। जवाब का इंतज़ार है:",
+  "jobProposalAccept": "नया समय मानें",
+  "jobProposalRefuse": "पुराना समय रखें",
+  "jobProposalBack": "सुझाव वापस लें",
+  "jobSameTime": "यही समय पहले से तय है।",
+  "jobTooManyTimes": "समय बहुत बार बदला गया है। कृपया फ़ोन पर तय करें।",
+  "jobCancel": "काम रद्द करें",
+  "jobLateTitle": "रद्द करने में देर हो गई है",
+  "jobLateBody": "दूसरा व्यक्ति शायद इंतज़ार कर रहा है। पहले फ़ोन करें। देर से रद्द करना गिना जाता है।",
+  "cancelEmergency": "इमरजेंसी या बीमारी",
+  "cancelNoShowWorker": "कारीगर नहीं आए",
+  "cancelNoShowCustomer": "वहाँ कोई नहीं था",
+  "jobAgain": "फिर से बुलाएँ",
+  "jobHistory": "अब तक",
+  "stepAgreed": "तय हुआ",
+  "stepStarted": "शुरू हुआ",
+  "stepDone": "कारीगर ने पूरा किया",
+  "stepDisputed": "दिक़्क़त बताई गई",
+  "stepCompleted": "पूरा मानकर बंद",
+  "stepCancelled": "रद्द करके बंद"
 }

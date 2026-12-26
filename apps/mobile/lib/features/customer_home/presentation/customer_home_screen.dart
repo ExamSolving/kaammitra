@@ -16,6 +16,7 @@ import 'package:kaammitra_mobile/features/catalogue/presentation/service_tile.da
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/widgets/active_job.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,7 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
     required this.onOpenService,
     required this.onOpenWorker,
     required this.onOpenNotifications,
+    required this.onOpenJob,
     super.key,
   });
 
@@ -33,6 +35,7 @@ class CustomerHomeScreen extends ConsumerStatefulWidget {
   final ValueChanged<String> onOpenService;
   final ValueChanged<String> onOpenWorker;
   final VoidCallback onOpenNotifications;
+  final ValueChanged<String> onOpenJob;
 
   @override
   ConsumerState<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
@@ -110,6 +113,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ),
                 data: (List<ServiceCategory> items) => _services(l10n, items),
               ),
+              ActiveJob(onOpen: widget.onOpenJob),
               _Nearby(onOpenWorker: widget.onOpenWorker),
               const SizedBox(height: AppSpacing.xl),
               Text(l10n.homeHowTitle, style: text.titleLarge),

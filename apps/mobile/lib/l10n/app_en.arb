@@ -667,7 +667,7 @@
   "jobContactGone": "Number and address are no longer shown for this work.",
   "dashboardNew": "New enquiries",
   "dashboardNewEmpty": "Nothing new at the moment. We will tell you as soon as a customer writes.",
-  "dashboardUpcoming": "Upcoming work",
+  "dashboardUpcoming": "Current work",
   "dashboardUpcomingEmpty": "Work that you accept appears here.",
   "dashboardNotLive": "Enquiries arrive here as soon as your profile is approved.",
   "dashboardToProfile": "Go to my profile",
@@ -675,5 +675,149 @@
   "tipPhotos": "Add at least 2 photos of your work.",
   "tipPrice": "Write from which price your work starts.",
   "tipAbout": "Write a sentence about your work.",
-  "tipAction": "Add now"
+  "tipAction": "Add now",
+  "homeActiveJob": "Your open work",
+  "jobStatusWaiting": "Waiting for the customer",
+  "jobRunningCustomer": "{name} has started the work.",
+  "@jobRunningCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobRunningWorker": "The work is running. Tell us here when it is finished.",
+  "jobDoneCustomer": "{name} says that the work is done. Is that right? Without your answer it counts as completed on: {time}",
+  "@jobDoneCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDoneWorker": "We asked the customer to confirm. Without an answer the work counts as completed on: {time}",
+  "@jobDoneWorker": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "jobEnded": "This work is completed.",
+  "jobEndedAutomatic": "This work was completed automatically, because nobody reported a problem.",
+  "jobDisputedCustomer": "You reported a problem: {reason}. Call {name} to settle it.",
+  "@jobDisputedCustomer": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobDisputedWorker": "The customer reports a problem: {reason}. Call the customer to settle it.",
+  "@jobDisputedWorker": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "jobCancelledSelf": "You cancelled this work.",
+  "jobCancelledByCustomer": "The customer cancelled this work.",
+  "jobCancelledByWorker": "{name} cancelled this work.",
+  "@jobCancelledByWorker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoShowWorker": "You told us that {name} did not come.",
+  "@jobNoShowWorker": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoShowWorkerSelf": "The customer says that you did not come.",
+  "jobNoShowCustomer": "You told us that the customer was not there.",
+  "jobNoShowCustomerSelf": "{name} says that nobody was there.",
+  "@jobNoShowCustomerSelf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobNoReport": "This work was closed, because nobody told us how it went.",
+  "jobStart": "Start work",
+  "jobFinish": "Work is done",
+  "jobFinishTitle": "Is the work finished?",
+  "jobAmount": "Amount (optional)",
+  "jobAmountHelper": "Only a note for you and the customer. KaamMitra does not collect money.",
+  "jobAmountError": "Write a number up to {amount}",
+  "@jobAmountError": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAmountNoted": "Amount: {amount}",
+  "@jobAmountNoted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "jobAmountPrivate": "Noted by the worker. Only you two see it here.",
+  "jobConfirm": "Yes, the work is done",
+  "jobReport": "Something is wrong",
+  "jobSettled": "The problem is solved",
+  "jobDisputeTitle": "What is wrong?",
+  "jobDisputeNote": "Tell us more (optional)",
+  "jobDisputeNoteHelper": "Only our team reads this.",
+  "jobDisputeSend": "Report problem",
+  "disputeNotFinished": "The work is not finished",
+  "disputeBadWork": "The work was not done well",
+  "disputePrice": "The price is not as agreed",
+  "disputeOther": "Something else",
+  "jobNewTime": "Suggest another time",
+  "jobNewTimeSend": "Send suggestion",
+  "jobNewTimeNote": "The old time stays until the other person agrees.",
+  "jobProposal": "{name} suggests another time:",
+  "@jobProposal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "jobProposalOwn": "You suggested another time. We are waiting for the answer:",
+  "jobProposalAccept": "Accept new time",
+  "jobProposalRefuse": "Keep the old time",
+  "jobProposalBack": "Take back",
+  "jobSameTime": "This is already the agreed time.",
+  "jobTooManyTimes": "The time was changed too often. Please agree on the phone.",
+  "jobCancel": "Cancel work",
+  "jobLateTitle": "It is late to cancel",
+  "jobLateBody": "The other person may already be waiting. Please call first. Late cancellations are counted.",
+  "cancelEmergency": "Emergency or illness",
+  "cancelNoShowWorker": "The worker did not come",
+  "cancelNoShowCustomer": "Nobody was there",
+  "jobAgain": "Book again",
+  "jobHistory": "History",
+  "stepAgreed": "Agreed",
+  "stepStarted": "Started",
+  "stepDone": "Finished by the worker",
+  "stepDisputed": "Problem reported",
+  "stepCompleted": "Closed as completed",
+  "stepCancelled": "Closed as cancelled"
 }

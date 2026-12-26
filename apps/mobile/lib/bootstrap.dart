@@ -47,9 +47,11 @@ import 'package:kaammitra_mobile/features/notifications/data/repositories/firest
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
-/// Set only by scripts/run_app.sh, for testing with the local backend.
+/// Every development build uses the local backend, however it is started. Only
+/// `--dart-define=EMULATOR_HOST=` (empty) connects one to the live project.
+/// Builds for the store always use the live project.
 const String _emulatorHost = kDebugMode
-    ? String.fromEnvironment('EMULATOR_HOST')
+    ? String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1')
     : '';
 
 /// Starts the app. This is the only place where interfaces are connected to

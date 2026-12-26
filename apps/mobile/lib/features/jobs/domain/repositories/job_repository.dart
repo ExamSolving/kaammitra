@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
@@ -33,4 +34,23 @@ abstract interface class JobRepository {
   Future<void> decline(String id, DeclineReason reason);
 
   Future<void> cancel(String id, CancelReason reason);
+
+  /// The accepted work. Null when there is none.
+  Stream<Booking?> watchBooking(String id);
+
+  Future<void> startWork(String id);
+
+  Future<void> finishWork(String id, {required int? finalAmountPaise});
+
+  /// Also settles a complaint.
+  Future<void> confirmWork(String id);
+
+  /// Only staff read the [note].
+  Future<void> dispute(String id, DisputeReason reason, {required String note});
+
+  Future<void> proposeTime(String id, DateTime day, TimeSlot slot);
+
+  Future<void> answerProposal(String id, {required bool isAccepted});
+
+  Future<void> cancelBooking(String id, BookingCancelReason reason);
 }

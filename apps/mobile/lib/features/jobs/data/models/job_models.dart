@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
@@ -39,8 +40,69 @@ abstract final class JobModels {
       declineReason: DeclineReason.values
           .where((DeclineReason item) => item.code == data['declineReason'])
           .firstOrNull,
+      // Work that was accepted before module M12 has no copy of the state.
+      bookingStatus:
+          BookingStatus.byCode(data['bookingStatus']) ??
+          (status == EnquiryStatus.accepted ? BookingStatus.confirmed : null),
     );
   }
+
+  /// Null for a damaged record or a state that this app does not know.
+  static Booking? booking(String id, Map<String, dynamic> data) {
+    final BookingStatus? status = BookingStatus.byCode(data['status']);
+    final TimeSlot? slot = TimeSlot.values.asNameMap()[data['timeSlot']];
+    final DateTime? day = DateTime.tryParse(_text(data['scheduledDate']));
+    if (status == null || slot == null || day == null) {
+      return null;
+    }
+    return Booking(
+      id: id,
+      status: status,
+      day: day,
+      slot: slot,
+      agreedAt: _time(data['createdAt']) ?? day,
+      proposal: _proposal(data['rescheduleProposal']),
+      startedAt: _time(data['startedAt']),
+      doneAt: _time(data['workerDoneAt']),
+      completedAt: _time(data['completedAt']),
+      isAutomatic: data['completionType'] == 'automatic',
+      autoCompleteAt: _time(data['autoCompleteAt']),
+      cancelledAt: _time(data['cancelledAt']),
+      cancelledBy: BookingSide.values.asNameMap()[data['cancelledBy']],
+      cancelReason: BookingCancelReason.values
+          .where(
+            (BookingCancelReason item) => item.code == data['cancelReason'],
+          )
+          .firstOrNull,
+      disputedAt: _time(data['disputedAt']),
+      disputeReason: DisputeReason.values
+          .where((DisputeReason item) => item.code == data['disputeReason'])
+          .firstOrNull,
+      finalAmountPaise: switch (data['finalAmountPaise']) {
+        final num paise => paise.toInt(),
+        _ => null,
+      },
+    );
+  }
+
+  static TimeProposal? _proposal(Object? data) {
+    if (data case {
+      'date': final String date,
+      'slot': final String slotName,
+      'proposedBy': final String side,
+    }) {
+      final DateTime? day = DateTime.tryParse(date);
+      final TimeSlot? slot = TimeSlot.values.asNameMap()[slotName];
+      final BookingSide? by = BookingSide.values.asNameMap()[side];
+      return day == null || slot == null || by == null
+          ? null
+          : TimeProposal(day: day, slot: slot, by: by);
+    }
+    return null;
+  }
+
+  static DateTime? _time(Object? value) =>
+      value is Timestamp ? value.toDate() : null;
 
   static JobContact contact(Map<String, dynamic> data) => JobContact(
     customerPhone: _textOrNull(data['customerPhone']),
@@ -59,13 +121,15 @@ abstract final class JobModels {
     'serviceId': draft.serviceId,
     'description': draft.description.trim(),
     'photoIds': draft.photoIds,
-    'preferredDate': _date(draft.day),
+    'preferredDate': date(draft.day),
     'timeSlot': draft.slot.name,
     'isUrgent': draft.isUrgent,
     'addressId': draft.addressId,
+    'isRepeat': draft.isRepeat,
   };
 
-  static String _date(DateTime day) => <String>[
+  /// The day as the backend writes it.
+  static String date(DateTime day) => <String>[
     '${day.year}',
     '${day.month}'.padLeft(2, '0'),
     '${day.day}'.padLeft(2, '0'),

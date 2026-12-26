@@ -8,6 +8,7 @@ What the apps and Cloud Functions agree on. Dart and TypeScript cannot share cla
 - `worker_limits.json`: how many services, kilometres and photos a worker may have.
 - `worker_reasons.json`: why staff refuse a profile or stop an account. The app and the portal translate them.
 - `enquiry_rules.json`: limits, times of day and reasons for enquiries.
+- `booking_rules.json`: times, limits and reasons for accepted work.
 - `samples/`: example requests and responses.
 
 Every call sends `{"requestId": "...", "payload": {...}}`. A retry must reuse the same `requestId`, so that an action never happens twice.

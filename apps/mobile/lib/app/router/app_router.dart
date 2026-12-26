@@ -28,6 +28,7 @@ import 'package:kaammitra_mobile/features/customer_profile/presentation/edit_nam
 import 'package:kaammitra_mobile/features/discovery/presentation/results_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/saved_workers_screen.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_screen.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_form_screen.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_screen.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_list_screen.dart';
@@ -91,6 +92,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     context.go(AppRoutes.homeWorker(id)),
                 onOpenNotifications: () =>
                     context.push<void>(AppRoutes.notifications),
+                onOpenJob: (String id) => context.go(AppRoutes.customerJob(id)),
               ),
             ),
             routes: <RouteBase>[_resultsRoute(ref), _workerRoute()],
@@ -219,6 +221,7 @@ GoRoute _workerRoute() => GoRoute(
       builder: (BuildContext context, GoRouterState state) => EnquiryFormScreen(
         workerId: state.pathParameters['id']!,
         serviceId: state.uri.queryParameters['service'],
+        repeatOf: state.uri.queryParameters['again'],
         onAddAddress: () => context.go(_workerPage(state, '/enquiry/address')),
         onSent: (String id) {
           final GoRouter router = GoRouter.of(context)
@@ -287,6 +290,15 @@ GoRoute _jobRoute({required bool isWorker}) => GoRoute(
         context.go(AppRoutes.resultWorker(serviceId, workerId)),
     onFindOthers: (String serviceId) =>
         context.go(AppRoutes.results(serviceId)),
+    onBookAgain: isWorker
+        ? null
+        : (Enquiry enquiry) => context.go(
+            AppRoutes.bookAgain(
+              enquiryId: enquiry.id,
+              serviceId: enquiry.serviceId,
+              workerId: enquiry.workerId,
+            ),
+          ),
     onBack: () => context.pop(),
   ),
 );

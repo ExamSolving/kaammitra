@@ -23,7 +23,7 @@ class FakeQuery {
   where(field: string, is: "==" | "<=", value: unknown) {
     return this.then((found) =>
       found.filter(([, data]) =>
-        is === "==" ? data[field] === value : Number(data[field]) <= Number(value),
+        is === "==" ? data[field] === value : isUpTo(data[field], value),
       ),
     );
   }
@@ -67,6 +67,7 @@ export class FakeFirestore {
     return {
       path,
       get: async () => ({ data: () => this.docs.get(path) }),
+      set: async (data: Data) => void this.docs.set(path, data),
       delete: async () => void this.docs.delete(path),
       collection: (name: string) => ({
         doc: (id: string): FakeRef => ({ path: `${path}/${name}/${id}` }),
@@ -96,7 +97,7 @@ export class FakeFirestore {
         set: (ref: FakeRef, data: Data, options?: { merge?: boolean }) =>
           void writes.set(ref.path, options?.merge ? merge(this.docs.get(ref.path) ?? {}, data) : data),
         update: (ref: FakeRef, data: Data) => {
-          const saved = this.docs.get(ref.path);
+          const saved = writes.get(ref.path) ?? this.docs.get(ref.path);
           if (!saved) {
             throw new Error(`Not found: ${ref.path}`);
           }
@@ -128,6 +129,12 @@ export class FakeFirestore {
     return this as unknown as Firestore;
   }
 }
+
+/** Texts in the order of the alphabet, and times. Missing values never match. */
+const isUpTo = (saved: unknown, limit: unknown): boolean =>
+  typeof saved === "string" && typeof limit === "string"
+    ? saved <= limit
+    : saved instanceof Date && limit instanceof Date && saved <= limit;
 
 /** Like Firestore: groups are merged field by field, lists are replaced. */
 function merge(saved: Data, changes: Data): Data {

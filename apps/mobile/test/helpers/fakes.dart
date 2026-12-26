@@ -26,6 +26,7 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worke
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/discovery_repository.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/saved_worker_repository.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
@@ -838,6 +839,8 @@ Enquiry testEnquiry({
   EnquiryStatus status = EnquiryStatus.pending,
   DateTime? expiresAt,
   DeclineReason? declineReason,
+  BookingStatus? bookingStatus,
+  bool isUrgent = false,
 }) {
   final DateTime now = DateTime.now();
   return Enquiry(
@@ -854,6 +857,8 @@ Enquiry testEnquiry({
     status: status,
     expiresAt: expiresAt ?? now.add(const Duration(hours: 5)),
     declineReason: declineReason,
+    bookingStatus: bookingStatus,
+    isUrgent: isUrgent,
   );
 }
 
@@ -865,6 +870,10 @@ class FakeJobRepository implements JobRepository {
   final List<EnquiryDraft> drafts = <EnquiryDraft>[];
   final List<String> requests = <String>[];
   CancelReason? cancelReason;
+
+  /// The accepted work. A new one appears when the worker accepts.
+  Booking? booking;
+  String? disputeNote;
 
   /// When set, the next changes fail with this error.
   Exception? error;
@@ -944,7 +953,10 @@ class FakeJobRepository implements JobRepository {
   }
 
   @override
-  Future<void> accept(String id) => _set(id, EnquiryStatus.accepted);
+  Future<void> accept(String id) {
+    booking = testBooking();
+    return _setBooking(booking!);
+  }
 
   @override
   Future<void> decline(String id, DeclineReason reason) =>
@@ -955,4 +967,94 @@ class FakeJobRepository implements JobRepository {
     cancelReason = reason;
     return _set(id, EnquiryStatus.cancelled);
   }
+
+  @override
+  Stream<Booking?> watchBooking(String id) =>
+      _watch().map((List<Enquiry> all) => booking);
+
+  Future<void> _setBooking(Booking value) async {
+    _check();
+    booking = value;
+    _emit(<Enquiry>[
+      testEnquiry(status: EnquiryStatus.accepted, bookingStatus: value.status),
+    ]);
+  }
+
+  @override
+  Future<void> startWork(String id) =>
+      _setBooking(testBooking(status: BookingStatus.inProgress));
+
+  @override
+  Future<void> finishWork(String id, {required int? finalAmountPaise}) =>
+      _setBooking(
+        testBooking(
+          status: BookingStatus.awaitingConfirmation,
+          finalAmountPaise: finalAmountPaise,
+        ),
+      );
+
+  @override
+  Future<void> confirmWork(String id) =>
+      _setBooking(testBooking(status: BookingStatus.completed));
+
+  @override
+  Future<void> dispute(
+    String id,
+    DisputeReason reason, {
+    required String note,
+  }) {
+    disputeNote = note;
+    return _setBooking(
+      testBooking(status: BookingStatus.disputed, disputeReason: reason),
+    );
+  }
+
+  @override
+  Future<void> proposeTime(String id, DateTime day, TimeSlot slot) =>
+      _setBooking(
+        testBooking(
+          proposal: TimeProposal(
+            day: day,
+            slot: slot,
+            by: BookingSide.customer,
+          ),
+        ),
+      );
+
+  @override
+  Future<void> answerProposal(String id, {required bool isAccepted}) =>
+      _setBooking(
+        testBooking(slot: isAccepted ? booking?.proposal?.slot : null),
+      );
+
+  @override
+  Future<void> cancelBooking(String id, BookingCancelReason reason) =>
+      _setBooking(
+        testBooking(status: BookingStatus.cancelled, cancelReason: reason),
+      );
+}
+
+/// Work for tomorrow, or for [day].
+Booking testBooking({
+  BookingStatus status = BookingStatus.confirmed,
+  DateTime? day,
+  TimeSlot? slot,
+  TimeProposal? proposal,
+  BookingCancelReason? cancelReason,
+  DisputeReason? disputeReason,
+  int? finalAmountPaise,
+}) {
+  final DateTime now = DateTime.now();
+  return Booking(
+    id: 'enquiry1',
+    status: status,
+    day: day ?? DateTime(now.year, now.month, now.day + 1),
+    slot: slot ?? TimeSlot.morning,
+    agreedAt: now,
+    autoCompleteAt: now.add(const Duration(days: 3)),
+    proposal: proposal,
+    cancelReason: cancelReason,
+    disputeReason: disputeReason,
+    finalAmountPaise: finalAmountPaise,
+  );
 }

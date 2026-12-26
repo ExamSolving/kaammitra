@@ -1,5 +1,6 @@
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import type { NotificationInput } from "../core/notifications.js";
+import { countForWorker } from "./worker_stats.js";
 
 export type JobData = Record<string, unknown>;
 
@@ -29,8 +30,18 @@ export const withOpenCount = (user: JobData | null | undefined, openEnquiries: n
   counters: { lateCancels: 0, ...(user?.["counters"] as JobData | undefined), openEnquiries },
 });
 
-/** Shown only after this many, so that one missed request says little. */
-const RATE_FROM = 5;
+/** Staff look at people who often cancel in the last moment. */
+export function withLateCancel(user: JobData | null | undefined) {
+  const counters = (user?.["counters"] ?? {}) as JobData;
+  const count = counters["lateCancels"];
+  return {
+    counters: {
+      openEnquiries: 0,
+      ...counters,
+      lateCancels: (typeof count === "number" ? count : 0) + 1,
+    },
+  };
+}
 
 interface Ending {
   now: Date;
@@ -71,14 +82,11 @@ export async function prepareEnding({ db, tx }: Database, enquiryId: string, enq
       }
       // A cancelled request says nothing about the worker.
       if (status !== "cancelled" && worker) {
-        const answered = Number(stats?.["answered"] ?? 0) + (status === "expired" ? 0 : 1);
-        const missed = Number(stats?.["missed"] ?? 0) + (status === "expired" ? 1 : 0);
-        tx.set(statsRef, { answered, missed, updatedAt: now, schemaVersion: 1 });
-        if (answered + missed >= RATE_FROM) {
+        const result = countForWorker(stats, status === "expired" ? "missed" : "answered", now);
+        tx.set(statsRef, result.stats);
+        if (Object.keys(result.worker).length > 0) {
           // Changes the ranking through syncWorkerListing.
-          tx.update(workerRef, {
-            responseRate: Math.round((answered / (answered + missed)) * 100) / 100,
-          });
+          tx.update(workerRef, result.worker);
         }
       }
     },

@@ -1,0 +1,9 @@
+{
+  "requestId": "3f1c6a52-8a0e-4d0b-9f42-1b1f0c7d1e90",
+  "payload": {
+    "action": "dispute",
+    "bookingId": "e_sample",
+    "reasonCode": "not_finished",
+    "note": "The tap still leaks."
+  }
+}

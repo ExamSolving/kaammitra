@@ -31,7 +31,6 @@ class EnquirySlip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final EnquiryStatus status = enquiry.statusAt(DateTime.now());
     final String place =
         ref
             .watch(areaByIdProvider(enquiry.areaId))
@@ -40,10 +39,10 @@ class EnquirySlip extends ConsumerWidget {
         '';
     return JobSlip(
       number: enquiry.number,
-      status: slipStatus(status),
+      status: slipStatus(enquiry),
       statusLabel: statusText(
         AppLocalizations.of(context),
-        status,
+        enquiry,
         isWorker: isWorker,
       ),
       service: serviceNameOf(ref, context, enquiry.serviceId),

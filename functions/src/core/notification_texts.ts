@@ -72,6 +72,46 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "A job request was cancelled", body: "The customer does not need an answer any more." },
     hi: { title: "काम का अनुरोध रद्द हुआ", body: "ग्राहक को अब जवाब की ज़रूरत नहीं है।" },
   },
+  booking_started: {
+    en: { title: "The work has begun", body: "The worker says that the work has started." },
+    hi: { title: "काम शुरू हो गया", body: "कारीगर ने बताया है कि काम शुरू हो गया है।" },
+  },
+  booking_done: {
+    en: { title: "Is the work done?", body: "Please confirm it, or tell us if something is wrong." },
+    hi: { title: "क्या काम पूरा हो गया?", body: "पुष्टि करें, या कोई दिक़्क़त हो तो बताएँ।" },
+  },
+  booking_completed: {
+    en: { title: "The work is completed", body: "Thank you for using KaamMitra." },
+    hi: { title: "काम पूरा हुआ", body: "KaamMitra इस्तेमाल करने के लिए धन्यवाद।" },
+  },
+  booking_disputed: {
+    en: { title: "The customer reports a problem", body: "Open the job and call the customer to settle it." },
+    hi: { title: "ग्राहक ने दिक़्क़त बताई है", body: "काम खोलें और ग्राहक से बात करके सुलझाएँ।" },
+  },
+  booking_time_proposed: {
+    en: { title: "Another time is suggested", body: "Open the job to accept it or keep the old time." },
+    hi: { title: "दूसरे समय का सुझाव आया है", body: "मानने या पुराना समय रखने के लिए काम खोलें।" },
+  },
+  booking_time_accepted: {
+    en: { title: "The new time is agreed", body: "Open the job to see it." },
+    hi: { title: "नया समय तय हो गया", body: "देखने के लिए काम खोलें।" },
+  },
+  booking_time_refused: {
+    en: { title: "The old time stays", body: "The new time does not suit the other person." },
+    hi: { title: "पुराना समय ही रहेगा", body: "नया समय दूसरे व्यक्ति के लिए ठीक नहीं है।" },
+  },
+  booking_cancelled: {
+    en: { title: "A job was cancelled", body: "Open it to see why." },
+    hi: { title: "एक काम रद्द हुआ", body: "कारण देखने के लिए खोलें।" },
+  },
+  booking_no_show: {
+    en: { title: "A job was closed", body: "The other person says that you were not there." },
+    hi: { title: "एक काम बंद किया गया", body: "दूसरे व्यक्ति ने बताया कि आप वहाँ नहीं थे।" },
+  },
+  booking_reminder: {
+    en: { title: "How did the work go?", body: "Open the job and mark it as started or done." },
+    hi: { title: "काम कैसा रहा?", body: "काम खोलकर बताएँ कि वह शुरू हुआ या पूरा हो गया।" },
+  },
 } as const satisfies Record<string, { en: Text; hi: Text }>;
 
 export type NotificationType = keyof typeof NOTIFICATION_TEXTS;

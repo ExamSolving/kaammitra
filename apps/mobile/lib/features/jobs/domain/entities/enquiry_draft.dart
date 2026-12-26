@@ -21,6 +21,7 @@ class EnquiryDraft {
     required this.slot,
     required this.isUrgent,
     required this.addressId,
+    this.isRepeat = false,
   });
 
   final String workerId;
@@ -33,6 +34,9 @@ class EnquiryDraft {
   final TimeSlot slot;
   final bool isUrgent;
   final String addressId;
+
+  /// Started with "book again".
+  final bool isRepeat;
 }
 
 /// Today counts until one hour before the end of the time.

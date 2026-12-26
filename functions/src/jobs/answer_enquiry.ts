@@ -3,7 +3,7 @@ import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
 import { requireGoodStanding, toMillis } from "../workers/worker_record.js";
-import { newBooking, newBookingContact } from "./booking_record.js";
+import { newBooking, newBookingContact, newBookingEvent } from "./booking_record.js";
 import { prepareEnding, toCustomer, toWorker, type JobData } from "./enquiry_record.js";
 import { ENQUIRY_RULES } from "./enquiry_rules.js";
 
@@ -75,7 +75,7 @@ export const respondToEnquiryOptions: UserCallOptions<typeof answerInput> = {
       status: "accepted",
       actorId: uid,
       actorRole: "worker",
-      changes: { respondedAt: now, bookingId: id },
+      changes: { respondedAt: now, bookingId: id, bookingStatus: "confirmed" },
     });
     // The same ID as the enquiry, so there can never be a second booking.
     tx.create(db.doc(`bookings/${id}`), newBooking(id, enquiry, now));
@@ -83,13 +83,10 @@ export const respondToEnquiryOptions: UserCallOptions<typeof answerInput> = {
       db.doc(`bookings/${id}/contact/details`),
       newBookingContact(enquiry, customer, contact, address, now),
     );
-    tx.create(db.doc(`bookings/${id}/events/created`), {
-      type: "created",
-      actorId: uid,
-      actorRole: "worker",
-      at: now,
-      note: null,
-    });
+    tx.create(
+      db.doc(`bookings/${id}/events/created`),
+      newBookingEvent({ type: "created", actorId: uid, actorRole: "worker" }, now),
+    );
     context.notify({ ...toCustomer(enquiry, id), type: "enquiry_accepted", state: "accepted" });
     return { status: "accepted" };
   },

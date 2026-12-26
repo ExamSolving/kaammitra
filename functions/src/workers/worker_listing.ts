@@ -55,8 +55,8 @@ export function rankScore(worker: WorkerData, now: Date, lastSeenAt?: unknown): 
   const count = number("ratingCount", 0);
   const rating = (number("ratingAvg", 0) * count + 4 * 5) / (count + 5) / 5;
   const response = number("responseRate", 0.7);
-  // Bookings (M12) will bring real numbers.
-  const completion = 0.7;
+  // Finished work against late cancellations by the worker.
+  const completion = number("completionRate", 0.7);
   // The phone reports each start of the app.
   const activeAt = Math.max(toMillis(worker["updatedAt"]), toMillis(lastSeenAt));
   const idleDays = Math.floor((now.getTime() - activeAt) / DAY);

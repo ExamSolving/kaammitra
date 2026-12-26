@@ -4,6 +4,7 @@ import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worker.dart';
 import 'package:kaammitra_mobile/features/discovery/domain/repositories/discovery_repository.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/repositories/job_repository.dart';
@@ -45,6 +46,17 @@ final enquiryProvider = StreamProvider.autoDispose.family<Enquiry?, String>((
   return uid == null
       ? const Stream<Enquiry?>.empty()
       : ref.watch(jobRepositoryProvider).watchEnquiry(id);
+});
+
+/// Null when there is no accepted work.
+final bookingProvider = StreamProvider.autoDispose.family<Booking?, String>((
+  ref,
+  String id,
+) {
+  final String? uid = ref.watch(_uidProvider);
+  return uid == null
+      ? const Stream<Booking?>.empty()
+      : ref.watch(jobRepositoryProvider).watchBooking(id);
 });
 
 final jobContactProvider = FutureProvider.autoDispose

@@ -37,6 +37,16 @@ abstract final class AppRoutes {
     path: '/c/home/search/worker/$workerId',
     queryParameters: <String, String>{'service': serviceId},
   ).toString();
+
+  /// The form for an enquiry, filled in like an earlier one.
+  static String bookAgain({
+    required String enquiryId,
+    required String serviceId,
+    required String workerId,
+  }) => Uri(
+    path: '/c/home/search/worker/$workerId/enquiry',
+    queryParameters: <String, String>{'service': serviceId, 'again': enquiryId},
+  ).toString();
   static String homeWorker(String workerId) => '/c/home/worker/$workerId';
   static String savedWorker(String workerId) => '/c/saved/worker/$workerId';
   static const String customerJobs = '/c/jobs';

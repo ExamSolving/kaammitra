@@ -3,6 +3,8 @@
 # phone connected by USB. Start scripts/dev.sh first, in another window.
 #   bash scripts/run_app.sh             the only connected device
 #   bash scripts/run_app.sh <device>    one of several, as shown in the list
+#   bash scripts/run_app.sh --connect   only connect every device; the Run button
+#                                       in VS Code does this before it starts
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../apps/mobile"
@@ -22,6 +24,20 @@ for sdk in "${ANDROID_HOME:-/none}" "${ANDROID_SDK_ROOT:-/none}" "$HOME/Library/
 done
 [[ -n "$ADB" ]] || fail "adb was not found. Install Android SDK Platform-Tools in Android Studio, under SDK Manager > SDK Tools."
 
+# The device reaches these ports of the computer as its own. Nothing is opened
+# to the Wi-Fi network.
+connect() {
+  for port in "${PORTS[@]}"; do
+    "$ADB" -s "$1" reverse "tcp:$port" "tcp:$port" >/dev/null
+  done
+  echo "Connected $1 to the local backend."
+}
+
+if [[ "${1:-}" == "--connect" ]]; then
+  for id in $("$ADB" devices | awk '$2 == "device" { print $1 }'); do connect "$id"; done
+  exit 0
+fi
+
 DEVICE="${1:-}"
 if [[ -z "$DEVICE" ]]; then
   LIST="$("$ADB" devices | awk '$2 == "device" { print $1 }')"
@@ -38,12 +54,7 @@ if [[ -z "$DEVICE" ]]; then
   DEVICE="$LIST"
 fi
 
-# The device reaches these ports of the computer as its own. Nothing is opened
-# to the Wi-Fi network.
-for port in "${PORTS[@]}"; do
-  "$ADB" -s "$DEVICE" reverse "tcp:$port" "tcp:$port" >/dev/null
-done
-echo "Connected $DEVICE to the local backend."
+connect "$DEVICE"
 
 if command -v flutter >/dev/null; then FLUTTER=(flutter); else FLUTTER=(fvm flutter); fi
 exec "${FLUTTER[@]}" run -d "$DEVICE" --dart-define=EMULATOR_HOST=127.0.0.1

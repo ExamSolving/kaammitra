@@ -5,6 +5,7 @@
       "name": "KaamMitra",
       "request": "launch",
       "type": "dart",
+      "preLaunchTask": "Connect to the local backend",
       "cwd": "apps/mobile",
       "program": "lib/main.dart"
     }

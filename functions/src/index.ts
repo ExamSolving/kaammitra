@@ -48,6 +48,10 @@ export { cancelEnquiry, respondToEnquiry } from "./jobs/answer_enquiry.js";
 export { saveEnquiryPhoto } from "./jobs/enquiry_photos.js";
 export { deleteOldEnquiryPhotos, expireEnquiries } from "./jobs/enquiry_jobs.js";
 
+// M12: bookings
+export { cancelBooking, updateBookingStatus } from "./jobs/change_booking.js";
+export { autoCompleteBookings, checkOpenBookings } from "./jobs/booking_jobs.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }
