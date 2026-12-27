@@ -91,7 +91,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               BuildContext context,
               GoRouterState state,
               StatefulNavigationShell shell,
-            ) => CustomerShell(shell: shell),
+            ) => CustomerShell(shell: shell, isTabPage: _isTabPage(state)),
         branches: <StatefulShellBranch>[
           _branch(
             AppRoutes.customerHome,
@@ -145,7 +145,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               BuildContext context,
               GoRouterState state,
               StatefulNavigationShell shell,
-            ) => WorkerShell(shell: shell),
+            ) => WorkerShell(shell: shell, isTabPage: _isTabPage(state)),
         branches: <StatefulShellBranch>[
           _branch(
             AppRoutes.workerDashboard,
@@ -201,6 +201,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// True for `/c/home` and the like, false for everything opened from there.
+bool _isTabPage(GoRouterState state) => state.uri.pathSegments.length <= 2;
 
 Future<ServiceArea?> _chooseArea(BuildContext context, String? selectedId) =>
     context.push<ServiceArea>(AppRoutes.chooseArea(selectedId));

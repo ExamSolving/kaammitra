@@ -3,6 +3,8 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_tiles.dart';
@@ -55,43 +57,56 @@ class _WorkerSubmitScreenState extends ConsumerState<WorkerSubmitScreen> {
         actions: <Widget>[ModePill(label: l10n.workerModeLabel)],
         onBack: widget.onBack,
       ),
-      body: ref
-          .watch(ownWorkerProvider)
-          .when(
-            skipLoadingOnReload: true,
-            loading: () => const Padding(
-              padding: EdgeInsets.all(AppSpacing.screen),
-              child: SkeletonGroup(child: Skeleton(height: 200)),
+      body: Column(
+        children: <Widget>[
+          StepBar(
+            step: registrationSteps.length + 1,
+            steps: registrationSteps.length + 1,
+            label: l10n.workerStep(
+              registrationSteps.length + 1,
+              registrationSteps.length + 1,
             ),
-            error: (Object error, StackTrace stack) => MessageView(
-              icon: Icons.cloud_off_outlined,
-              message: failureMessage(l10n, error),
-              actionLabel: l10n.actionRetry,
-              onAction: () => ref.invalidate(ownWorkerProvider),
-            ),
-            data: (WorkerProfile? profile) => profile == null
-                ? MessageView(
-                    icon: Icons.assignment_outlined,
-                    message: l10n.workerIntroBody,
-                    actionLabel: l10n.actionBack,
-                    onAction: widget.onBack,
-                  )
-                : _content(l10n, profile),
           ),
+          Expanded(
+            child: ref
+                .watch(ownWorkerProvider)
+                .when(
+                  skipLoadingOnReload: true,
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(AppSpacing.screen),
+                    child: SkeletonGroup(child: Skeleton(height: 200)),
+                  ),
+                  error: (Object error, StackTrace stack) => MessageView(
+                    icon: Icons.cloud_off_outlined,
+                    message: failureMessage(l10n, error),
+                    actionLabel: l10n.actionRetry,
+                    onAction: () => ref.invalidate(ownWorkerProvider),
+                  ),
+                  data: (WorkerProfile? profile) => profile == null
+                      ? MessageView(
+                          icon: Icons.assignment_outlined,
+                          message: l10n.workerIntroBody,
+                          actionLabel: l10n.actionBack,
+                          onAction: widget.onBack,
+                        )
+                      : _content(l10n, profile),
+                ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _content(AppLocalizations l10n, WorkerProfile profile) {
-    final TextTheme text = Theme.of(context).textTheme;
     final bool isComplete = nextRegistrationStep(profile) == null;
     return SectionForm(
       saveLabel: l10n.workerSubmit,
       onSave: () => _submit(profile),
       onSaved: (_) => widget.onDone(),
       builder: (BuildContext context, {required bool isEnabled}) => <Widget>[
-        SectionLabel(l10n.workerSubmitCheck, note: l10n.workerSubmitNote),
+        SectionHeader(l10n.workerSubmitCheck, note: l10n.workerSubmitNote),
         WorkerSummary(profile: profile),
-        const SizedBox(height: AppSpacing.lg),
+        const SizedBox(height: AppSpacing.md),
         SectionList(
           profile: profile,
           sections: registrationSteps,
@@ -101,8 +116,8 @@ class _WorkerSubmitScreenState extends ConsumerState<WorkerSubmitScreen> {
           const SizedBox(height: AppSpacing.sm),
           FieldError(l10n.workerSubmitMissing),
         ],
-        const SizedBox(height: AppSpacing.xl),
-        Text(l10n.workerSubmitPhone, style: text.bodyLarge),
+        const SizedBox(height: AppSpacing.md),
+        NoticeBox(icon: Icons.phone_outlined, message: l10n.workerSubmitPhone),
         ConsentTile(
           label: l10n.workerSubmitAgree,
           isChecked: _agrees,

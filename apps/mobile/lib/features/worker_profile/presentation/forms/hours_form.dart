@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/select_field.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
@@ -69,43 +70,54 @@ class _HoursFormState extends ConsumerState<HoursForm> {
           String label,
           DayMinutes minutes, {
           required bool isStart,
-        }) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.md),
-          child: AppButton(
-            label: '$label: ${timeOfDay(minutes).format(context)}',
-            kind: AppButtonKind.secondary,
-            icon: Icons.schedule,
-            onPressed: isEnabled
+        }) => Expanded(
+          child: SelectBox(
+            caption: label,
+            value: timeOfDay(minutes).format(context),
+            onTap: isEnabled
                 ? () => unawaited(_chooseTime(isStart: isStart))
                 : null,
           ),
         );
 
         return <Widget>[
-          SectionLabel(l10n.workerDays),
-          Wrap(
-            spacing: AppSpacing.sm,
+          FormSection(
+            title: l10n.workerDays,
+            icon: Icons.calendar_today_outlined,
             children: <Widget>[
-              for (final Weekday day in Weekday.values)
-                FilterChip(
-                  label: Text(day.short(l10n)),
-                  selected: _hours.days.contains(day),
-                  onSelected: isEnabled
-                      ? (bool isChosen) => setState(
-                          () => _hours = _hours.copyWith(
-                            days: isChosen
-                                ? <Weekday>{..._hours.days, day}
-                                : _hours.days.difference(<Weekday>{day}),
-                          ),
-                        )
-                      : null,
-                ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  for (final Weekday day in Weekday.values)
+                    FilterChip(
+                      label: Text(day.short(l10n)),
+                      selected: _hours.days.contains(day),
+                      onSelected: isEnabled
+                          ? (bool isChosen) => setState(
+                              () => _hours = _hours.copyWith(
+                                days: isChosen
+                                    ? <Weekday>{..._hours.days, day}
+                                    : _hours.days.difference(<Weekday>{day}),
+                              ),
+                            )
+                          : null,
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.sm,
+                children: <Widget>[
+                  time(l10n.workerFrom, _hours.from, isStart: true),
+                  time(l10n.workerTo, _hours.to, isStart: false),
+                ],
+              ),
+              if (_showErrors && !_hours.isValid)
+                FieldError(l10n.workerHoursError),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
-          time(l10n.workerFrom, _hours.from, isStart: true),
-          time(l10n.workerTo, _hours.to, isStart: false),
-          if (_showErrors && !_hours.isValid) FieldError(l10n.workerHoursError),
         ];
       },
     );

@@ -1,7 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +71,7 @@ enum JobSlipStatus {
   };
 }
 
-/// The digital kaam ki parchi. Customer and worker see the same slip as a job
+/// The digital kaam ki parchi, drawn like a ticket. Customer and worker see the same slip as a job
 /// moves forward. Use it only for enquiries and bookings.
 class JobSlip extends StatefulWidget {
   const JobSlip({
@@ -77,6 +80,9 @@ class JobSlip extends StatefulWidget {
     required this.service,
     required this.person,
     required this.timeText,
+    this.icon = Icons.handyman_outlined,
+    this.iconColor,
+    this.iconBackground,
     this.statusLabel,
     this.actionLabel,
     this.onAction,
@@ -89,6 +95,11 @@ class JobSlip extends StatefulWidget {
   final String service;
   final String person;
   final String timeText;
+
+  /// Stands for the service.
+  final IconData icon;
+  final Color? iconColor;
+  final Color? iconBackground;
 
   /// More exact than the usual word for the [status].
   final String? statusLabel;
@@ -114,180 +125,218 @@ class _JobSlipState extends State<JobSlip> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
     final bool isStill = MediaQuery.disableAnimationsOf(context);
 
-    return TweenAnimationBuilder<Color?>(
-      tween: ColorTween(end: widget.status.strip),
-      duration: isStill ? Duration.zero : AppDurations.screen,
-      builder: (BuildContext context, Color? strip, Widget? child) =>
-          CustomPaint(
-            painter: _SlipPainter(strip: strip ?? widget.status.strip),
-            child: child,
-          ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: widget.onTap,
+    return Semantics(
+      button: widget.onTap != null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              _SlipPainter.stripWidth + AppSpacing.screen,
-              AppSpacing.screen,
-              AppSpacing.screen,
-              AppSpacing.screen + _SlipPainter.toothHeight,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Wrap(
-                  spacing: AppSpacing.md,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    AnimatedSwitcher(
-                      duration: isStill ? Duration.zero : AppDurations.screen,
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) =>
-                              ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 1.3,
-                                  end: 1,
-                                ).animate(animation),
-                                child: FadeTransition(
-                                  opacity: animation,
-                                  child: child,
-                                ),
-                              ),
-                      child: _Stamp(
-                        key: ValueKey<JobSlipStatus>(widget.status),
-                        status: widget.status,
-                        label: widget.statusLabel ?? widget.status.label(l10n),
+          boxShadow: AppEffects.card,
+        ),
+        child: Material(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: widget.onTap,
+            child: TweenAnimationBuilder<Color?>(
+              tween: ColorTween(end: widget.status.strip),
+              duration: isStill ? Duration.zero : AppDurations.screen,
+              builder: (BuildContext context, Color? strip, Widget? child) =>
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(
+                          color: strip ?? widget.status.strip,
+                          width: 4,
+                        ),
                       ),
                     ),
-                    Text(
-                      l10n.slipNumber(widget.number),
-                      style: text.labelMedium?.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
+                    child: child,
+                  ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      14,
+                      14,
+                      AppSpacing.screen,
+                      10,
                     ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(widget.service, style: text.titleMedium),
-                Text(widget.person, style: text.bodyLarge),
-                Text(
-                  widget.timeText,
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-                ),
-                if (widget.actionLabel != null) ...<Widget>[
-                  const SizedBox(height: AppSpacing.screen),
-                  AppButton(
-                    label: widget.actionLabel!,
-                    onPressed: widget.onAction,
+                    child: _top(context, l10n, isStill: isStill),
+                  ),
+                  const _Perforation(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      14,
+                      8,
+                      AppSpacing.screen,
+                      14,
+                    ),
+                    child: _bottom(context),
                   ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
-}
 
-class _Stamp extends StatelessWidget {
-  const _Stamp({required this.status, required this.label, super.key});
-
-  final JobSlipStatus status;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: status.background,
-        borderRadius: BorderRadius.circular(AppRadius.input),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(status.icon, size: 16, color: status.foreground),
-          const SizedBox(width: AppSpacing.xs),
-          Flexible(
-            child: Text(
-              label,
-              style: Theme.of(
-                context,
-              ).textTheme.labelLarge?.copyWith(color: status.foreground),
-            ),
+  Widget _top(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required bool isStill,
+  }) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: <Widget>[
+              AnimatedSwitcher(
+                duration: isStill ? Duration.zero : AppDurations.screen,
+                transitionBuilder:
+                    (Widget child, Animation<double> animation) =>
+                        ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 1.3,
+                            end: 1,
+                          ).animate(animation),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        ),
+                child: StatusPill(
+                  key: ValueKey<JobSlipStatus>(widget.status),
+                  icon: widget.status.icon,
+                  color: widget.status.foreground,
+                  background: widget.status.background,
+                  label: widget.statusLabel ?? widget.status.label(l10n),
+                ),
+              ),
+              Text(
+                l10n.slipNumber(widget.number),
+                style: text.labelMedium?.copyWith(
+                  color: AppColors.inkMuted,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
           ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: <Widget>[
+            IconBadge(
+              icon: widget.icon,
+              size: 46,
+              color: widget.iconColor,
+              background: widget.iconBackground,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(widget.service, style: text.titleMedium),
+                  Text(
+                    widget.person,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.onTap != null)
+              const Icon(Icons.chevron_right, color: AppColors.borderStrong),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _bottom(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Column(
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            const Icon(
+              Icons.calendar_today_outlined,
+              size: 16,
+              color: AppColors.inkMuted,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                widget.timeText,
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+              ),
+            ),
+          ],
+        ),
+        if (widget.actionLabel != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.md),
+          AppButton(label: widget.actionLabel!, onPressed: widget.onAction),
         ],
-      ),
+      ],
     );
   }
 }
 
-/// Paper with rounded top corners, a torn lower edge and a status strip.
-class _SlipPainter extends CustomPainter {
-  const _SlipPainter({required this.strip});
+/// Where a paper slip would be torn: a dashed line between two small bites.
+class _Perforation extends StatelessWidget {
+  const _Perforation();
 
-  static const double stripWidth = 6;
-  static const double toothHeight = 6;
-  static const double _toothWidth = 12;
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+    width: double.infinity,
+    height: 16,
+    child: CustomPaint(painter: _PerforationPainter()),
+  );
+}
 
-  final Color strip;
+class _PerforationPainter extends CustomPainter {
+  const _PerforationPainter();
+
+  static const double _bite = 8;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const double radius = AppRadius.card;
-    final double base = size.height - toothHeight;
-    final int teeth = (size.width / _toothWidth).floor().clamp(1, 1000);
-    final double tooth = size.width / teeth;
-
-    final Path path = Path()
-      ..moveTo(0, base)
-      ..lineTo(0, radius)
-      ..arcToPoint(
-        const Offset(radius, 0),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(size.width - radius, 0)
-      ..arcToPoint(
-        Offset(size.width, radius),
-        radius: const Radius.circular(radius),
-      )
-      ..lineTo(size.width, base);
-    for (int i = teeth; i > 0; i--) {
-      path
-        ..lineTo((i - 0.5) * tooth, size.height)
-        ..lineTo((i - 1) * tooth, base);
+    final double y = size.height / 2;
+    final Paint line = Paint()
+      ..color = AppColors.inputBorder
+      ..strokeWidth = 1.2;
+    for (double x = _bite + 8; x < size.width - _bite - 8; x += 8) {
+      canvas.drawLine(Offset(x, y), Offset(x + 4, y), line);
     }
-    path.close();
-
-    canvas
-      ..drawPath(path, Paint()..color = AppColors.surface)
-      ..save()
-      ..clipPath(path)
-      ..drawRect(
-        Rect.fromLTWH(0, 0, stripWidth, size.height),
-        Paint()..color = strip,
-      )
-      ..restore()
-      ..drawPath(
-        path,
-        Paint()
-          ..color = AppColors.border
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
+    // The left bite also cuts into the coloured edge.
+    for (final double x in <double>[-4, size.width]) {
+      canvas
+        ..drawCircle(Offset(x, y), _bite, Paint()..color = AppColors.canvas)
+        ..drawCircle(
+          Offset(x, y),
+          _bite,
+          Paint()
+            ..color = AppColors.border
+            ..style = PaintingStyle.stroke,
+        );
+    }
   }
 
   @override
-  bool shouldRepaint(_SlipPainter oldDelegate) => oldDelegate.strip != strip;
+  bool shouldRepaint(_PerforationPainter oldDelegate) => false;
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
@@ -11,6 +12,7 @@ import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/service_tile.dart';
 import 'package:kaammitra_mobile/features/customer_profile/application/address_providers.dart';
 import 'package:kaammitra_mobile/features/discovery/application/discovery_providers.dart';
 import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
@@ -119,13 +121,33 @@ FakePreferencesStore returning({String language = 'en'}) =>
       PreferenceKeys.startCompleted: 'true',
     });
 
-/// Taps a text, also when it must first be scrolled into view.
+/// Opens the results of a service from the home page.
+Future<void> tapService(WidgetTester tester, String name) async {
+  final Finder tile = find.widgetWithText(ServiceTile, name).first;
+  await tester.ensureVisible(tile);
+  await tester.pumpAndSettle();
+  await tester.tap(tile);
+  await tester.pumpAndSettle();
+}
+
+/// The back arrow of the page.
+Future<void> tapBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton).last);
+  await tester.pumpAndSettle();
+}
+
+/// Taps a text, also when it must first be scrolled into view. A button comes
+/// before a page title with the same words.
 Future<void> tapText(WidgetTester tester, String text) async {
   // The message about the last change can cover a button.
   await tester.pump(const Duration(seconds: 5));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text(text).last);
+  final Finder button = find.widgetWithText(AppButton, text);
+  final Finder target = button.evaluate().isEmpty
+      ? find.text(text).last
+      : button.last;
+  await tester.ensureVisible(target);
   await tester.pumpAndSettle();
-  await tester.tap(find.text(text).last);
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }

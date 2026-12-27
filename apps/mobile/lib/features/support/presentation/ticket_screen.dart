@@ -8,6 +8,8 @@ import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
@@ -119,13 +121,23 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
       ticketMessagesProvider(ticket.id),
     );
     final Object? failure = messages.error;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
         Text(categoryText(l10n, ticket.category), style: text.titleLarge),
-        Text(
-          ticketStatusText(l10n, ticket.status),
-          style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+        const SizedBox(height: AppSpacing.xs),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: StatusPill(
+            label: ticketStatusText(l10n, ticket.status),
+            color: AppColors.primary,
+            background: AppColors.primarySoft,
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         if (failure != null) FieldError(failureMessage(l10n, failure)),
@@ -134,7 +146,11 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
           _Bubble(message: message),
         const SizedBox(height: AppSpacing.md),
         if (ticket.isClosed)
-          Text(l10n.supportIsClosed, style: text.bodyLarge)
+          NoticeBox(
+            icon: Icons.task_alt,
+            tone: NoticeTone.success,
+            message: l10n.supportIsClosed,
+          )
         else ...<Widget>[
           AppTextField(
             label: l10n.supportReply,
@@ -188,7 +204,17 @@ class _Bubble extends StatelessWidget {
           color: message.isFromTeam
               ? AppColors.surface
               : Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(AppRadius.card),
+          // The corner towards the speaker is sharp.
+          borderRadius: BorderRadius.only(
+            topLeft: const Radius.circular(AppRadius.card),
+            topRight: const Radius.circular(AppRadius.card),
+            bottomLeft: Radius.circular(
+              message.isFromTeam ? 4 : AppRadius.card,
+            ),
+            bottomRight: Radius.circular(
+              message.isFromTeam ? AppRadius.card : 4,
+            ),
+          ),
           border: Border.all(color: AppColors.border),
         ),
         child: Column(

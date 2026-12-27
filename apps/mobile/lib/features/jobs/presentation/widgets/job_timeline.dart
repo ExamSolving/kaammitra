@@ -1,6 +1,7 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/utils/money.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
@@ -28,32 +29,59 @@ class JobTimeline extends StatelessWidget {
           (l10n.stepCancelled, booking.cancelledAt, Icons.close),
         ];
 
+    final List<(String, DateTime?, IconData)> done = steps
+        .where(((String, DateTime?, IconData) step) => step.$2 != null)
+        .toList();
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(l10n.jobHistory, style: text.titleMedium),
-          for (final (String label, DateTime? time, IconData icon) in steps)
-            if (time != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: Row(
-                  children: <Widget>[
-                    Icon(icon, size: 20, color: AppColors.inkMuted),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(child: Text(label, style: text.bodyLarge)),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      momentText(context, time),
-                      style: text.bodyMedium?.copyWith(
-                        color: AppColors.inkMuted,
+          const SizedBox(height: AppSpacing.md),
+          for (final (int index, (String, DateTime?, IconData) step)
+              in done.indexed)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Column(
+                    children: <Widget>[
+                      IconBadge(icon: step.$3, size: 32),
+                      if (index < done.length - 1)
+                        Expanded(
+                          child: Container(width: 2, color: AppColors.border),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            step.$1,
+                            style: text.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            momentText(context, step.$2!),
+                            style: text.bodyMedium?.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
           if (amount != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.lg),
+            const Divider(),
+            const SizedBox(height: AppSpacing.md),
             Text(
               l10n.jobAmountNoted(formatPaise(amount)),
               style: text.titleMedium,

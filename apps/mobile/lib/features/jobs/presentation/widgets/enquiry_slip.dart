@@ -3,6 +3,7 @@ import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/service_look.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -39,7 +40,17 @@ class EnquirySlip extends ConsumerWidget {
             ?.name
             .resolve(Localizations.localeOf(context).languageCode) ??
         '';
+    final ServiceLook look = ServiceLook.of(
+      (ref.watch(activeServicesProvider).value ?? const <ServiceCategory>[])
+              .where((ServiceCategory item) => item.id == enquiry.serviceId)
+              .firstOrNull
+              ?.iconKey ??
+          '',
+    );
     return JobSlip(
+      icon: look.icon,
+      iconColor: look.color,
+      iconBackground: look.background,
       number: enquiry.number,
       status: slipStatus(enquiry),
       statusLabel: statusText(l10n, enquiry, isWorker: isWorker),

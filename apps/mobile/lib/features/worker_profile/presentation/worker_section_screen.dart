@@ -3,6 +3,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -54,7 +55,11 @@ class WorkerSectionScreen extends ConsumerWidget {
       body: Column(
         children: <Widget>[
           if (isRegistration)
-            _Progress(step: step, steps: registrationSteps.length + 1),
+            StepBar(
+              step: step,
+              steps: registrationSteps.length + 1,
+              label: l10n.workerStep(step, registrationSteps.length + 1),
+            ),
           Expanded(
             child: ref
                 .watch(ownWorkerProvider)
@@ -223,37 +228,5 @@ class _BasicsLoaderState extends ConsumerState<_BasicsLoader> {
             onSaved: widget.onSaved,
           ),
         );
-  }
-}
-
-class _Progress extends StatelessWidget {
-  const _Progress({required this.step, required this.steps});
-
-  final int step;
-  final int steps;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        AppSpacing.md,
-        AppSpacing.screen,
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            AppLocalizations.of(context).workerStep(step, steps),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ExcludeSemantics(
-            child: LinearProgressIndicator(value: step / steps, minHeight: 6),
-          ),
-        ],
-      ),
-    );
   }
 }

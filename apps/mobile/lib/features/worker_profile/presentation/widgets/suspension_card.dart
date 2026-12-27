@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
@@ -72,21 +72,16 @@ class _SuspensionCardState extends ConsumerState<SuspensionCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              const Icon(Icons.pause_circle_outline, color: AppColors.error),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(l10n.workerBlockedTitle, style: text.titleMedium),
-              ),
-            ],
+          NoticeBox(
+            icon: Icons.pause_circle_outline,
+            tone: NoticeTone.error,
+            title: l10n.workerBlockedTitle,
+            message: answer ?? next,
           ),
           if (answer != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            Text(answer, style: text.bodyLarge),
+            const SizedBox(height: AppSpacing.md),
+            Text(next, style: text.bodyLarge),
           ],
-          const SizedBox(height: AppSpacing.sm),
-          Text(next, style: text.bodyLarge),
           if (hasServed) ...<Widget>[
             const SizedBox(height: AppSpacing.md),
             AppButton(

@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/features/support/domain/entities/account_deletion.dart';
@@ -68,20 +70,29 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     final Object? failure = _failure;
     return Scaffold(
       appBar: BrandAppBar(title: l10n.deleteAccount, onBack: widget.onBack),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
+      body: PageScroll(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.xl,
+        ),
         children: <Widget>[
           const DeletionCard(),
           for (final (String title, String body) in <(String, String)>[
             (l10n.deleteGoneTitle, l10n.deleteGoneBody),
             (l10n.deleteStaysTitle, l10n.deleteStaysBody),
             (l10n.deleteJobsTitle, l10n.deleteJobsBody),
-          ]) ...<Widget>[
-            Text(title, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(body, style: text.bodyLarge),
-            const SizedBox(height: AppSpacing.xl),
-          ],
+          ])
+            FormSection(
+              title: title,
+              children: <Widget>[
+                Text(
+                  body,
+                  style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+                ),
+              ],
+            ),
           if (failure != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),

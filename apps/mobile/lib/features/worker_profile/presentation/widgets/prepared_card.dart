@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -59,10 +60,25 @@ class _PreparedCardState extends ConsumerState<PreparedCard> {
             const SizedBox(height: AppSpacing.xs),
             Text(l10n.workerPreparedBody, style: text.bodyLarge),
             const SizedBox(height: AppSpacing.md),
-            Text(widget.prepared.displayName, style: text.titleLarge),
-            Text(
-              serviceNames(ref, widget.prepared.serviceIds, language),
-              style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+            Row(
+              children: <Widget>[
+                AppAvatar(name: widget.prepared.displayName, size: 52),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(widget.prepared.displayName, style: text.titleLarge),
+                      Text(
+                        serviceNames(ref, widget.prepared.serviceIds, language),
+                        style: text.bodyLarge?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: AppSpacing.lg),
             AppButton(

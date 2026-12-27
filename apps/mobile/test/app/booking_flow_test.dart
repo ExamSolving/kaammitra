@@ -173,6 +173,7 @@ void main() {
 
   testWidgets('the home page shows open work', (tester) async {
     await open(tester, testBooking());
+    await tapBack(tester);
     await tapText(tester, 'Home');
     await tester.ensureVisible(find.text('Your open work'));
     expect(find.text('Your open work'), findsOneWidget);

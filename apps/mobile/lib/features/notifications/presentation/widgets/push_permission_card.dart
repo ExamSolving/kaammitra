@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
@@ -86,7 +87,10 @@ class _PushPermissionCardState extends ConsumerState<PushPermissionCard> {
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(l10n.pushCardBody, style: text.bodyMedium),
+            Text(
+              l10n.pushCardBody,
+              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            ),
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: l10n.pushCardAction,

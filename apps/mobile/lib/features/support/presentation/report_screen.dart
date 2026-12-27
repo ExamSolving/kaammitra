@@ -9,6 +9,8 @@ import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_photos.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
@@ -155,80 +157,100 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   }
 
   Widget _form(AppLocalizations l10n, {required bool isReview}) {
-    const Widget gap = SizedBox(height: AppSpacing.xl);
     final String? reasonError = _reasonError;
     final String? error = _error;
     final String? personId = widget.personId;
     final bool isBlocked = ref.watch(blockedIdsProvider).contains(personId);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final bool canBlock = personId != null && !isBlocked;
+    return PageBody(
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SectionLabel(l10n.reportReason, note: l10n.reportPrivate),
-          for (final ReportReason reason in widget.target.reasons)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: ChoiceCard(
-                title: reasonText(l10n, reason),
-                isSelected: _reason == reason,
-                onTap: () => setState(() {
-                  _reason = reason;
-                  _reasonError = null;
-                }),
-              ),
-            ),
-          if (_reason == ReportReason.safety)
-            Text(
-              l10n.reportEmergency,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          if (reasonError != null) FieldError(reasonError),
-          gap,
-          AppTextField(
-            label: l10n.reportDetails,
-            helper: l10n.reportDetailsHelper,
-            controller: _details,
-            maxLines: 4,
-            maxLength: ReportDraft.maxDetails,
-            error: _detailsError,
-          ),
-          if (!isReview) ...<Widget>[
-            gap,
-            EnquiryPhotos(
-              photos: _photos,
-              note: l10n.reportPhotosNote,
-              onChanged: () => setState(() {}),
-            ),
-          ],
-          if (personId != null && !isBlocked)
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-              title: Text(l10n.reportAlsoBlock),
-              subtitle: Text(l10n.blockBody),
-              value: _alsoBlock,
-              onChanged: (bool? value) =>
-                  setState(() => _alsoBlock = value ?? false),
-            ),
-          gap,
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: FieldError(error),
-            ),
           AppButton(
             label: l10n.reportSend,
             isLoading: _isBusy,
             onPressed: () => unawaited(_send()),
           ),
-          if (personId != null && !isBlocked)
+          if (canBlock)
             AppButton(
               label: l10n.blockOnly,
               kind: AppButtonKind.text,
               onPressed: _isBusy ? null : () => unawaited(_blockOnly(personId)),
             ),
         ],
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            FormSection(
+              title: l10n.reportReason,
+              note: l10n.reportPrivate,
+              children: <Widget>[
+                for (final ReportReason reason in widget.target.reasons)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: ChoiceCard(
+                      title: reasonText(l10n, reason),
+                      isSelected: _reason == reason,
+                      onTap: () => setState(() {
+                        _reason = reason;
+                        _reasonError = null;
+                      }),
+                    ),
+                  ),
+                if (_reason == ReportReason.safety)
+                  NoticeBox(
+                    icon: Icons.emergency_outlined,
+                    tone: NoticeTone.error,
+                    message: l10n.reportEmergency,
+                  ),
+                if (reasonError != null) FieldError(reasonError),
+              ],
+            ),
+            FormSection(
+              children: <Widget>[
+                AppTextField(
+                  label: l10n.reportDetails,
+                  helper: l10n.reportDetailsHelper,
+                  controller: _details,
+                  maxLines: 4,
+                  maxLength: ReportDraft.maxDetails,
+                  error: _detailsError,
+                ),
+                if (!isReview) ...<Widget>[
+                  const SizedBox(height: AppSpacing.lg),
+                  EnquiryPhotos(
+                    photos: _photos,
+                    note: l10n.reportPhotosNote,
+                    onChanged: () => setState(() {}),
+                  ),
+                ],
+              ],
+            ),
+            if (canBlock)
+              FormSection(
+                children: <Widget>[
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: Text(l10n.reportAlsoBlock),
+                    subtitle: Text(l10n.blockBody),
+                    value: _alsoBlock,
+                    onChanged: (bool? value) =>
+                        setState(() => _alsoBlock = value ?? false),
+                  ),
+                ],
+              ),
+            if (error != null) FieldError(error),
+          ],
+        ),
       ),
     );
   }

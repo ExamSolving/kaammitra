@@ -43,10 +43,13 @@ A *mitra* is a friend. In a small town, a good worker is found through someone y
 | `amber` | `#FEA601` | Rating stars, waiting, small highlights | 8.6 with `ink` |
 | `ink` | `#0B1B3F` | Main text | 15.9 on canvas |
 | `inkMuted` | `#52607A` | Secondary text | 6.0 on canvas |
-| `canvas` | `#F6F8FC` | Page background | – |
+| `canvas` | `#F5F7FB` | Page background | – |
 | `surface` | `#FFFFFF` | Cards and sheets | – |
-| `border` | `#D9E0EA` | Decorative dividers | – |
-| `borderStrong` | `#7C8AA3` | Input outline | 3.5 with white |
+| `border` | `#E4E9F1` | Card edges and dividers | – |
+| `inputBorder` | `#B9C3D3` | Edge of inputs, dropdowns and chips; the visible label above names the field | 1.8 with white |
+| `borderStrong` | `#7C8AA3` | Edge of checkboxes, small signs | 3.5 with white |
+| `teal` / `tealSoft` | `#0B6E75` / `#E6F5F5` | Service signs only | 5.4 together |
+| `violet` / `violetSoft` | `#5B3FB5` / `#F0ECFB` | Service signs only | 6.4 together |
 | `success` / `successSoft` | `#1B7F4B` / `#EFF9F3` | Completed | 4.7 together |
 | `error` / `errorSoft` | `#C2183C` / `#FDEDF0` | Errors, destructive actions, disputes | 5.3 together |
 | `warningText` / `warningSoft` | `#8A5200` / `#FFF4DE` | Warnings | 5.9 together |
@@ -100,7 +103,7 @@ Devanagari needs room above and below the letters. The line heights allow for th
 |---|---|
 | Spacing | 4, 8, 12, 16, 20, 24, 32, 40, 48 |
 | Screen margin | 16 on phones, 24 on wide screens |
-| Radius | 12 inputs, 14 buttons, 16 cards, 20 sheets and brand panel, full for avatars |
+| Radius | 10 small signs, 14 inputs and buttons, 18 cards, 26 sheets, full for chips |
 | Elevation | Soft navy shadow on cards (`AppEffects.card`), stronger for sheets and dialogs |
 | Touch area | At least 48 × 48 |
 
@@ -134,6 +137,8 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 - OTP: one field with automatic reading where supported, paste allowed, resend timer.
 - Prefer choices, sliders and chips over typing.
 - Long forms are split into steps and saved.
+- **Dropdown** (`AppSelectField`): looks like an input with an arrow and opens a bottom sheet with large rows. The chosen row has a tick. Used for more than 4 choices; fewer choices stay visible as chips or cards.
+- The main button of a form stays at the lower edge (`PageBody`), above the keyboard.
 
 ### Cards
 
@@ -142,13 +147,13 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 | Worker card | Photo, name, badge, service, rating and count, distance, starting price, availability |
 | Sponsored worker | Same card with a "Sponsored / प्रायोजित" label; no other visual advantage |
 | Job slip | Notched edge, status strip, slip number, service, person, date, one next action |
-| Service tile | Icon and name, 4 across on normal phones, 3 on small ones |
+| Service tile | Sign in the upper left corner, name in the middle, soft wash of the service colour; 2 across, a last single card is low and as wide as the page |
 | Plan panel (website) | Price, period, limits, exact end date |
 | Review | Stars, date, comment, worker reply |
 
 ### Navigation
 
-- Bottom bar with 4 tabs and labels always visible.
+- Bottom bar with 4 tabs and labels, only on the 4 main pages. Pages below them have a back arrow and, when there is one, the main action at the lower edge.
 - Customer mode uses a blue accent. Worker mode uses orange and shows "Worker mode" in the header, so that people know where they are.
 - Mode switch lives in Profile. It needs one confirmation the first time.
 - Back always returns to the previous place and keeps the scroll position.
@@ -158,6 +163,16 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 - **Dialogs** only for actions that are hard to reverse. The title says what will happen and buttons name the actions.
 - **Bottom sheets** for filters, reasons, time slots and locality. They have a handle, title and close button, and move above the keyboard.
 - Never place one on top of another.
+
+### Parts of a page
+
+| Part | Use |
+|---|---|
+| `PageScroll`, `PageBody` | Content of a page; fixed main action |
+| `SectionHeader`, `FormSection` | Title of a part, with a number or a short way to more |
+| `RowGroup`, `AppRow`, `InfoRow` | Lists of settings and facts in one card |
+| `NoticeBox`, `StatusPill`, `StepBar` | Hints, state of a job, progress in a form |
+| `JobProgress` | Request, Agreed, Work, Done on the job page |
 
 ### Loading, empty, error and success
 
@@ -187,11 +202,11 @@ States: normal, pressed, focused, loading (width does not change), disabled with
 
 | Screen | Order of content |
 |---|---|
-| Customer home | Locality, search, service tiles, active job slip if any, available workers, support |
+| Customer home | Locality, brand panel with search, open work if any, services, workers nearby, how it works |
 | Results | Service and locality, filter chips, up to 3 sponsored, workers, end message |
 | Worker profile | Photo and trust facts, contact bar fixed at bottom, price, work photos, reviews, report |
 | Enquiry form | Problem, photos, when, where, check and send; about 60 seconds to complete |
-| Job detail | Slip with timeline, next action, contact, cancel or report |
+| Job detail | Slip, progress in 4 steps with the next action, contact and address, history, report |
 | Worker dashboard | Availability switch, new enquiries, today's jobs, rating, one profile tip |
 | Worker onboarding | 6 short steps with progress and a help call button on each |
 

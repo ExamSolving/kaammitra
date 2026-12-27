@@ -19,7 +19,9 @@ class AppTextField extends StatelessWidget {
     this.isEnabled = true,
     this.onChanged,
     this.prefixText,
+    this.prefixIcon,
     this.autofillHints,
+    this.isCode = false,
     super.key,
   });
 
@@ -40,7 +42,11 @@ class AppTextField extends StatelessWidget {
 
   /// Fixed text inside the box, for example +91.
   final String? prefixText;
+  final IconData? prefixIcon;
   final Iterable<String>? autofillHints;
+
+  /// Large, wide digits in the middle, for the code from an SMS.
+  final bool isCode;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,7 @@ class AppTextField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(label, style: text.labelLarge?.copyWith(color: AppColors.ink)),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: 6),
           TextField(
             controller: controller,
             enabled: isEnabled,
@@ -71,12 +77,22 @@ class AppTextField extends StatelessWidget {
             maxLines: maxLines,
             onChanged: onChanged,
             autofillHints: autofillHints,
-            style: text.bodyLarge,
+            textAlign: isCode ? TextAlign.center : TextAlign.start,
+            style: isCode
+                ? text.headlineMedium?.copyWith(letterSpacing: 10)
+                : text.bodyLarge,
             decoration: InputDecoration(
-              prefixText: prefixText,
-              prefixStyle: text.bodyLarge,
+              prefixIcon: _prefix(text),
+              prefixIconConstraints: const BoxConstraints(minHeight: 54),
               hintText: hint,
-              hintStyle: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+              hintStyle: text.bodyLarge?.copyWith(
+                color: AppColors.borderStrong,
+              ),
+              helperStyle: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              errorStyle: text.bodyMedium?.copyWith(color: colors.error),
+              counterStyle: text.labelMedium?.copyWith(
+                color: AppColors.inkMuted,
+              ),
               helperText: helper,
               helperMaxLines: 3,
               errorText: error,
@@ -88,15 +104,45 @@ class AppTextField extends StatelessWidget {
               fillColor: isEnabled ? AppColors.surface : AppColors.canvas,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.screen,
-                vertical: AppSpacing.md,
+                vertical: 14,
               ),
-              enabledBorder: border(AppColors.borderStrong),
+              enabledBorder: border(AppColors.inputBorder),
               disabledBorder: border(AppColors.border),
-              focusedBorder: border(colors.primary, width: 2),
+              focusedBorder: border(colors.primary, width: 1.8),
               errorBorder: border(colors.error),
-              focusedErrorBorder: border(colors.error, width: 2),
+              focusedErrorBorder: border(colors.error, width: 1.8),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Visible before typing too, unlike the usual prefix text.
+  Widget? _prefix(TextTheme text) {
+    final IconData? icon = prefixIcon;
+    final String? fixed = prefixText;
+    if (icon == null && fixed == null) {
+      return null;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 14, right: AppSpacing.sm),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) Icon(icon, size: 22, color: AppColors.inkMuted),
+          if (fixed != null) ...<Widget>[
+            Text(
+              fixed.trim(),
+              style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            Container(
+              width: 1,
+              height: 22,
+              margin: const EdgeInsets.only(left: 10, right: AppSpacing.xs),
+              color: AppColors.border,
+            ),
+          ],
         ],
       ),
     );

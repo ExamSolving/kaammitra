@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
@@ -9,6 +11,7 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_actions.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_contact_card.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_progress.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_timeline.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/job_review.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -55,14 +58,51 @@ class JobSection extends ConsumerWidget {
   Widget _content(BuildContext context, Booking booking) {
     const Widget gap = SizedBox(height: AppSpacing.md);
     final ValueChanged<int?>? onReview = this.onReview;
+    final (IconData icon, NoticeTone tone) = switch (booking.status) {
+      BookingStatus.confirmed => (Icons.event_available, NoticeTone.info),
+      BookingStatus.inProgress => (Icons.handyman_outlined, NoticeTone.info),
+      BookingStatus.awaitingConfirmation => (
+        Icons.help_outline,
+        NoticeTone.warning,
+      ),
+      BookingStatus.completed => (Icons.task_alt, NoticeTone.success),
+      BookingStatus.disputed => (Icons.error_outline, NoticeTone.error),
+      BookingStatus.cancelled => (
+        Icons.event_busy_outlined,
+        NoticeTone.neutral,
+      ),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            jobExplanation(context, enquiry, booking, isWorker: isWorker),
-            style: Theme.of(context).textTheme.bodyLarge,
+        // State, meaning and next step belong together.
+        AppCard(
+          child: Column(
+            children: <Widget>[
+              if (booking.status != BookingStatus.cancelled) ...<Widget>[
+                JobProgress(status: booking.status),
+                const SizedBox(height: AppSpacing.screen),
+              ],
+              Semantics(
+                liveRegion: true,
+                child: NoticeBox(
+                  icon: icon,
+                  tone: tone,
+                  message: jobExplanation(
+                    context,
+                    enquiry,
+                    booking,
+                    isWorker: isWorker,
+                  ),
+                ),
+              ),
+              JobActions(
+                enquiry: enquiry,
+                booking: booking,
+                isWorker: isWorker,
+                onBookAgain: onBookAgain,
+              ),
+            ],
           ),
         ),
         gap,
@@ -72,13 +112,6 @@ class JobSection extends ConsumerWidget {
             completedAt: booking.completedAt,
             onWrite: onReview,
           ),
-        JobActions(
-          enquiry: enquiry,
-          booking: booking,
-          isWorker: isWorker,
-          onBookAgain: onBookAgain,
-        ),
-        gap,
         if (booking.status != BookingStatus.cancelled) ...<Widget>[
           JobContactCard(enquiry: enquiry, isWorker: isWorker),
           gap,

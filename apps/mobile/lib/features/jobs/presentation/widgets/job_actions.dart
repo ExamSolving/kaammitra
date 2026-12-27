@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
@@ -144,7 +144,9 @@ class _JobActionsState extends ConsumerState<JobActions> {
       AppButtonKind kind = AppButtonKind.primary,
       IconData? icon,
     }) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: EdgeInsets.only(
+        top: kind == AppButtonKind.text ? AppSpacing.xs : 10,
+      ),
       child: AppButton(
         label: label,
         icon: icon,
@@ -201,11 +203,14 @@ class _JobActionsState extends ConsumerState<JobActions> {
         ],
         BookingStatus.completed || BookingStatus.cancelled => <Widget>[
           if (widget.onBookAgain != null)
-            AppButton(
-              label: l10n.jobAgain,
-              kind: AppButtonKind.secondary,
-              icon: Icons.replay,
-              onPressed: widget.onBookAgain,
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: AppButton(
+                label: l10n.jobAgain,
+                kind: AppButtonKind.secondary,
+                icon: Icons.replay,
+                onPressed: widget.onBookAgain,
+              ),
             ),
         ],
       },
@@ -220,7 +225,14 @@ class _JobActionsState extends ConsumerState<JobActions> {
       (JobRepository jobs) => jobs.answerProposal(_id, isAccepted: isAccepted),
     );
 
-    return AppCard(
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(AppRadius.input),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

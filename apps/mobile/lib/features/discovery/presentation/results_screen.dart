@@ -70,6 +70,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final WorkerSort? sort = await showOptionSheet<WorkerSort>(
       context,
       title: l10n.findSort,
+      selected: _sort,
       options: <SheetOption<WorkerSort>>[
         for (final WorkerSort value in WorkerSort.values)
           // Without any review this order would mean nothing.
@@ -77,7 +78,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             SheetOption<WorkerSort>(
               value: value,
               label: _sortName(l10n, value),
-              icon: value == _sort ? Icons.check : null,
+              icon: switch (value) {
+                WorkerSort.recommended => Icons.thumb_up_outlined,
+                WorkerSort.nearest => Icons.near_me_outlined,
+                WorkerSort.rating => Icons.star_outline,
+                WorkerSort.price => Icons.currency_rupee,
+              },
             ),
       ],
     );
@@ -109,7 +115,12 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         onRefresh: () => _refresh(area),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSpacing.screen),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.xs,
+            AppSpacing.screen,
+            AppSpacing.xl,
+          ),
           children: <Widget>[
             AreaBar(onTap: widget.onChooseArea),
             const SizedBox(height: AppSpacing.md),
@@ -142,11 +153,11 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             SkeletonGroup(
               child: Column(
                 children: <Widget>[
-                  Skeleton(height: 116),
+                  Skeleton(height: 150),
                   SizedBox(height: AppSpacing.md),
-                  Skeleton(height: 116),
+                  Skeleton(height: 150),
                   SizedBox(height: AppSpacing.md),
-                  Skeleton(height: 116),
+                  Skeleton(height: 150),
                 ],
               ),
             ),
@@ -202,33 +213,38 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
         );
 
     return <Widget>[
-      Wrap(
-        spacing: AppSpacing.sm,
-        children: <Widget>[
-          ActionChip(
-            avatar: const Icon(Icons.swap_vert, size: 18),
-            label: Text(_sortName(l10n, _sort)),
-            tooltip: l10n.findSort,
-            onPressed: () =>
-                unawaited(_chooseSort(query, hasRating: hasRating)),
-          ),
-          chip(
-            l10n.findAvailable,
-            isOn: _filter.isAvailable,
-            to: _filter.copyWith(isAvailable: !_filter.isAvailable),
-          ),
-          chip(
-            l10n.findExperienced(WorkerFilter.experiencedYears),
-            isOn: _filter.isExperienced,
-            to: _filter.copyWith(isExperienced: !_filter.isExperienced),
-          ),
-          if (hasRating)
-            chip(
-              l10n.findWellRated,
-              isOn: _filter.isWellRated,
-              to: _filter.copyWith(isWellRated: !_filter.isWellRated),
+      // One line that moves sideways, so the workers stay in view.
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(
+          spacing: AppSpacing.sm,
+          children: <Widget>[
+            ActionChip(
+              avatar: const Icon(Icons.swap_vert),
+              label: Text(_sortName(l10n, _sort)),
+              tooltip: l10n.findSort,
+              onPressed: () =>
+                  unawaited(_chooseSort(query, hasRating: hasRating)),
             ),
-        ],
+            chip(
+              l10n.findAvailable,
+              isOn: _filter.isAvailable,
+              to: _filter.copyWith(isAvailable: !_filter.isAvailable),
+            ),
+            chip(
+              l10n.findExperienced(WorkerFilter.experiencedYears),
+              isOn: _filter.isExperienced,
+              to: _filter.copyWith(isExperienced: !_filter.isExperienced),
+            ),
+            if (hasRating)
+              chip(
+                l10n.findWellRated,
+                isOn: _filter.isWellRated,
+                to: _filter.copyWith(isWellRated: !_filter.isWellRated),
+              ),
+          ],
+        ),
       ),
       const SizedBox(height: AppSpacing.md),
       for (final ListedWorker worker in shown)

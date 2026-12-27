@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/localization/former_user.dart';
@@ -81,47 +83,66 @@ class JobContactCard extends ConsumerWidget {
         ref.watch(areaByIdProvider(enquiry.areaId))?.name.resolve(language) ??
         '';
 
+    final String name = nameOrFormer(
+      l10n,
+      isWorker ? enquiry.customerName : enquiry.workerName,
+    );
+    final String address = <String>[
+      contact.line1,
+      contact.landmark,
+      <String>[
+        place,
+        contact.pincode,
+      ].where((String part) => part.isNotEmpty).join(' '),
+    ].where((String line) => line.isNotEmpty).join('\n');
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          nameOrFormer(
-            l10n,
-            isWorker ? enquiry.customerName : enquiry.workerName,
-          ),
-          style: text.titleMedium,
-        ),
-        if (phone != null) ...<Widget>[
-          Text(IndianPhone.format(phone), style: text.bodyLarge),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: l10n.contactCall,
-            icon: Icons.call_outlined,
-            onPressed: () => unawaited(
-              _open(
-                context,
-                links.call(phone),
-                l10n.contactNotOpened(IndianPhone.format(phone)),
+        Row(
+          children: <Widget>[
+            AppAvatar(name: name),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(name, style: text.titleMedium),
+                  if (phone != null)
+                    Text(
+                      IndianPhone.format(phone),
+                      style: text.bodyMedium?.copyWith(
+                        color: AppColors.inkMuted,
+                      ),
+                    ),
+                ],
               ),
             ),
-          ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          l10n.jobAddress,
-          style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            if (phone != null)
+              AppButton(
+                label: l10n.contactCall,
+                icon: Icons.call,
+                isExpanded: false,
+                onPressed: () => unawaited(
+                  _open(
+                    context,
+                    links.call(phone),
+                    l10n.contactNotOpened(IndianPhone.format(phone)),
+                  ),
+                ),
+              ),
+          ],
         ),
-        for (final String line in <String>[
-          contact.line1,
-          contact.landmark,
-          <String>[
-            place,
-            contact.pincode,
-          ].where((String part) => part.isNotEmpty).join(' '),
-        ])
-          if (line.isNotEmpty) Text(line, style: text.bodyLarge),
+        const SizedBox(height: AppSpacing.md),
+        const Divider(),
+        const SizedBox(height: AppSpacing.xs),
+        InfoRow(
+          icon: Icons.location_on_outlined,
+          label: l10n.jobAddress,
+          value: address,
+        ),
         if (isWorker && position != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.sm),
           AppButton(
             label: l10n.jobDirections,
             icon: Icons.directions_outlined,

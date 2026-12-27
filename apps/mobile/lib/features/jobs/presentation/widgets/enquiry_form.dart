@@ -1,14 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/select_field.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/utils/contact_details.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
@@ -181,16 +185,77 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
           setState(() => _requestId = null);
         }
       },
-      child: SingleChildScrollView(
-        key: ValueKey<bool>(isReview),
-        padding: const EdgeInsets.all(AppSpacing.screen),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: isReview
-              ? _reviewParts(context, address, requestId)
-              : _detailParts(context, addresses, address),
+      child: PageBody(
+        bottom: isReview
+            ? _reviewActions(context, address, requestId)
+            : _detailActions(context, address),
+        child: SingleChildScrollView(
+          key: ValueKey<bool>(isReview),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              StepBar(
+                step: isReview ? 2 : 1,
+                steps: 2,
+                label: AppLocalizations.of(
+                  context,
+                ).workerStep(isReview ? 2 : 1, 2),
+                title: isReview
+                    ? AppLocalizations.of(context).workerSubmitCheck
+                    : AppLocalizations.of(
+                        context,
+                      ).enquiryTo(widget.worker.displayName),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: isReview
+                      ? _reviewParts(context, address)
+                      : _detailParts(context, addresses, address),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _detailActions(BuildContext context, Address? address) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool isSending = _photos.any((EnquiryPhoto photo) => photo.isSending);
+    return AppButton(
+      label: isSending ? l10n.photoSending : l10n.actionContinue,
+      onPressed: isSending ? null : () => _review(address),
+    );
+  }
+
+  Widget _reviewActions(
+    BuildContext context,
+    Address address,
+    String requestId,
+  ) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Row(
+      children: <Widget>[
+        AppButton(
+          label: l10n.actionEdit,
+          kind: AppButtonKind.secondary,
+          isExpanded: false,
+          onPressed: _isBusy ? null : () => setState(() => _requestId = null),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: AppButton(
+            label: l10n.enquirySend,
+            isLoading: _isBusy,
+            onPressed: () => unawaited(_send(address, requestId)),
+          ),
+        ),
+      ],
     );
   }
 
@@ -201,102 +266,110 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
   ) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String language = Localizations.localeOf(context).languageCode;
-    final bool isSending = _photos.any((EnquiryPhoto photo) => photo.isSending);
     final bool isAway =
         widget.worker.availabilityAt(DateTime.now()) !=
         WorkerAvailability.available;
-    const Widget gap = SizedBox(height: AppSpacing.xl);
 
     return <Widget>[
-      Text(
-        l10n.enquiryTo(widget.worker.displayName),
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      if (isAway)
-        Text(
-          availabilityText(context, widget.worker),
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.warningText),
+      if (isAway) ...<Widget>[
+        NoticeBox(
+          icon: Icons.schedule,
+          tone: NoticeTone.warning,
+          message: availabilityText(context, widget.worker),
         ),
-      const SizedBox(height: AppSpacing.lg),
-      if (widget.worker.serviceIds.length > 1) ...<Widget>[
-        SectionLabel(l10n.enquiryService),
-        Wrap(
-          spacing: AppSpacing.sm,
-          children: <Widget>[
-            for (final String id in widget.worker.serviceIds)
-              ChoiceChip(
-                label: Text(serviceNameOf(ref, context, id)),
-                selected: id == _serviceId,
-                onSelected: (_) => setState(() => _serviceId = id),
-              ),
-          ],
-        ),
-        gap,
+        const SizedBox(height: AppSpacing.md),
       ],
-      AppTextField(
-        label: l10n.enquiryProblem,
-        hint: l10n.enquiryProblemHint,
-        controller: _description,
-        maxLines: 4,
-        maxLength: EnquiryRules.maxDescription,
-        error: _showErrors ? _descriptionError(l10n) : null,
-        onChanged: (_) {
-          if (_showErrors) {
-            setState(() {});
-          }
-        },
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      EnquiryPhotos(photos: _photos, onChanged: () => setState(() {})),
-      if (_showErrors &&
-          _photos.any((EnquiryPhoto photo) => photo.failure != null))
-        FieldError(l10n.enquiryPhotoError),
-      gap,
-      WhenPicker(
-        day: _day,
-        slot: _slot,
-        onChanged: (DateTime day, TimeSlot slot) => setState(() {
-          _day = day;
-          _slot = slot;
-        }),
-      ),
-      if (_showErrors && !isPossibleTime(DateTime.now(), _day, _slot))
-        FieldError(l10n.enquiryTimeOver),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(l10n.enquiryUrgentSwitch),
-        value: _isUrgent,
-        onChanged: (bool value) => setState(() => _isUrgent = value),
-      ),
-      const SizedBox(height: AppSpacing.lg),
-      SectionLabel(l10n.enquiryWhere, note: l10n.addressLineHelper),
-      for (final Address item in addresses)
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-          child: ChoiceCard(
-            title: item.label.text(l10n),
-            body: _addressText(item, language),
-            isSelected: item.id == address?.id,
-            onTap: () => setState(() => _addressId = item.id),
+      FormSection(
+        children: <Widget>[
+          if (widget.worker.serviceIds.length > 1) ...<Widget>[
+            AppSelectField<String>(
+              label: l10n.enquiryService,
+              hint: '',
+              icon: Icons.handyman_outlined,
+              value: _serviceId,
+              options: <SheetOption<String>>[
+                for (final String id in widget.worker.serviceIds)
+                  SheetOption<String>(
+                    value: id,
+                    label: serviceNameOf(ref, context, id),
+                  ),
+              ],
+              onChanged: (String id) => setState(() => _serviceId = id),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
+          AppTextField(
+            label: l10n.enquiryProblem,
+            hint: l10n.enquiryProblemHint,
+            controller: _description,
+            maxLines: 3,
+            maxLength: EnquiryRules.maxDescription,
+            error: _showErrors ? _descriptionError(l10n) : null,
+            onChanged: (_) {
+              if (_showErrors) {
+                setState(() {});
+              }
+            },
           ),
-        ),
-      if (addresses.length < Address.slots.length)
-        AppButton(
-          label: l10n.addressAdd,
-          icon: Icons.add_location_alt_outlined,
-          kind: addresses.isEmpty
-              ? AppButtonKind.secondary
-              : AppButtonKind.text,
-          onPressed: widget.onAddAddress,
-        ),
-      if (_showErrors && address == null) FieldError(l10n.enquiryNoAddress),
-      if (address != null && _isTooFar(address)) FieldError(l10n.enquiryTooFar),
-      gap,
-      AppButton(
-        label: isSending ? l10n.photoSending : l10n.actionContinue,
-        onPressed: isSending ? null : () => _review(address),
+          const SizedBox(height: AppSpacing.md),
+          EnquiryPhotos(photos: _photos, onChanged: () => setState(() {})),
+          if (_showErrors &&
+              _photos.any((EnquiryPhoto photo) => photo.failure != null))
+            FieldError(l10n.enquiryPhotoError),
+        ],
+      ),
+      FormSection(
+        children: <Widget>[
+          WhenPicker(
+            day: _day,
+            slot: _slot,
+            onChanged: (DateTime day, TimeSlot slot) => setState(() {
+              _day = day;
+              _slot = slot;
+            }),
+          ),
+          if (_showErrors && !isPossibleTime(DateTime.now(), _day, _slot))
+            FieldError(l10n.enquiryTimeOver),
+          const SizedBox(height: AppSpacing.sm),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(
+              l10n.enquiryUrgentSwitch,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            value: _isUrgent,
+            onChanged: (bool value) => setState(() => _isUrgent = value),
+          ),
+        ],
+      ),
+      FormSection(
+        title: l10n.enquiryWhere,
+        note: l10n.addressLineHelper,
+        children: <Widget>[
+          for (final Address item in addresses)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: ChoiceCard(
+                icon: item.label.icon,
+                title: item.label.text(l10n),
+                body: _addressText(item, language),
+                isSelected: item.id == address?.id,
+                onTap: () => setState(() => _addressId = item.id),
+              ),
+            ),
+          if (addresses.length < Address.slots.length)
+            AppButton(
+              label: l10n.addressAdd,
+              icon: Icons.add_location_alt_outlined,
+              kind: addresses.isEmpty
+                  ? AppButtonKind.secondary
+                  : AppButtonKind.text,
+              onPressed: widget.onAddAddress,
+            ),
+          if (_showErrors && address == null) FieldError(l10n.enquiryNoAddress),
+          if (address != null && _isTooFar(address))
+            FieldError(l10n.enquiryTooFar),
+        ],
       ),
     ];
   }
@@ -306,19 +379,20 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
     ref.watch(areaByIdProvider(address.areaId))?.name.resolve(language) ?? '',
   ].where((String part) => part.isNotEmpty).join(', ');
 
-  List<Widget> _reviewParts(
-    BuildContext context,
-    Address address,
-    String requestId,
-  ) {
+  List<Widget> _reviewParts(BuildContext context, Address address) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final String language = Localizations.localeOf(context).languageCode;
     final Object? failure = _failure;
-    final List<(String, String)> facts = <(String, String)>[
-      (l10n.enquiryService, serviceNameOf(ref, context, _serviceId)),
-      (l10n.enquiryProblem, _description.text.trim()),
+    final List<(IconData, String, String)> facts = <(IconData, String, String)>[
       (
+        Icons.handyman_outlined,
+        l10n.enquiryService,
+        serviceNameOf(ref, context, _serviceId),
+      ),
+      (Icons.notes, l10n.enquiryProblem, _description.text.trim()),
+      (
+        Icons.calendar_today_outlined,
         l10n.enquiryWhen,
         <String>[
           if (_isUrgent) l10n.enquiryUrgent,
@@ -326,29 +400,39 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
           slotText(l10n, _slot),
         ].join(' · '),
       ),
-      (l10n.enquiryWhere, _addressText(address, language)),
+      (
+        Icons.location_on_outlined,
+        l10n.enquiryWhere,
+        _addressText(address, language),
+      ),
     ];
     return <Widget>[
-      Text(l10n.workerSubmitCheck, style: text.titleLarge),
-      const SizedBox(height: AppSpacing.md),
       AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              l10n.enquiryTo(widget.worker.displayName),
-              style: text.titleMedium,
+            Row(
+              children: <Widget>[
+                AppAvatar(
+                  name: widget.worker.displayName,
+                  photoPath: widget.worker.thumbPath,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Text(
+                    l10n.enquiryTo(widget.worker.displayName),
+                    style: text.titleMedium,
+                  ),
+                ),
+              ],
             ),
-            for (final (String label, String value) in facts) ...<Widget>[
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                label,
-                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-              ),
-              Text(value, style: text.bodyLarge),
-            ],
+            const SizedBox(height: AppSpacing.md),
+            const Divider(),
+            const SizedBox(height: AppSpacing.xs),
+            for (final (IconData icon, String label, String value) in facts)
+              InfoRow(icon: icon, label: label, value: value),
             if (_photos.isNotEmpty) ...<Widget>[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
                 children: <Widget>[
@@ -361,27 +445,13 @@ class _EnquiryFormState extends ConsumerState<EnquiryForm> {
         ),
       ),
       const SizedBox(height: AppSpacing.md),
-      Text(
-        l10n.enquiryPrivacy,
-        style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-      ),
+      NoticeBox(icon: Icons.lock_outline, message: l10n.enquiryPrivacy),
       if (failure != null)
         Padding(
           padding: const EdgeInsets.only(top: AppSpacing.md),
           child: FieldError(enquiryFailureMessage(l10n, failure)),
         ),
       const SizedBox(height: AppSpacing.lg),
-      AppButton(
-        label: l10n.enquirySend,
-        isLoading: _isBusy,
-        onPressed: () => unawaited(_send(address, requestId)),
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      AppButton(
-        label: l10n.actionEdit,
-        kind: AppButtonKind.text,
-        onPressed: _isBusy ? null : () => setState(() => _requestId = null),
-      ),
     ];
   }
 }

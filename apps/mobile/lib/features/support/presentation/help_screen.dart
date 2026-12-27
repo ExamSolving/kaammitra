@@ -9,6 +9,9 @@ import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -65,14 +68,22 @@ class HelpScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: BrandAppBar(title: l10n.helpTitle, onBack: onBack),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
+      body: PageScroll(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.xl,
+        ),
         children: <Widget>[
           AppCard(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(l10n.reportEmergency, style: text.titleMedium),
+                NoticeBox(
+                  icon: Icons.emergency_outlined,
+                  tone: NoticeTone.error,
+                  message: l10n.reportEmergency,
+                ),
                 if (phone != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
@@ -86,43 +97,74 @@ class HelpScreen extends ConsumerWidget {
             ),
           ),
           gap,
-          Text(l10n.helpQuestions, style: text.titleLarge),
-          for (final (String question, String answer) in <(String, String)>[
-            (l10n.faqPriceQ, l10n.faqPriceA),
-            (l10n.faqSafeQ, l10n.faqSafeA),
-            (l10n.faqProblemQ, l10n.faqProblemA),
-            (l10n.faqWorkerQ, l10n.faqWorkerA),
-            (l10n.faqNumberQ, l10n.faqNumberA),
-          ])
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: AppSpacing.md),
-              expandedAlignment: Alignment.centerLeft,
-              shape: const Border(),
-              title: Text(question, style: text.bodyLarge),
-              children: <Widget>[Text(answer, style: text.bodyMedium)],
+          SectionHeader(l10n.helpQuestions),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: <Widget>[
+                for (final (int index, (String, String) item)
+                    in <(String, String)>[
+                      (l10n.faqPriceQ, l10n.faqPriceA),
+                      (l10n.faqSafeQ, l10n.faqSafeA),
+                      (l10n.faqProblemQ, l10n.faqProblemA),
+                      (l10n.faqWorkerQ, l10n.faqWorkerA),
+                      (l10n.faqNumberQ, l10n.faqNumberA),
+                    ].indexed) ...<Widget>[
+                  if (index > 0)
+                    const Divider(
+                      indent: AppSpacing.screen,
+                      endIndent: AppSpacing.screen,
+                    ),
+                  ExpansionTile(
+                    tilePadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screen,
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screen,
+                      0,
+                      AppSpacing.screen,
+                      AppSpacing.screen,
+                    ),
+                    expandedAlignment: Alignment.centerLeft,
+                    shape: const Border(),
+                    title: Text(
+                      item.$1,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    children: <Widget>[
+                      Text(
+                        item.$2,
+                        style: text.bodyMedium?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ),
+          ),
           if (isSignedIn) ...<Widget>[
             gap,
             _Tickets(onAsk: onAsk, onOpen: onOpenTicket),
             gap,
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: <Widget>[
-                  _Row(
-                    icon: Icons.block,
-                    label: l10n.blockedTitle,
-                    onTap: onOpenBlocked,
-                  ),
-                  const Divider(height: 1, color: AppColors.border),
-                  _Row(
-                    icon: Icons.delete_outline,
-                    label: l10n.deleteAccount,
-                    onTap: onDeleteAccount,
-                  ),
-                ],
-              ),
+            RowGroup(
+              children: <Widget>[
+                AppRow(
+                  icon: Icons.block,
+                  label: l10n.blockedTitle,
+                  onTap: onOpenBlocked,
+                ),
+                AppRow(
+                  icon: Icons.delete_outline,
+                  color: AppColors.error,
+                  background: AppColors.errorSoft,
+                  label: l10n.deleteAccount,
+                  onTap: onDeleteAccount,
+                ),
+              ],
             ),
           ],
         ],
@@ -146,12 +188,12 @@ class _Tickets extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(l10n.supportTitle, style: text.titleLarge),
+        SectionHeader(l10n.supportTitle),
         if (error != null) FieldError(failureMessage(l10n, error)),
         for (final SupportTicket ticket
             in state.value ?? const <SupportTicket>[])
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
             child: AppCard(
               onTap: () => onOpen(ticket.id),
               child: Column(
@@ -166,39 +208,28 @@ class _Tickets extends ConsumerWidget {
                     ticket.firstText,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
                   ),
-                  Text(
-                    ticketStatusText(l10n, ticket.status),
-                    style: text.bodyMedium?.copyWith(
-                      color: ticket.status == SupportStatus.waitingUser
-                          ? AppColors.success
-                          : AppColors.inkMuted,
-                    ),
+                  const SizedBox(height: AppSpacing.sm),
+                  StatusPill(
+                    label: ticketStatusText(l10n, ticket.status),
+                    color: ticket.status == SupportStatus.waitingUser
+                        ? AppColors.success
+                        : AppColors.inkMuted,
+                    background: ticket.status == SupportStatus.waitingUser
+                        ? AppColors.successSoft
+                        : AppColors.canvas,
                   ),
                 ],
               ),
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
-        AppButton(label: l10n.supportAsk, onPressed: onAsk),
+        AppButton(
+          label: l10n.supportAsk,
+          icon: Icons.chat_bubble_outline,
+          onPressed: onAsk,
+        ),
       ],
     );
   }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    minTileHeight: 56,
-    leading: Icon(icon, color: AppColors.inkMuted),
-    title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
-    trailing: const Icon(Icons.chevron_right, color: AppColors.inkMuted),
-    onTap: onTap,
-  );
 }

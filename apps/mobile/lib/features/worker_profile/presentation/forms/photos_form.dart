@@ -8,6 +8,8 @@ import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
@@ -214,7 +216,6 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
     final List<WorkPhoto> photos =
         ref.watch(ownPhotosProvider).value ?? const <WorkPhoto>[];
     final _Upload? upload = _upload;
@@ -222,100 +223,112 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
     final bool isSending = upload != null && upload.failure == null;
     final bool hasOwnPhoto = widget.profile.photoPath != null;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          SectionLabel(
-            l10n.photoOwnTitle,
-            note: widget.isLocked ? l10n.workerLocked : l10n.photoOwnNote,
-          ),
-          Center(
-            child: ClipOval(
-              child: SizedBox.square(
-                dimension: 128,
-                child: AppPhoto(
-                  path: widget.profile.photoPath,
-                  semanticLabel: l10n.photoOwnTitle,
-                  icon: Icons.person_outline,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (!widget.isLocked)
-            AppButton(
-              label: hasOwnPhoto ? l10n.photoOwnChange : l10n.photoOwnAdd,
-              kind: AppButtonKind.secondary,
-              icon: Icons.photo_camera_outlined,
-              onPressed: upload == null
-                  ? () => unawaited(_add(serviceId: null))
-                  : null,
-            ),
-          if (_showErrors && !hasOwnPhoto) FieldError(l10n.photoOwnError),
-          const SizedBox(height: AppSpacing.xl),
-          SectionLabel(
-            l10n.photoWorkTitle(photos.length, WorkerLimits.photos),
-            note: l10n.photoWorkNote,
-          ),
-          if (photos.isNotEmpty)
-            GridView.count(
-              crossAxisCount: 3,
-              mainAxisSpacing: AppSpacing.sm,
-              crossAxisSpacing: AppSpacing.sm,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+    return PageBody(
+      bottom: AppButton(
+        label: widget.doneLabel,
+        onPressed: isSending
+            ? null
+            : () {
+                if (hasOwnPhoto) {
+                  widget.onDone();
+                } else {
+                  setState(() => _showErrors = true);
+                }
+              },
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            FormSection(
+              title: l10n.photoOwnTitle,
+              note: widget.isLocked ? l10n.workerLocked : l10n.photoOwnNote,
               children: <Widget>[
-                for (final WorkPhoto photo in photos)
-                  _WorkPhotoTile(
-                    photo: photo,
-                    onDelete: () => unawaited(_delete(photo)),
+                Center(
+                  child: ClipOval(
+                    child: SizedBox.square(
+                      dimension: 120,
+                      child: AppPhoto(
+                        path: widget.profile.photoPath,
+                        semanticLabel: l10n.photoOwnTitle,
+                        icon: Icons.person_outline,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (!widget.isLocked)
+                  AppButton(
+                    label: hasOwnPhoto ? l10n.photoOwnChange : l10n.photoOwnAdd,
+                    kind: AppButtonKind.secondary,
+                    icon: Icons.photo_camera_outlined,
+                    onPressed: upload == null
+                        ? () => unawaited(_add(serviceId: null))
+                        : null,
+                  ),
+                if (_showErrors && !hasOwnPhoto) FieldError(l10n.photoOwnError),
+              ],
+            ),
+            FormSection(
+              title: l10n.photoWorkTitle(photos.length, WorkerLimits.photos),
+              note: l10n.photoWorkNote,
+              children: <Widget>[
+                if (photos.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: GridView.count(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: AppSpacing.sm,
+                      crossAxisSpacing: AppSpacing.sm,
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: <Widget>[
+                        for (final WorkPhoto photo in photos)
+                          _WorkPhotoTile(
+                            photo: photo,
+                            onDelete: () => unawaited(_delete(photo)),
+                          ),
+                      ],
+                    ),
+                  ),
+                if (photos.length < WorkerLimits.photos &&
+                    widget.profile.serviceIds.isNotEmpty)
+                  AppButton(
+                    label: l10n.photoWorkAdd,
+                    kind: AppButtonKind.secondary,
+                    icon: Icons.add_a_photo_outlined,
+                    onPressed: upload == null
+                        ? () => unawaited(_addWorkPhoto())
+                        : null,
+                  ),
+                if (upload != null)
+                  _UploadCard(
+                    upload: upload,
+                    onRetry: () => unawaited(_send(upload)),
+                    onCancel: () => setState(() => _upload = null),
+                  ),
+                if (failure != null)
+                  FieldError(
+                    failure is InvalidInputFailure
+                        ? l10n.photoUnusable
+                        : failureMessage(l10n, failure),
                   ),
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
-          if (photos.length < WorkerLimits.photos &&
-              widget.profile.serviceIds.isNotEmpty)
-            AppButton(
-              label: l10n.photoWorkAdd,
-              kind: AppButtonKind.secondary,
-              icon: Icons.add_a_photo_outlined,
-              onPressed: upload == null
-                  ? () => unawaited(_addWorkPhoto())
-                  : null,
+            NoticeBox(
+              icon: Icons.lock_outline,
+              tone: NoticeTone.neutral,
+              message: l10n.photoPrivacy,
             ),
-          if (upload != null)
-            _UploadCard(
-              upload: upload,
-              onRetry: () => unawaited(_send(upload)),
-              onCancel: () => setState(() => _upload = null),
-            ),
-          if (failure != null)
-            FieldError(
-              failure is InvalidInputFailure
-                  ? l10n.photoUnusable
-                  : failureMessage(l10n, failure),
-            ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            l10n.photoPrivacy,
-            style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: widget.doneLabel,
-            onPressed: isSending
-                ? null
-                : () {
-                    if (hasOwnPhoto) {
-                      widget.onDone();
-                    } else {
-                      setState(() => _showErrors = true);
-                    }
-                  },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -52,8 +52,7 @@ void main() {
 
   /// Home, service, worker: the third tap is the call.
   Future<void> openRamesh(WidgetTester tester) async {
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     await tapText(tester, 'Ramesh Kumar');
   }
 
@@ -124,8 +123,7 @@ void main() {
 
   testWidgets('the list is sorted and filtered', (tester) async {
     await open(tester, FakeDiscoveryRepository(<ListedWorker>[sunil, ramesh]));
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
 
     double top(String name) => tester.getTopLeft(worker(name)).dy;
     expect(top('Sunil Yadav'), lessThan(top('Ramesh Kumar')));
@@ -156,8 +154,7 @@ void main() {
       ],
     );
     await open(tester, discovery);
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     final int before = discovery.searches;
 
     await tapText(tester, 'Recommended');
@@ -173,8 +170,7 @@ void main() {
   ) async {
     final FakeDiscoveryRepository discovery = FakeDiscoveryRepository();
     await open(tester, discovery, hasArea: false);
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     expect(find.textContaining('Choose your area to see'), findsOneWidget);
 
     await tapText(tester, 'Choose your area');
@@ -187,8 +183,7 @@ void main() {
       <ListedWorker>[ramesh],
     )..error = const OfflineFailure('test');
     await open(tester, discovery);
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     discovery.error = null;
     await tapText(tester, 'Try again');
     expect(worker('Ramesh Kumar'), findsOneWidget);
@@ -221,6 +216,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(saved.saved.single.workerId, 'ramesh');
 
+    await tapBack(tester);
+    await tapBack(tester);
     await tester.tap(find.text('Saved').last);
     await tester.pumpAndSettle();
     await tapText(tester, 'Ramesh Kumar');

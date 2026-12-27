@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
 import 'package:kaammitra_mobile/features/reviews/domain/entities/review.dart';
@@ -35,18 +36,17 @@ class WorkerReviews extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const SizedBox(height: AppSpacing.xl),
-        Text(l10n.reviewsTitle, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: AppSpacing.md),
+        SectionHeader(l10n.reviewsTitle),
         RatingSummary(totals: totals),
         for (final Review review in latest)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.md),
             child: ReviewCard(review: review),
           ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.md),
         AppButton(
           label: l10n.reviewsAll,
-          kind: AppButtonKind.text,
+          kind: AppButtonKind.secondary,
           onPressed: onOpenAll,
         ),
       ],

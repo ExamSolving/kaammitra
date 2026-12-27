@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
@@ -115,6 +114,7 @@ class _EnquiryActionsState extends ConsumerState<EnquiryActions> {
       );
     }
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         AppButton(
           label: l10n.enquiryAccept,
@@ -122,10 +122,9 @@ class _EnquiryActionsState extends ConsumerState<EnquiryActions> {
           isLoading: _isBusy,
           onPressed: () => unawaited(_accept()),
         ),
-        const SizedBox(height: AppSpacing.sm),
         AppButton(
           label: l10n.enquiryDecline,
-          kind: AppButtonKind.secondary,
+          kind: AppButtonKind.text,
           onPressed: _isBusy ? null : () => unawaited(_decline()),
         ),
       ],

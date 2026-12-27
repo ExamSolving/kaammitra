@@ -62,12 +62,18 @@ class _ReviewListState extends ConsumerState<ReviewList> {
       stars: _stars,
     ));
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
         RatingSummary(totals: widget.totals),
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
           children: <Widget>[
             ChoiceChip(
               label: Text(l10n.reviewsFilterAll),

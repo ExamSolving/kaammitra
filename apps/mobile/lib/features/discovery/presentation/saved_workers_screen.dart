@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
@@ -45,7 +46,7 @@ class SavedWorkersScreen extends ConsumerWidget {
                   skipLoadingOnReload: true,
                   loading: () => const Padding(
                     padding: EdgeInsets.all(AppSpacing.screen),
-                    child: SkeletonGroup(child: Skeleton(height: 116)),
+                    child: SkeletonGroup(child: Skeleton(height: 150)),
                   ),
                   error: (Object error, StackTrace stack) => MessageView(
                     icon: Icons.cloud_off_outlined,
@@ -59,7 +60,12 @@ class SavedWorkersScreen extends ConsumerWidget {
                           message: l10n.savedEmpty,
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.all(AppSpacing.screen),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.screen,
+                            AppSpacing.xs,
+                            AppSpacing.screen,
+                            AppSpacing.xl,
+                          ),
                           itemCount: saved.length,
                           separatorBuilder: (BuildContext context, int index) =>
                               const SizedBox(height: AppSpacing.md),
@@ -94,11 +100,13 @@ class _SavedRow extends ConsumerWidget {
       return WorkerCard(worker: worker, onTap: () => onOpen(worker.id));
     }
     if (state.isLoading && !state.hasError) {
-      return const SkeletonGroup(child: Skeleton(height: 116));
+      return const SkeletonGroup(child: Skeleton(height: 150));
     }
     return AppCard(
       child: Row(
         children: <Widget>[
+          AppAvatar(name: saved.name, size: 56),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

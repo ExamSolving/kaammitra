@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/photo_viewer.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
@@ -22,6 +26,7 @@ import 'package:kaammitra_mobile/features/discovery/domain/entities/listed_worke
 import 'package:kaammitra_mobile/features/discovery/domain/entities/worker_details.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/contact_bar.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/widgets/save_worker_button.dart';
+import 'package:kaammitra_mobile/features/discovery/presentation/widgets/worker_card.dart';
 import 'package:kaammitra_mobile/features/discovery/presentation/worker_texts.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/worker_reviews.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -101,84 +106,157 @@ class WorkerScreen extends ConsumerWidget {
     final List<ServiceCategory> services =
         ref.watch(activeServicesProvider).value ?? const <ServiceCategory>[];
     final String wanted = serviceId ?? worker.serviceIds.firstOrNull ?? '';
-    final int? years = worker.experienceYears;
     final int? radius = worker.radiusKm;
     final double? response = worker.responseRate;
     String price(int? paise) =>
         paise == null ? l10n.workerPriceAsk : formatPaise(paise);
 
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageBody(
+      bottom: ContactBar(
+        worker: worker,
+        serviceName:
+            services
+                .where((ServiceCategory item) => item.id == wanted)
+                .firstOrNull
+                ?.name
+                .resolve(language) ??
+            '',
+        onSignIn: onSignIn,
+        onEnquire: onEnquire,
+      ),
+      child: PageScroll(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.xl,
+        ),
+        children: <Widget>[
+          _Header(
+            worker: worker,
+            services: serviceNamesOf(worker, services, language),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          _KeyFigures(worker: worker),
+          const SizedBox(height: AppSpacing.md),
+          _Prices(
+            visit: price(worker.visitChargePaise),
+            starting: price(worker.startingPricePaise),
+          ),
+          FormSection(
+            title: l10n.findAbout,
+            note: worker.about.isEmpty ? null : worker.about,
+            icon: Icons.person_outline,
             children: <Widget>[
-              _Header(
-                worker: worker,
-                services: serviceNamesOf(worker, services, language),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _Facts(
-                title: l10n.findPrices,
-                note: l10n.findPriceNote,
-                facts: <(String, String)>[
-                  (l10n.findVisitCharge, price(worker.visitChargePaise)),
-                  (l10n.workerStartingPrice, price(worker.startingPricePaise)),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              _Facts(
-                title: l10n.findAbout,
-                note: worker.about.isEmpty ? null : worker.about,
-                facts: <(String, String)>[
-                  if (years != null)
-                    (l10n.findExperience, l10n.workerExperience(years)),
-                  if (worker.languages.isNotEmpty)
-                    (l10n.findLanguages, languagesText(worker.languages)),
-                  if (worker.hours.isNotEmpty)
-                    (l10n.workerStepHours, hoursTextOf(context, worker.hours)),
-                  if (radius != null)
-                    (l10n.findReach, l10n.findReachKm(radius)),
-                  if (response != null)
-                    (
-                      l10n.findResponse,
-                      l10n.findResponseRate((response * 100).round()),
-                    ),
-                ],
-              ),
-              WorkerReviews(
-                workerId: worker.id,
-                totals: worker.rating,
-                onOpenAll: onOpenReviews,
-              ),
-              _WorkPhotos(workerId: worker.id),
-              const SizedBox(height: AppSpacing.xl),
-              AppButton(
-                label: l10n.reportOrBlock,
-                kind: AppButtonKind.text,
-                icon: Icons.flag_outlined,
-                onPressed: onReport,
-              ),
+              for (final (IconData icon, String label, String value)
+                  in <(IconData, String, String)>[
+                    if (worker.languages.isNotEmpty)
+                      (
+                        Icons.translate,
+                        l10n.findLanguages,
+                        languagesText(worker.languages),
+                      ),
+                    if (worker.hours.isNotEmpty)
+                      (
+                        Icons.schedule,
+                        l10n.workerStepHours,
+                        hoursTextOf(context, worker.hours),
+                      ),
+                    if (radius != null)
+                      (
+                        Icons.map_outlined,
+                        l10n.findReach,
+                        l10n.findReachKm(radius),
+                      ),
+                    if (response != null)
+                      (
+                        Icons.bolt,
+                        l10n.findResponse,
+                        l10n.findResponseRate((response * 100).round()),
+                      ),
+                  ])
+                InfoRow(icon: icon, label: label, value: value),
             ],
           ),
-        ),
-        ContactBar(
-          worker: worker,
-          serviceName:
-              services
-                  .where((ServiceCategory item) => item.id == wanted)
-                  .firstOrNull
-                  ?.name
-                  .resolve(language) ??
-              '',
-          onSignIn: onSignIn,
-          onEnquire: onEnquire,
-        ),
-      ],
+          _WorkPhotos(workerId: worker.id),
+          WorkerReviews(
+            workerId: worker.id,
+            totals: worker.rating,
+            onOpenAll: onOpenReviews,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: l10n.reportOrBlock,
+            kind: AppButtonKind.text,
+            icon: Icons.flag_outlined,
+            onPressed: onReport,
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// Rating and experience at a glance.
+class _KeyFigures extends StatelessWidget {
+  const _KeyFigures({required this.worker});
+
+  final ListedWorker worker;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    final int? years = worker.experienceYears;
+    Widget figure(IconData icon, Color color, String value, String label) =>
+        Expanded(
+          child: Column(
+            children: <Widget>[
+              Icon(icon, size: 24, color: color),
+              const SizedBox(height: AppSpacing.xs),
+              Text(value, style: text.titleMedium, textAlign: TextAlign.center),
+              Text(
+                label,
+                style: text.labelMedium?.copyWith(
+                  color: AppColors.inkMuted,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        );
+    final int count = worker.rating.count;
+    return AppCard(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            figure(
+              Icons.star_rounded,
+              AppColors.amber,
+              count == 0
+                  ? l10n.ratingNone
+                  : worker.rating.average.toStringAsFixed(1),
+              count == 0 ? l10n.reviewsTitle : l10n.reviewCount(count),
+            ),
+            if (years != null) ...<Widget>[
+              const VerticalDivider(width: AppSpacing.lg),
+              figure(
+                Icons.workspace_premium_outlined,
+                AppColors.primary,
+                l10n.workerExperience(years),
+                l10n.findExperience,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Photo, name and trust: who this is.
 class _Header extends ConsumerWidget {
   const _Header({required this.worker, required this.services});
 
@@ -203,16 +281,10 @@ class _Header extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.input),
-            child: SizedBox.square(
-              dimension: 104,
-              child: AppPhoto(
-                path: worker.photoPath,
-                semanticLabel: worker.displayName,
-                icon: Icons.person_outline,
-              ),
-            ),
+          AppAvatar(
+            name: worker.displayName,
+            photoPath: worker.photoPath,
+            size: 96,
           ),
           const SizedBox(width: AppSpacing.screen),
           Expanded(
@@ -220,7 +292,7 @@ class _Header extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(worker.displayName, style: text.titleLarge),
-                Text(services, style: text.bodyLarge),
+                Text(services, style: muted),
                 if (worker.isVerified)
                   InkWell(
                     onTap: () => unawaited(_explain(context)),
@@ -229,10 +301,8 @@ class _Header extends ConsumerWidget {
                       child: VerifiedBadge(),
                     ),
                   ),
-                RatingLabel(
-                  rating: worker.rating.average,
-                  count: worker.rating.count,
-                ),
+                AvailabilityPill(worker: worker),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   <String>[
                     worker.areaName.resolve(language),
@@ -240,7 +310,6 @@ class _Header extends ConsumerWidget {
                   ].where((String part) => part.isNotEmpty).join(' · '),
                   style: muted,
                 ),
-                Text(availabilityText(context, worker), style: muted),
               ],
             ),
           ),
@@ -260,36 +329,51 @@ class _Header extends ConsumerWidget {
   }
 }
 
-class _Facts extends StatelessWidget {
-  const _Facts({required this.title, required this.facts, this.note});
+/// The two prices side by side, and that they are only a start.
+class _Prices extends StatelessWidget {
+  const _Prices({required this.visit, required this.starting});
 
-  final String title;
-  final String? note;
-  final List<(String, String)> facts;
+  final String visit;
+  final String starting;
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
-    final String? note = this.note;
-    return AppCard(
+    Widget price(String label, String value) => Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(title, style: text.titleMedium),
-          if (note != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            Text(note, style: text.bodyLarge),
-          ],
-          for (final (String label, String value) in facts) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              label,
-              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-            ),
-            Text(value, style: text.bodyLarge),
-          ],
+          Text(
+            label,
+            style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+          ),
+          const SizedBox(height: 2),
+          Text(value, style: text.titleMedium),
         ],
       ),
+    );
+    return FormSection(
+      title: l10n.findPrices,
+      icon: Icons.payments_outlined,
+      children: <Widget>[
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              price(l10n.findVisitCharge, visit),
+              const VerticalDivider(width: AppSpacing.xl),
+              price(l10n.workerStartingPrice, starting),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        NoticeBox(
+          icon: Icons.info_outline,
+          tone: NoticeTone.neutral,
+          message: l10n.findPriceNote,
+        ),
+      ],
     );
   }
 }
@@ -312,9 +396,8 @@ class _WorkPhotos extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const SizedBox(height: AppSpacing.xl),
-        Text(l10n.findPhotos, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: AppSpacing.md),
+        SectionHeader(l10n.findPhotos),
         GridView.count(
           crossAxisCount: 3,
           mainAxisSpacing: AppSpacing.sm,

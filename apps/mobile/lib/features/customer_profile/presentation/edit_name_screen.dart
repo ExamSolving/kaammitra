@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/utils/save_status.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -74,27 +75,32 @@ class _EditNameScreenState extends ConsumerState<EditNameScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: BrandAppBar(title: l10n.profileEditName, onBack: widget.onDone),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
-        children: <Widget>[
-          AppTextField(
-            label: l10n.welcomeNameLabel,
-            controller: _name,
-            helper: l10n.welcomeNameHelper,
-            error: _error,
-            isEnabled: !_isBusy,
-            keyboardType: TextInputType.name,
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(60),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: l10n.actionSave,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_save()),
-          ),
-        ],
+      body: PageBody(
+        bottom: AppButton(
+          label: l10n.actionSave,
+          isLoading: _isBusy,
+          onPressed: () => unawaited(_save()),
+        ),
+        child: PageScroll(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+          children: <Widget>[
+            FormSection(
+              children: <Widget>[
+                AppTextField(
+                  label: l10n.welcomeNameLabel,
+                  controller: _name,
+                  helper: l10n.welcomeNameHelper,
+                  error: _error,
+                  isEnabled: !_isBusy,
+                  keyboardType: TextInputType.name,
+                  inputFormatters: <TextInputFormatter>[
+                    LengthLimitingTextInputFormatter(60),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
@@ -37,20 +37,27 @@ class AreaForm extends ConsumerStatefulWidget {
 }
 
 class _AreaFormState extends ConsumerState<AreaForm> {
-  late String? _areaId =
-      widget.profile.homeAreaId ?? ref.read(selectedAreaProvider)?.id;
+  /// Null until the worker chooses another area here.
+  String? _chosenId;
   late int _radiusKm = widget.profile.radiusKm ?? 5;
   bool _showErrors = false;
 
   Future<void> _choose() async {
-    final ServiceArea? area = await widget.onChooseArea(_areaId);
+    final ServiceArea? area = await widget.onChooseArea(
+      _areaId(ref.read(selectedAreaProvider)),
+    );
     if (area != null && mounted) {
-      setState(() => _areaId = area.id);
+      setState(() => _chosenId = area.id);
     }
   }
 
+  /// Starts with the area chosen on this phone, also when the list of areas
+  /// arrives only while this page is open.
+  String? _areaId(ServiceArea? onPhone) =>
+      _chosenId ?? widget.profile.homeAreaId ?? onPhone?.id;
+
   Future<bool?> _save() async {
-    final String? areaId = _areaId;
+    final String? areaId = _areaId(ref.read(selectedAreaProvider));
     if (areaId == null) {
       setState(() => _showErrors = true);
       return null;
@@ -64,9 +71,8 @@ class _AreaFormState extends ConsumerState<AreaForm> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
     final String language = Localizations.localeOf(context).languageCode;
-    final String? areaId = _areaId;
+    final String? areaId = _areaId(ref.watch(selectedAreaProvider));
     final List<ServiceArea> covered = areaId == null
         ? const <ServiceArea>[]
         : ref.watch(
@@ -78,36 +84,47 @@ class _AreaFormState extends ConsumerState<AreaForm> {
       onSave: _save,
       onSaved: widget.onSaved,
       builder: (BuildContext context, {required bool isEnabled}) => <Widget>[
-        SectionLabel(l10n.workerHomeArea, note: l10n.workerHomeAreaNote),
-        AreaField(
-          area: areaId == null ? null : ref.watch(areaByIdProvider(areaId)),
-          error: _showErrors && areaId == null ? l10n.addressAreaError : null,
-          onTap: isEnabled ? () => unawaited(_choose()) : null,
+        FormSection(
+          title: l10n.workerHomeArea,
+          note: l10n.workerHomeAreaNote,
+          children: <Widget>[
+            AreaField(
+              area: areaId == null ? null : ref.watch(areaByIdProvider(areaId)),
+              error: _showErrors && areaId == null
+                  ? l10n.addressAreaError
+                  : null,
+              onTap: isEnabled ? () => unawaited(_choose()) : null,
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.xl),
-        SectionLabel(l10n.workerRadius(_radiusKm)),
-        Slider(
-          min: 1,
-          max: WorkerLimits.radiusKm.toDouble(),
-          divisions: WorkerLimits.radiusKm - 1,
-          value: _radiusKm.toDouble(),
-          label: l10n.areaDistance(_radiusKm),
-          semanticFormatterCallback: (double value) =>
-              l10n.areaDistance(value.round()),
-          onChanged: isEnabled
-              ? (double value) => setState(() => _radiusKm = value.round())
-              : null,
+        FormSection(
+          title: l10n.workerRadius(_radiusKm),
+          children: <Widget>[
+            Slider(
+              min: 1,
+              max: WorkerLimits.radiusKm.toDouble(),
+              divisions: WorkerLimits.radiusKm - 1,
+              value: _radiusKm.toDouble(),
+              label: l10n.areaDistance(_radiusKm),
+              semanticFormatterCallback: (double value) =>
+                  l10n.areaDistance(value.round()),
+              onChanged: isEnabled
+                  ? (double value) => setState(() => _radiusKm = value.round())
+                  : null,
+            ),
+            if (covered.isNotEmpty) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              NoticeBox(
+                icon: Icons.map_outlined,
+                tone: NoticeTone.success,
+                title: l10n.workerCoverage(covered.length),
+                message: covered
+                    .map((ServiceArea area) => area.name.resolve(language))
+                    .join(', '),
+              ),
+            ],
+          ],
         ),
-        if (covered.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          Text(l10n.workerCoverage(covered.length), style: text.titleMedium),
-          Text(
-            covered
-                .map((ServiceArea area) => area.name.resolve(language))
-                .join(', '),
-            style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
-          ),
-        ],
       ],
     );
   }

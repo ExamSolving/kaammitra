@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -60,10 +61,7 @@ class _WorkerAppealScreenState extends ConsumerState<WorkerAppealScreen> {
         onSave: _send,
         onSaved: (_) => widget.onDone(),
         builder: (BuildContext context, {required bool isEnabled}) => <Widget>[
-          Text(
-            l10n.workerAppealBody,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
+          NoticeBox(icon: Icons.info_outline, message: l10n.workerAppealBody),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             key: const ValueKey<String>('appeal'),

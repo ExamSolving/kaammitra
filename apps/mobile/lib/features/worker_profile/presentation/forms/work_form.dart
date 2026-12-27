@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/utils/contact_details.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
@@ -129,47 +130,51 @@ class _WorkFormState extends ConsumerState<WorkForm> {
             _showErrors && !_isPriceValid(field) ? l10n.workerPriceError : null;
 
         return <Widget>[
-          number(
-            'years',
-            l10n.workerYears,
-            _years,
-            digits: 2,
-            error: _showErrors && !_areYearsValid
-                ? l10n.workerYearsError
-                : null,
-          ),
-          gap,
-          number(
-            'visit',
-            l10n.workerVisitCharge,
-            _visit,
-            digits: 5,
-            prefix: '₹ ',
-            helper: l10n.workerVisitChargeHelper,
-            error: priceError(_visit),
-          ),
-          gap,
-          number(
-            'starting',
-            l10n.workerStartingPrice,
-            _starting,
-            digits: 5,
-            prefix: '₹ ',
-            helper: l10n.workerStartingPriceHelper,
-            error: priceError(_starting),
-          ),
-          gap,
-          AppTextField(
-            key: const ValueKey<String>('about'),
-            label: l10n.workerAbout,
-            controller: _about,
-            helper: l10n.workerAboutHelper,
-            maxLines: 4,
-            maxLength: 300,
-            isEnabled: isEnabled,
-            error: _showErrors && hasContactDetails(_about.text)
-                ? l10n.workerAboutError
-                : null,
+          FormSection(
+            children: <Widget>[
+              number(
+                'years',
+                l10n.workerYears,
+                _years,
+                digits: 2,
+                error: _showErrors && !_areYearsValid
+                    ? l10n.workerYearsError
+                    : null,
+              ),
+              gap,
+              number(
+                'visit',
+                l10n.workerVisitCharge,
+                _visit,
+                digits: 5,
+                prefix: '₹ ',
+                helper: l10n.workerVisitChargeHelper,
+                error: priceError(_visit),
+              ),
+              gap,
+              number(
+                'starting',
+                l10n.workerStartingPrice,
+                _starting,
+                digits: 5,
+                prefix: '₹ ',
+                helper: l10n.workerStartingPriceHelper,
+                error: priceError(_starting),
+              ),
+              gap,
+              AppTextField(
+                key: const ValueKey<String>('about'),
+                label: l10n.workerAbout,
+                controller: _about,
+                helper: l10n.workerAboutHelper,
+                maxLines: 4,
+                maxLength: 300,
+                isEnabled: isEnabled,
+                error: _showErrors && hasContactDetails(_about.text)
+                    ? l10n.workerAboutError
+                    : null,
+              ),
+            ],
           ),
         ];
       },

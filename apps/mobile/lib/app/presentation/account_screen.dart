@@ -8,11 +8,14 @@ import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
@@ -100,111 +103,158 @@ class AccountScreen extends ConsumerWidget {
           if (isWorker) ModePill(label: l10n.workerModeLabel),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
+      body: PageScroll(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.xl,
+        ),
         children: <Widget>[
           _SessionCard(
             session: session,
+            isWorker: isWorker,
             onSignIn: () =>
                 context.go(AppRoutes.withReturn(AppRoutes.login, location)),
           ),
-          if (profile != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            const DeletionCard(),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: <Widget>[
-                  _LinkRow(
-                    icon: Icons.notifications_outlined,
-                    label: l10n.notificationsTitle,
-                    onTap: () => context.push<void>(AppRoutes.notifications),
-                  ),
-                  if (!isWorker) ...<Widget>[
-                    const Divider(height: 1, color: AppColors.border),
-                    _LinkRow(
-                      icon: Icons.edit_outlined,
-                      label: l10n.profileEditName,
-                      onTap: () => context.go(AppRoutes.editName),
-                    ),
-                    const Divider(height: 1, color: AppColors.border),
-                    _LinkRow(
-                      icon: Icons.location_on_outlined,
-                      label: l10n.addressesTitle,
-                      onTap: () => context.go(AppRoutes.addresses),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
           const SizedBox(height: AppSpacing.md),
+          if (profile != null) const DeletionCard(),
+          // The way to the other side of the app stands out.
           AppCard(
             padding: EdgeInsets.zero,
-            child: _LinkRow(
-              icon: Icons.support_agent,
-              label: l10n.helpTitle,
-              onTap: () => context.push<void>(AppRoutes.help),
+            child: AppRow(
+              icon: Icons.swap_horiz,
+              color: isWorker ? AppColors.primary : AppColors.orangeDeep,
+              background: isWorker
+                  ? AppColors.primarySoft
+                  : AppColors.orangeSoft,
+              label: isWorker
+                  ? l10n.actionSwitchToCustomer
+                  : l10n.actionSwitchToWorker,
+              body: isWorker ? l10n.modeCustomerBody : l10n.modeWorkerBody,
+              onTap: () => preferences.setMode(
+                isWorker ? AppMode.customer : AppMode.worker,
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: isWorker
-                ? l10n.actionSwitchToCustomer
-                : l10n.actionSwitchToWorker,
-            kind: AppButtonKind.secondary,
-            icon: Icons.swap_horiz,
-            onPressed: () => preferences.setMode(
-              isWorker ? AppMode.customer : AppMode.worker,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(l10n.accountLanguage, style: text.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          ChoiceCard(
-            title: 'हिन्दी',
-            isSelected: language == 'hi',
-            onTap: () => preferences.setLanguage('hi'),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          ChoiceCard(
-            title: 'English',
-            isSelected: language == 'en',
-            onTap: () => preferences.setLanguage('en'),
           ),
           if (profile != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.lg),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.profileMarketing, style: text.bodyLarge),
-              subtitle: Text(
-                l10n.profileMarketingBody,
-                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-              ),
-              value: profile.marketingOptIn,
-              onChanged: (bool value) => unawaited(
-                _setMarketing(context, ref, profile.uid, isAllowed: value),
-              ),
+            const SizedBox(height: AppSpacing.xl),
+            RowGroup(
+              title: l10n.accountSectionAccount,
+              children: <Widget>[
+                AppRow(
+                  icon: Icons.notifications_outlined,
+                  label: l10n.notificationsTitle,
+                  onTap: () => context.push<void>(AppRoutes.notifications),
+                ),
+                if (!isWorker) ...<Widget>[
+                  AppRow(
+                    icon: Icons.edit_outlined,
+                    label: l10n.profileEditName,
+                    onTap: () => context.go(AppRoutes.editName),
+                  ),
+                  AppRow(
+                    icon: Icons.location_on_outlined,
+                    label: l10n.addressesTitle,
+                    onTap: () => context.go(AppRoutes.addresses),
+                  ),
+                ],
+              ],
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: l10n.legalPrivacy,
-            kind: AppButtonKind.text,
-            onPressed: () => context.push<void>(AppRoutes.legal('privacy')),
+          RowGroup(
+            title: l10n.accountSectionSettings,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.accountLanguage,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      spacing: AppSpacing.sm,
+                      children: <Widget>[
+                        Expanded(
+                          child: ChoiceCard(
+                            title: 'हिन्दी',
+                            isSelected: language == 'hi',
+                            onTap: () => preferences.setLanguage('hi'),
+                          ),
+                        ),
+                        Expanded(
+                          child: ChoiceCard(
+                            title: 'English',
+                            isSelected: language == 'en',
+                            onTap: () => preferences.setLanguage('en'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              if (profile != null)
+                SwitchListTile(
+                  title: Text(
+                    l10n.profileMarketing,
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  subtitle: Text(
+                    l10n.profileMarketingBody,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  ),
+                  value: profile.marketingOptIn,
+                  onChanged: (bool value) => unawaited(
+                    _setMarketing(context, ref, profile.uid, isAllowed: value),
+                  ),
+                ),
+            ],
           ),
-          AppButton(
-            label: l10n.legalTerms,
-            kind: AppButtonKind.text,
-            onPressed: () => context.push<void>(AppRoutes.legal('terms')),
+          const SizedBox(height: AppSpacing.xl),
+          RowGroup(
+            title: l10n.accountSectionLegal,
+            children: <Widget>[
+              AppRow(
+                icon: Icons.support_agent,
+                label: l10n.helpTitle,
+                onTap: () => context.push<void>(AppRoutes.help),
+              ),
+              AppRow(
+                icon: Icons.lock_outline,
+                label: l10n.legalPrivacy,
+                onTap: () => context.push<void>(AppRoutes.legal('privacy')),
+              ),
+              AppRow(
+                icon: Icons.description_outlined,
+                label: l10n.legalTerms,
+                onTap: () => context.push<void>(AppRoutes.legal('terms')),
+              ),
+            ],
           ),
-          if (isSignedIn)
-            AppButton(
-              label: l10n.accountSignOut,
-              kind: AppButtonKind.text,
-              onPressed: () => unawaited(_signOut(context, ref)),
+          if (isSignedIn) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: AppRow(
+                icon: Icons.logout,
+                color: AppColors.error,
+                background: AppColors.errorSoft,
+                label: l10n.accountSignOut,
+                trailing: const SizedBox.shrink(),
+                onTap: () => unawaited(_signOut(context, ref)),
+              ),
             ),
-          const SizedBox(height: AppSpacing.md),
+          ],
+          const SizedBox(height: AppSpacing.lg),
           Text(
             l10n.accountVersion(appVersion),
             textAlign: TextAlign.center,
@@ -216,91 +266,77 @@ class AccountScreen extends ConsumerWidget {
   }
 }
 
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.icon,
-    required this.label,
-    required this.onTap,
+/// Who is signed in, on the panel of the mode.
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({
+    required this.session,
+    required this.isWorker,
+    required this.onSignIn,
   });
 
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      minTileHeight: 56,
-      leading: Icon(icon, color: AppColors.inkMuted),
-      title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.inkMuted),
-      onTap: onTap,
-    );
-  }
-}
-
-class _SessionCard extends StatelessWidget {
-  const _SessionCard({required this.session, required this.onSignIn});
-
   final Session session;
+  final bool isWorker;
   final VoidCallback onSignIn;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return switch (session) {
-      SessionLoading() => _card(context, l10n.loadingLabel, ''),
-      GuestSession() => AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              l10n.accountGuestTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.accountGuestBody,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.screen),
-            AppButton(label: l10n.accountSignIn, onPressed: onSignIn),
-          ],
-        ),
-      ),
-      SignedInSession(:final AuthUser user, :final profile) => _card(
-        context,
+    final (String name, String title, String body) = switch (session) {
+      SessionLoading() => ('', l10n.loadingLabel, ''),
+      GuestSession() => ('', l10n.accountGuestTitle, l10n.accountGuestBody),
+      SignedInSession(:final AuthUser user, :final profile) => (
+        profile?.displayName ?? '',
         profile?.displayName ?? '',
         IndianPhone.format(user.phone),
       ),
-      SessionProblem(:final AuthUser user, :final Object error) => _card(
-        context,
+      SessionProblem(:final AuthUser user, :final Object error) => (
+        '',
         IndianPhone.format(user.phone),
         failureMessage(l10n, error),
       ),
     };
-  }
-
-  Widget _card(BuildContext context, String title, String body) {
     final TextTheme text = Theme.of(context).textTheme;
-    return AppCard(
-      child: Row(
+    return BrandPanel(
+      isWorker: isWorker,
+      child: Column(
         children: <Widget>[
-          const IconBadge(icon: Icons.person_outline),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(title, style: text.titleMedium),
-                if (body.isNotEmpty)
-                  Text(
-                    body,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-                  ),
-              ],
-            ),
+          Row(
+            children: <Widget>[
+              AppAvatar(name: name, size: 56, isRound: true),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: text.titleLarge?.copyWith(
+                        color: AppColors.surface,
+                      ),
+                    ),
+                    if (body.isNotEmpty)
+                      Text(
+                        body,
+                        style: text.bodyMedium?.copyWith(
+                          color: isWorker
+                              ? AppColors.orangeSoft
+                              : AppColors.onNavyMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 40),
+            ],
           ),
+          if (session is GuestSession) ...<Widget>[
+            const SizedBox(height: AppSpacing.screen),
+            AppButton(
+              label: l10n.accountSignIn,
+              kind: AppButtonKind.secondary,
+              onPressed: onSignIn,
+            ),
+          ],
         ],
       ),
     );

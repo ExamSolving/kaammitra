@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -94,8 +95,13 @@ class WorkerProfileScreen extends ConsumerWidget {
 
   Widget _content(WorkerProfile profile) {
     final WorkerSection? next = nextRegistrationStep(profile);
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
         WorkerSummary(profile: profile),
         const SizedBox(height: AppSpacing.md),
@@ -165,7 +171,6 @@ class _StatusCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
     final WorkerReview review =
         ref.watch(ownReviewProvider).value ?? const WorkerReview();
     final String? answer = answerText(l10n, review);
@@ -176,31 +181,31 @@ class _StatusCard extends ConsumerWidget {
 
     final (
       IconData icon,
-      Color color,
+      NoticeTone tone,
       String title,
       String body,
     ) = switch (profile.verification) {
       Verification.draft => (
         Icons.edit_note,
-        AppColors.warningText,
+        NoticeTone.warning,
         l10n.workerDraftTitle,
         isComplete ? l10n.workerDraftReady : l10n.workerDraftBody,
       ),
       Verification.submitted => (
         Icons.hourglass_top,
-        AppColors.primary,
+        NoticeTone.info,
         l10n.workerSubmittedTitle,
         l10n.workerSubmittedBody,
       ),
       Verification.changesRequested => (
         Icons.error_outline,
-        AppColors.warningText,
+        NoticeTone.warning,
         l10n.workerChangesTitle,
         answer ?? l10n.workerChangesBody,
       ),
       Verification.approved => (
         Icons.verified_outlined,
-        AppColors.success,
+        NoticeTone.success,
         l10n.workerApprovedTitle,
         review.hasPendingChanges
             ? l10n.workerPending
@@ -211,34 +216,33 @@ class _StatusCard extends ConsumerWidget {
       ),
       Verification.rejected => (
         Icons.cancel_outlined,
-        AppColors.error,
+        NoticeTone.error,
         l10n.workerRejectedTitle,
         <String>[?answer, l10n.workerRejectedBody].join('\n'),
       ),
     };
 
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(icon, color: color),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(title, style: text.titleMedium)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(body, style: text.bodyLarge),
-          if (profile.canSubmit) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: isComplete ? l10n.workerSubmitTitle : l10n.workerContinue,
-              onPressed: onContinue,
-            ),
-          ],
-        ],
-      ),
+    final Widget state = NoticeBox(
+      icon: icon,
+      tone: tone,
+      title: title,
+      message: body,
     );
+    return !profile.canSubmit
+        ? state
+        : AppCard(
+            child: Column(
+              children: <Widget>[
+                state,
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: isComplete
+                      ? l10n.workerSubmitTitle
+                      : l10n.workerContinue,
+                  onPressed: onContinue,
+                ),
+              ],
+            ),
+          );
   }
 }

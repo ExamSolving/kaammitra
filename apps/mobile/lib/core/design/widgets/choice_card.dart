@@ -39,10 +39,10 @@ class ChoiceCard extends StatelessWidget {
       child: Material(
         color: isSelected ? accentSoft : colors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.card),
+          borderRadius: BorderRadius.circular(AppRadius.input),
           side: BorderSide(
             color: isSelected ? accent : AppColors.border,
-            width: isSelected ? 2 : 1,
+            width: isSelected ? 1.8 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -60,6 +60,7 @@ class ChoiceCard extends StatelessWidget {
                   if (icon != null) ...<Widget>[
                     IconBadge(
                       icon: icon!,
+                      size: 46,
                       color: accent,
                       background: isSelected ? colors.surface : accentSoft,
                     ),
@@ -70,7 +71,12 @@ class ChoiceCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(title, style: text.titleMedium),
+                        Text(
+                          title,
+                          style: text.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         if (body != null)
                           Text(
                             body!,
@@ -84,7 +90,7 @@ class ChoiceCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? accent : AppColors.borderStrong,
+                    color: isSelected ? accent : AppColors.inputBorder,
                   ),
                 ],
               ),

@@ -16,11 +16,8 @@ Future<bool> showConfirmDialog(
   final bool? confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      title: Text(title, style: Theme.of(context).textTheme.titleLarge),
-      content: SingleChildScrollView(
-        child: Text(body, style: Theme.of(context).textTheme.bodyLarge),
-      ),
+      title: Text(title),
+      content: SingleChildScrollView(child: Text(body)),
       actions: <Widget>[
         AppButton(
           label: AppLocalizations.of(context).actionBack,
@@ -50,11 +47,8 @@ Future<void> showInfoDialog(
 }) => showDialog<void>(
   context: context,
   builder: (BuildContext context) => AlertDialog(
-    backgroundColor: AppColors.surface,
-    title: Text(title, style: Theme.of(context).textTheme.titleLarge),
-    content: SingleChildScrollView(
-      child: Text(body, style: Theme.of(context).textTheme.bodyLarge),
-    ),
+    title: Text(title),
+    content: SingleChildScrollView(child: Text(body)),
     actions: <Widget>[
       AppButton(
         label: AppLocalizations.of(context).actionClose,
@@ -67,31 +61,32 @@ Future<void> showInfoDialog(
 );
 
 class SheetOption<T> {
-  const SheetOption({required this.value, required this.label, this.icon});
+  const SheetOption({
+    required this.value,
+    required this.label,
+    this.body,
+    this.icon,
+  });
 
   final T value;
   final String label;
+  final String? body;
   final IconData? icon;
 }
 
 /// Lets a person pick one item, such as a reason or a time. Returns null when
-/// it is closed without a choice.
+/// it is closed without a choice. [selected] is marked with a tick.
 Future<T?> showOptionSheet<T>(
   BuildContext context, {
   required String title,
   required List<SheetOption<T>> options,
+  T? selected,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.sheet),
-      ),
-    ),
     builder: (BuildContext context) => SafeArea(
       top: false,
       child: Column(
@@ -111,7 +106,10 @@ Future<T?> showOptionSheet<T>(
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.canvas,
+                  ),
+                  icon: const Icon(Icons.close, size: 20),
                   tooltip: AppLocalizations.of(context).actionClose,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -120,11 +118,14 @@ Future<T?> showOptionSheet<T>(
           ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.screen),
               child: Column(
                 children: <Widget>[
                   for (final SheetOption<T> option in options)
-                    _OptionRow<T>(option: option),
+                    _OptionRow<T>(
+                      option: option,
+                      isSelected: option.value == selected,
+                    ),
                 ],
               ),
             ),
@@ -136,36 +137,77 @@ Future<T?> showOptionSheet<T>(
 }
 
 class _OptionRow<T> extends StatelessWidget {
-  const _OptionRow({required this.option});
+  const _OptionRow({required this.option, required this.isSelected});
 
   final SheetOption<T> option;
+  final bool isSelected;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => Navigator.of(context).pop(option.value),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTouch),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screen,
-              vertical: AppSpacing.md,
+    final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final String? body = option.body;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: Material(
+          color: isSelected ? colors.primaryContainer : AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.input),
+            side: BorderSide(
+              color: isSelected ? colors.primary : AppColors.border,
+              width: isSelected ? 1.5 : 1,
             ),
-            child: Row(
-              children: <Widget>[
-                if (option.icon != null) ...<Widget>[
-                  Icon(option.icon, color: AppColors.inkMuted),
-                  const SizedBox(width: AppSpacing.md),
-                ],
-                Expanded(
-                  child: Text(
-                    option.label,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => Navigator.of(context).pop(option.value),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screen,
+                  vertical: AppSpacing.md,
                 ),
-              ],
+                child: Row(
+                  children: <Widget>[
+                    if (option.icon != null) ...<Widget>[
+                      Icon(option.icon, size: 22, color: colors.primary),
+                      const SizedBox(width: AppSpacing.md),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            option.label,
+                            style: text.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: isSelected ? colors.primary : null,
+                            ),
+                          ),
+                          if (body != null)
+                            Text(
+                              body,
+                              style: text.bodyMedium?.copyWith(
+                                color: AppColors.inkMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      isSelected ? Icons.check_circle : Icons.chevron_right,
+                      size: 22,
+                      color: isSelected
+                          ? colors.primary
+                          : AppColors.inputBorder,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
@@ -178,16 +220,5 @@ class _OptionRow<T> extends StatelessWidget {
 void showNotice(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.ink,
-        content: Text(
-          message,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.surface),
-        ),
-      ),
-    );
+    ..showSnackBar(SnackBar(content: Text(message)));
 }

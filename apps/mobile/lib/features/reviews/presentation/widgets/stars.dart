@@ -20,7 +20,7 @@ class Stars extends StatelessWidget {
       children: <Widget>[
         for (int star = 1; star <= _all; star++)
           Icon(
-            star <= count ? Icons.star : Icons.star_border,
+            star <= count ? Icons.star_rounded : Icons.star_border_rounded,
             size: size,
             color: AppColors.amber,
           ),
@@ -47,11 +47,11 @@ class StarPicker extends StatelessWidget {
           IconButton(
             tooltip: l10n.starsOf(star),
             isSelected: star == count,
-            iconSize: 36,
+            iconSize: 40,
             // Five of them fit on the smallest phones.
             padding: const EdgeInsets.all(AppSpacing.xs),
             icon: Icon(
-              star <= count ? Icons.star : Icons.star_border,
+              star <= count ? Icons.star_rounded : Icons.star_border_rounded,
               color: AppColors.amber,
             ),
             onPressed: () => onChanged(star),

@@ -68,8 +68,7 @@ void main() {
   }
 
   Future<void> openWorker(WidgetTester tester) async {
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     await tapText(tester, 'Ramesh Kumar');
   }
 
@@ -137,8 +136,7 @@ void main() {
       BlockedPerson(uid: 'ramesh', name: 'Ramesh Kumar'),
     ];
     await open(tester);
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     expect(find.text('Sunil Yadav'), findsOneWidget);
     expect(find.text('Ramesh Kumar'), findsNothing);
   });
@@ -161,6 +159,7 @@ void main() {
 
     await tapText(tester, 'Send question');
     expect(find.text('Choose one'), findsOneWidget);
+    await tapText(tester, 'Choose a topic');
     await tapText(tester, 'The app');
     await tester.enterText(find.byType(TextField), 'It closes by itself');
     await tapText(tester, 'Send question');

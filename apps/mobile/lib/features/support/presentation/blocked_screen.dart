@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/localization/former_user.dart';
@@ -39,16 +42,31 @@ class BlockedScreen extends ConsumerWidget {
             ),
             data: (List<BlockedPerson> people) => people.isEmpty
                 ? MessageView(icon: Icons.block, message: l10n.blockedNone)
-                : ListView(
-                    padding: const EdgeInsets.all(AppSpacing.screen),
+                : PageScroll(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screen,
+                      AppSpacing.xs,
+                      AppSpacing.screen,
+                      AppSpacing.xl,
+                    ),
                     children: <Widget>[
-                      Text(l10n.blockBody),
+                      NoticeBox(
+                        icon: Icons.info_outline,
+                        tone: NoticeTone.neutral,
+                        message: l10n.blockBody,
+                      ),
                       for (final BlockedPerson person in people)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.md),
                           child: AppCard(
                             child: Row(
                               children: <Widget>[
+                                AppAvatar(
+                                  name: nameOrFormer(l10n, person.name),
+                                  size: 42,
+                                  isRound: true,
+                                ),
+                                const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: Text(
                                     nameOrFormer(l10n, person.name),

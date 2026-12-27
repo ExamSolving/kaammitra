@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -64,7 +68,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
                   skipLoadingOnReload: true,
                   loading: () => const Padding(
                     padding: EdgeInsets.all(AppSpacing.screen),
-                    child: SkeletonGroup(child: Skeleton(height: 140)),
+                    child: SkeletonGroup(child: Skeleton(height: 180)),
                   ),
                   error: (Object error, StackTrace stack) => MessageView(
                     icon: Icons.cloud_off_outlined,
@@ -103,12 +107,30 @@ class WorkerDashboardScreen extends ConsumerWidget {
               : a.day.compareTo(b.day),
         );
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
+        _Overview(
+          profile: profile,
+          waiting: waiting.length,
+          current: current.length,
+        ),
+        const SizedBox(height: AppSpacing.md),
         const PushPermissionCard(),
         if (profile.isBlocked)
-          AppCard(onTap: onOpenProfile, child: Text(l10n.workerBlockedTitle))
+          AppCard(
+            onTap: onOpenProfile,
+            child: NoticeBox(
+              icon: Icons.pause_circle_outline,
+              tone: NoticeTone.error,
+              message: l10n.workerBlockedTitle,
+            ),
+          )
         else
           AvailabilityCard(profile: profile),
         const SizedBox(height: AppSpacing.xl),
@@ -123,12 +145,14 @@ class WorkerDashboardScreen extends ConsumerWidget {
           _Part(
             title: l10n.dashboardNew,
             empty: l10n.dashboardNewEmpty,
+            icon: Icons.mark_email_unread_outlined,
             items: waiting,
             onOpen: onOpenJob,
           ),
           _Part(
             title: l10n.dashboardUpcoming,
             empty: l10n.dashboardUpcomingEmpty,
+            icon: Icons.event_available_outlined,
             items: current,
             onOpen: onOpenJob,
           ),
@@ -140,47 +164,125 @@ class WorkerDashboardScreen extends ConsumerWidget {
   }
 }
 
+/// Who is working here, and the numbers of the day.
+class _Overview extends StatelessWidget {
+  const _Overview({
+    required this.profile,
+    required this.waiting,
+    required this.current,
+  });
+
+  final WorkerProfile profile;
+  final int waiting;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    final TextStyle? soft = text.labelMedium?.copyWith(
+      color: AppColors.orangeSoft,
+      fontWeight: FontWeight.w500,
+    );
+    Widget figure(String value, String label) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            value,
+            style: text.headlineMedium?.copyWith(
+              fontSize: 26,
+              height: 32 / 26,
+              color: AppColors.surface,
+            ),
+          ),
+          Text(label, style: soft),
+        ],
+      ),
+    );
+    return BrandPanel(
+      isWorker: true,
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              AppAvatar(
+                name: profile.displayName,
+                photoPath: profile.photoPath,
+                size: 52,
+                isRound: true,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  profile.displayName,
+                  style: text.titleLarge?.copyWith(color: AppColors.surface),
+                ),
+              ),
+              const SizedBox(width: 48),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.screen),
+          // The same is said by the titles and lists below.
+          ExcludeSemantics(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.md,
+              children: <Widget>[
+                figure('$waiting', l10n.enquiryStatusNew),
+                figure('$current', l10n.jobsOpen),
+                figure(
+                  profile.rating.count == 0
+                      ? '–'
+                      : profile.rating.average.toStringAsFixed(1),
+                  l10n.reviewsTitle,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Part extends StatelessWidget {
   const _Part({
     required this.title,
     required this.empty,
+    required this.icon,
     required this.items,
     required this.onOpen,
   });
 
   final String title;
   final String empty;
+  final IconData icon;
   final List<Enquiry> items;
   final ValueChanged<String> onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(title, style: text.titleLarge),
-          if (items.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(empty, style: text.bodyLarge),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SectionHeader(title, count: items.isEmpty ? null : items.length),
+        if (items.isEmpty)
+          NoticeBox(icon: icon, tone: NoticeTone.neutral, message: empty),
+        for (final (int index, Enquiry item) in items.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: index == 0 ? 0 : AppSpacing.md),
+            child: EnquirySlip(
+              key: ValueKey<String>(item.id),
+              enquiry: item,
+              isWorker: true,
+              onTap: () => onOpen(item.id),
             ),
-          for (final Enquiry item in items)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: EnquirySlip(
-                key: ValueKey<String>(item.id),
-                enquiry: item,
-                isWorker: true,
-                onTap: () => onOpen(item.id),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+          ),
+      ],
+    ),
+  );
 }
 
 /// At most one thing that would bring more work.
@@ -209,18 +311,34 @@ class _Tip extends ConsumerWidget {
     } else {
       return const SizedBox.shrink();
     }
+    final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
-      child: Column(
+      color: AppColors.orangeSoft,
+      borderColor: AppColors.orangeSoft,
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(l10n.tipTitle, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(message),
-          AppButton(
-            label: l10n.tipAction,
-            kind: AppButtonKind.text,
-            isExpanded: false,
-            onPressed: () => onImprove(section),
+          const IconBadge(
+            icon: Icons.tips_and_updates_outlined,
+            size: 46,
+            background: AppColors.surface,
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.tipTitle, style: text.titleMedium),
+                Text(message, style: text.bodyMedium),
+                const SizedBox(height: AppSpacing.sm),
+                AppButton(
+                  label: l10n.tipAction,
+                  kind: AppButtonKind.secondary,
+                  isExpanded: false,
+                  onPressed: () => onImprove(section),
+                ),
+              ],
+            ),
           ),
         ],
       ),

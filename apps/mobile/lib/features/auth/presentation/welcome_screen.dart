@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/person_name.dart';
@@ -90,93 +92,87 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
     return Scaffold(
       appBar: const BrandAppBar(),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.welcomeTitle, style: text.titleLarge),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              key: const ValueKey<String>('name'),
-              label: l10n.welcomeNameLabel,
-              controller: _name,
-              helper: l10n.welcomeNameHelper,
-              error: _showErrors && !_isNameValid
-                  ? l10n.welcomeNameError
-                  : null,
-              isEnabled: !_isBusy,
-              keyboardType: TextInputType.name,
-              autofillHints: const <String>[AutofillHints.name],
-              inputFormatters: <TextInputFormatter>[
-                LengthLimitingTextInputFormatter(60),
-              ],
-              onChanged: (_) {
-                if (_showErrors) {
-                  setState(() {});
-                }
-              },
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            AreaBar(onTap: widget.onChooseArea),
-            const SizedBox(height: AppSpacing.xl),
-            Text(l10n.welcomePrivacySummary, style: text.bodyLarge),
-            const SizedBox(height: AppSpacing.md),
-            NoticeLinks(onOpenNotice: widget.onOpenNotice),
-            const SizedBox(height: AppSpacing.md),
-            ConsentTile(
-              label: l10n.welcomeAdult,
-              isChecked: _isAdult,
-              onChanged: _isBusy
-                  ? null
-                  : (bool value) => setState(() => _isAdult = value),
-            ),
-            ConsentTile(
-              label: l10n.welcomeAgree,
-              isChecked: _agrees,
-              onChanged: _isBusy
-                  ? null
-                  : (bool value) => setState(() => _agrees = value),
-            ),
-            if (_showErrors && !(_isAdult && _agrees))
-              _ErrorText(l10n.welcomeConsentError),
-            if (failure != null) _ErrorText(failureMessage(l10n, failure)),
-            const SizedBox(height: AppSpacing.lg),
-            AppButton(
-              label: l10n.actionContinue,
-              isLoading: _isBusy,
-              onPressed: () => unawaited(_submit()),
-            ),
-            AppButton(
-              label: l10n.accountSignOut,
-              kind: AppButtonKind.text,
-              onPressed: _isBusy
-                  ? null
-                  : () => unawaited(ref.read(signOutProvider)()),
-            ),
-          ],
+      body: PageBody(
+        bottom: AppButton(
+          label: l10n.actionContinue,
+          isLoading: _isBusy,
+          onPressed: () => unawaited(_submit()),
         ),
-      ),
-    );
-  }
-}
-
-class _ErrorText extends StatelessWidget {
-  const _ErrorText(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.sm),
-        child: Text(
-          message,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.sm,
+            AppSpacing.screen,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(l10n.welcomeTitle, style: text.headlineMedium),
+              const SizedBox(height: AppSpacing.screen),
+              FormSection(
+                children: <Widget>[
+                  AppTextField(
+                    key: const ValueKey<String>('name'),
+                    label: l10n.welcomeNameLabel,
+                    controller: _name,
+                    helper: l10n.welcomeNameHelper,
+                    error: _showErrors && !_isNameValid
+                        ? l10n.welcomeNameError
+                        : null,
+                    isEnabled: !_isBusy,
+                    keyboardType: TextInputType.name,
+                    autofillHints: const <String>[AutofillHints.name],
+                    inputFormatters: <TextInputFormatter>[
+                      LengthLimitingTextInputFormatter(60),
+                    ],
+                    onChanged: (_) {
+                      if (_showErrors) {
+                        setState(() {});
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AreaBar(onTap: widget.onChooseArea),
+                ],
+              ),
+              NoticeBox(
+                icon: Icons.lock_outline,
+                message: l10n.welcomePrivacySummary,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              NoticeLinks(onOpenNotice: widget.onOpenNotice),
+              const SizedBox(height: AppSpacing.md),
+              FormSection(
+                children: <Widget>[
+                  ConsentTile(
+                    label: l10n.welcomeAdult,
+                    isChecked: _isAdult,
+                    onChanged: _isBusy
+                        ? null
+                        : (bool value) => setState(() => _isAdult = value),
+                  ),
+                  ConsentTile(
+                    label: l10n.welcomeAgree,
+                    isChecked: _agrees,
+                    onChanged: _isBusy
+                        ? null
+                        : (bool value) => setState(() => _agrees = value),
+                  ),
+                  if (_showErrors && !(_isAdult && _agrees))
+                    FieldError(l10n.welcomeConsentError),
+                ],
+              ),
+              if (failure != null) FieldError(failureMessage(l10n, failure)),
+              AppButton(
+                label: l10n.accountSignOut,
+                kind: AppButtonKind.text,
+                onPressed: _isBusy
+                    ? null
+                    : () => unawaited(ref.read(signOutProvider)()),
+              ),
+            ],
+          ),
         ),
       ),
     );

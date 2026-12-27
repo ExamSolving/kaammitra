@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -59,7 +60,7 @@ class JobListScreen extends ConsumerWidget {
                   skipLoadingOnReload: true,
                   loading: () => const Padding(
                     padding: EdgeInsets.all(AppSpacing.screen),
-                    child: SkeletonGroup(child: Skeleton(height: 140)),
+                    child: SkeletonGroup(child: Skeleton(height: 170)),
                   ),
                   error: (Object error, StackTrace stack) => MessageView(
                     icon: Icons.cloud_off_outlined,
@@ -87,8 +88,13 @@ class JobListScreen extends ConsumerWidget {
     bool isOpen(Enquiry item) =>
         item.statusAt(now) == EnquiryStatus.pending || item.isActiveJob;
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
         for (final (String title, List<Enquiry> part)
             in <(String, List<Enquiry>)>[
@@ -99,10 +105,7 @@ class JobListScreen extends ConsumerWidget {
               ),
             ])
           if (part.isNotEmpty) ...<Widget>[
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-            ),
+            SectionHeader(title, count: part.length),
             for (final Enquiry item in part)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),

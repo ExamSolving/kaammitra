@@ -68,8 +68,7 @@ void main() {
   );
 
   Future<void> openForm(WidgetTester tester) async {
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     await tapText(tester, 'Ramesh Kumar');
     await tester.tap(find.text('Send enquiry'));
     await tester.pumpAndSettle();
@@ -107,6 +106,7 @@ void main() {
     expect(find.textContaining('can answer until'), findsOneWidget);
 
     // The form is not open any more in the first tab.
+    await tapBack(tester);
     await tapText(tester, 'Home');
     expect(find.text('Is everything correct?'), findsNothing);
   });
@@ -170,7 +170,7 @@ void main() {
     await tester.tap(find.text('Accept work').last);
     await tester.pumpAndSettle();
     expect(find.text('Accepted'), findsOneWidget);
-    expect(find.text('House 12'), findsOneWidget);
+    expect(find.textContaining('House 12'), findsOneWidget);
     await tapText(tester, 'Call');
     await tapText(tester, 'Show the way');
     expect(links.opened, <String>['call +919800000001', 'directions 26.9']);

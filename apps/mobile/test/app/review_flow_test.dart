@@ -185,8 +185,7 @@ void main() {
       testReview(id: 'r2', stars: 2, comment: 'Came too late'),
     ];
     await open(tester, isGuest: true);
-    await tester.tap(find.text('Plumber').first);
-    await tester.pumpAndSettle();
+    await tapService(tester, 'Plumber');
     await tapText(tester, 'Ramesh Kumar');
     await tester.scrollUntilVisible(
       find.text('All reviews'),

@@ -148,7 +148,6 @@ void main() {
     await open(tester);
     expect(devices.tokens, <String, String>{'u1': 'address-1'});
     await tapText(tester, 'Profile');
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
     await tapText(tester, 'Sign out');
     await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();

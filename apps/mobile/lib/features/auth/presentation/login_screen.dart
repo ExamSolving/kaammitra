@@ -8,6 +8,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/login_controller.dart';
@@ -87,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       },
       child: Scaffold(
         appBar: BrandAppBar(onBack: _back),
-        body: ListView(
+        body: PageScroll(
           padding: const EdgeInsets.all(AppSpacing.xl),
           children: request == null
               ? _phoneStep(l10n, state, error)
@@ -103,7 +104,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     String? error,
   ) {
     return <Widget>[
-      _Heading(title: l10n.loginPhoneTitle, body: l10n.loginPhoneBody),
+      _Heading(
+        icon: Icons.phone_iphone,
+        title: l10n.loginPhoneTitle,
+        body: l10n.loginPhoneBody,
+      ),
       AppTextField(
         key: const ValueKey<String>('phone'),
         label: l10n.loginPhoneLabel,
@@ -136,12 +141,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   ) {
     return <Widget>[
       _Heading(
+        icon: Icons.sms_outlined,
         title: l10n.loginCodeTitle,
         body: l10n.loginCodeBody(IndianPhone.format(request.phone)),
       ),
       AppTextField(
         key: const ValueKey<String>('code'),
         label: l10n.loginCodeLabel,
+        isCode: true,
         controller: _code,
         error: error,
         isEnabled: !state.isBusy,
@@ -184,8 +191,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading({required this.title, required this.body});
+  const _Heading({required this.icon, required this.title, required this.body});
 
+  final IconData icon;
   final String title;
   final String body;
 
@@ -197,7 +205,9 @@ class _Heading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(title, style: text.titleLarge),
+          IconBadge(icon: icon, size: 60),
+          const SizedBox(height: AppSpacing.lg),
+          Text(title, style: text.headlineMedium),
           const SizedBox(height: AppSpacing.xs),
           Text(
             body,

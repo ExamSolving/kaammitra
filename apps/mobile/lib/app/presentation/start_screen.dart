@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,11 +35,11 @@ class _StartScreenState extends ConsumerState<StartScreen> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: SafeArea(
-          child: ListView(
+          child: PageScroll(
             padding: const EdgeInsets.all(AppSpacing.screen),
             children: <Widget>[
               const SizedBox(height: AppSpacing.md),
-              const Center(child: BrandLogo()),
+              const Center(child: BrandLogo(width: 210)),
               const SizedBox(height: AppSpacing.xl),
               Text(l10n.startLanguageTitle, style: text.titleMedium),
               const SizedBox(height: AppSpacing.sm),
@@ -85,8 +86,7 @@ class _StartScreenState extends ConsumerState<StartScreen> {
             ],
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.all(AppSpacing.screen),
+        bottomNavigationBar: BottomBar(
           child: AppButton(
             label: l10n.actionContinue,
             onPressed: () => controller.completeStart(_mode),

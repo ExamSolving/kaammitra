@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
@@ -9,6 +8,8 @@ import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/utils/contact_details.dart';
@@ -160,65 +161,95 @@ class _FormState extends ConsumerState<_Form> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final Object? failure = _failure;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(l10n.reviewAsk, style: text.titleLarge),
-          StarPicker(
-            count: _stars,
-            onChanged: (int stars) => setState(() {
-              _stars = stars;
-              // Labels that do not fit the new rating disappear.
-              _tags.retainAll(ReviewTag.forStars(stars));
-            }),
-          ),
-          Center(
-            child: Semantics(
-              liveRegion: true,
-              child: Text(starsText(l10n, _stars), style: text.titleMedium),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: <Widget>[
-              for (final ReviewTag tag in ReviewTag.forStars(_stars))
-                FilterChip(
-                  label: Text(tagText(l10n, tag)),
-                  selected: _tags.contains(tag),
-                  onSelected: (bool isOn) =>
-                      setState(() => isOn ? _tags.add(tag) : _tags.remove(tag)),
+    return PageBody(
+      bottom: AppButton(
+        label: l10n.reviewSend,
+        isLoading: _isBusy,
+        onPressed: () => unawaited(_send()),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            FormSection(
+              children: <Widget>[
+                Center(
+                  child: Text(
+                    l10n.reviewAsk,
+                    style: text.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          AppTextField(
-            label: l10n.reviewComment,
-            helper: l10n.reviewCommentHelper,
-            controller: _comment,
-            maxLines: 4,
-            maxLength: ReviewRules.maxComment,
-            error: _commentError,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            widget.isChange ? l10n.reviewLastChange : l10n.reviewPublic,
-            style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-          ),
-          if (failure != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: FieldError(reviewFailureMessage(l10n, failure)),
+                const SizedBox(height: AppSpacing.sm),
+                StarPicker(
+                  count: _stars,
+                  onChanged: (int stars) => setState(() {
+                    _stars = stars;
+                    // Labels that do not fit the new rating disappear.
+                    _tags.retainAll(ReviewTag.forStars(stars));
+                  }),
+                ),
+                Center(
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      starsText(l10n, _stars),
+                      style: text.titleMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: <Widget>[
+                      for (final ReviewTag tag in ReviewTag.forStars(_stars))
+                        FilterChip(
+                          label: Text(tagText(l10n, tag)),
+                          selected: _tags.contains(tag),
+                          onSelected: (bool isOn) => setState(
+                            () => isOn ? _tags.add(tag) : _tags.remove(tag),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: l10n.reviewSend,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_send()),
-          ),
-        ],
+            FormSection(
+              children: <Widget>[
+                AppTextField(
+                  label: l10n.reviewComment,
+                  helper: l10n.reviewCommentHelper,
+                  controller: _comment,
+                  maxLines: 4,
+                  maxLength: ReviewRules.maxComment,
+                  error: _commentError,
+                ),
+              ],
+            ),
+            NoticeBox(
+              icon: Icons.public,
+              tone: NoticeTone.neutral,
+              message: widget.isChange
+                  ? l10n.reviewLastChange
+                  : l10n.reviewPublic,
+            ),
+            if (failure != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: FieldError(reviewFailureMessage(l10n, failure)),
+              ),
+          ],
+        ),
       ),
     );
   }

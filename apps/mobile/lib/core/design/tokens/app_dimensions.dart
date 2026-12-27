@@ -9,10 +9,11 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
-  static const double input = 12;
+  static const double small = 10;
+  static const double input = 14;
   static const double button = 14;
-  static const double card = 16;
-  static const double sheet = 20;
+  static const double card = 18;
+  static const double sheet = 26;
 }
 
 abstract final class AppDurations {
@@ -23,5 +24,5 @@ abstract final class AppDurations {
 
 abstract final class AppSizes {
   static const double minTouch = 48;
-  static const double button = 54;
+  static const double button = 52;
 }

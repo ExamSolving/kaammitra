@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -98,45 +99,142 @@ class _AvailabilityCardState extends ConsumerState<AvailabilityCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(l10n.workerAvailability, style: text.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           if (profile.isPaused)
-            Text(
-              l10n.workerPaused,
-              style: text.bodyLarge?.copyWith(color: AppColors.warningText),
+            NoticeBox(
+              icon: Icons.visibility_off_outlined,
+              tone: NoticeTone.warning,
+              message: l10n.workerPaused,
             )
           else ...<Widget>[
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: <Widget>[
-                for (final Availability value in Availability.values)
-                  ChoiceChip(
-                    label: Text(switch (value) {
-                      Availability.available => l10n.workerAvailable,
-                      Availability.busy => l10n.workerBusy,
-                      Availability.off => l10n.workerOff,
-                    }),
-                    selected: value == profile.availability,
-                    onSelected: _isBusy
-                        ? null
-                        : (bool _) => unawaited(_set(value)),
-                  ),
-              ],
+            _Choices(
+              value: profile.availability,
+              onChanged: _isBusy
+                  ? null
+                  : (Availability value) => unawaited(_set(value)),
             ),
             if (profile.availability == Availability.off && from != null)
-              Text(
-                l10n.workerOffUntilDate(
-                  MaterialLocalizations.of(context).formatMediumDate(from),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text(
+                  l10n.workerOffUntilDate(
+                    MaterialLocalizations.of(context).formatMediumDate(from),
+                  ),
+                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
                 ),
-                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
               ),
           ],
+          const SizedBox(height: AppSpacing.xs),
           AppButton(
             label: profile.isPaused ? l10n.workerResume : l10n.workerPause,
+            icon: profile.isPaused
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
             kind: AppButtonKind.text,
             isLoading: _isBusy,
             onPressed: () => unawaited(_togglePause()),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The three states side by side, each in its own colour when it is on.
+class _Choices extends StatelessWidget {
+  const _Choices({required this.value, required this.onChanged});
+
+  final Availability value;
+  final ValueChanged<Availability>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          for (final Availability item in Availability.values)
+            Expanded(
+              child: switch (item) {
+                Availability.available => _choice(
+                  context,
+                  item,
+                  l10n.workerAvailable,
+                  Icons.check_circle,
+                  AppColors.success,
+                  AppColors.successSoft,
+                ),
+                Availability.busy => _choice(
+                  context,
+                  item,
+                  l10n.workerBusy,
+                  Icons.timelapse,
+                  AppColors.warningText,
+                  AppColors.warningSoft,
+                ),
+                Availability.off => _choice(
+                  context,
+                  item,
+                  l10n.workerOff,
+                  Icons.event_busy_outlined,
+                  AppColors.error,
+                  AppColors.errorSoft,
+                ),
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _choice(
+    BuildContext context,
+    Availability item,
+    String label,
+    IconData icon,
+    Color color,
+    Color background,
+  ) {
+    final bool isOn = item == value;
+    return Semantics(
+      button: true,
+      selected: isOn,
+      child: Material(
+        color: isOn ? background : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          side: BorderSide(
+            color: isOn ? color : AppColors.border,
+            width: isOn ? 1.8 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onChanged == null ? null : () => onChanged?.call(item),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Icon(
+                  icon,
+                  size: 22,
+                  color: isOn ? color : AppColors.borderStrong,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: isOn ? color : AppColors.ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

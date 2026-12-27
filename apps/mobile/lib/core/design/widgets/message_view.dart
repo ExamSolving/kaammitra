@@ -1,3 +1,4 @@
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,20 +29,32 @@ class MessageView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              // Two soft rings around the symbol.
               Container(
-                width: 104,
-                height: 104,
+                width: 128,
+                height: 128,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: colors.primaryContainer,
+                  color: colors.primaryContainer.withValues(alpha: 0.55),
                 ),
-                child: Icon(icon, size: 44, color: colors.primary),
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.primaryContainer,
+                  ),
+                  child: Icon(icon, size: 38, color: colors.primary),
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(color: AppColors.inkMuted),
               ),
               if (actionLabel != null && onAction != null) ...<Widget>[
                 const SizedBox(height: AppSpacing.xl),

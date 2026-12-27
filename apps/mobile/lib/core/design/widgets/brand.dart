@@ -21,7 +21,8 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Top bar with the logo mark. Without a [title] it shows the brand name.
+/// Top bar of a page. Without a [title] it shows the brand; main tabs have a
+/// large title, and pages below them a back arrow.
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   const BrandAppBar({this.title, this.actions, this.onBack, super.key});
 
@@ -39,37 +40,63 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final String? title = this.title;
+    final TextTheme text = Theme.of(context).textTheme;
     return AppBar(
       toolbarHeight: _height,
       automaticallyImplyLeading: false,
-      leading: onBack == null ? null : BackButton(onPressed: onBack),
-      titleSpacing: onBack == null ? AppSpacing.screen : 0,
-      backgroundColor: AppColors.surface,
-      surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
-      shape: const Border(bottom: BorderSide(color: AppColors.border)),
-      title: Row(
-        children: <Widget>[
-          Image.asset(
-            'assets/brand/mark.png',
-            height: 36,
-            excludeFromSemantics: true,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Flexible(
-            child: title == null
-                ? Image.asset(
-                    'assets/brand/wordmark.png',
-                    height: 24,
-                    semanticLabel: AppLocalizations.of(context).appName,
-                  )
-                : Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-        ],
-      ),
-      actions: actions,
+      leadingWidth: 60,
+      leading: onBack == null
+          ? null
+          : Center(
+              child: BackButton(
+                onPressed: onBack,
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  side: const BorderSide(color: AppColors.border),
+                  minimumSize: const Size.square(42),
+                ),
+              ),
+            ),
+      titleSpacing: onBack == null ? AppSpacing.screen : AppSpacing.xs,
+      title: title == null
+          ? const BrandMark()
+          : Text(
+              title,
+              style: onBack == null
+                  ? text.titleLarge?.copyWith(fontSize: 24, height: 32 / 24)
+                  : text.titleMedium?.copyWith(fontSize: 18),
+            ),
+      actions: <Widget>[
+        ...?actions,
+        if (actions != null) const SizedBox(width: AppSpacing.sm),
+      ],
     );
   }
+}
+
+/// Logo mark and name in one line.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Image.asset(
+        'assets/brand/mark.png',
+        height: 34,
+        excludeFromSemantics: true,
+      ),
+      const SizedBox(width: AppSpacing.sm),
+      Flexible(
+        child: Image.asset(
+          'assets/brand/wordmark.png',
+          height: 22,
+          semanticLabel: AppLocalizations.of(context).appName,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Small rounded label, for example "Worker mode" in the top bar.
@@ -83,7 +110,10 @@ class ModePill extends StatelessWidget {
     final ColorScheme colors = Theme.of(context).colorScheme;
     return Center(
       child: Container(
-        margin: const EdgeInsets.only(right: AppSpacing.screen),
+        margin: const EdgeInsets.only(
+          left: AppSpacing.xs,
+          right: AppSpacing.sm,
+        ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.xs,
@@ -103,78 +133,130 @@ class ModePill extends StatelessWidget {
   }
 }
 
-/// Navy panel with the orange curve from the logo. At most one on a screen.
+/// Panel in the colours of the mode, with the curve from the logo. At most one
+/// on a screen.
 class BrandHero extends StatelessWidget {
-  const BrandHero({required this.title, required this.body, super.key});
+  const BrandHero({
+    required this.title,
+    required this.body,
+    this.child,
+    super.key,
+  });
 
   final String title;
   final String body;
 
+  /// Something to do, below the words.
+  final Widget? child;
+
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
-    return Container(
-      width: double.infinity,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: AppEffects.brand,
-        borderRadius: BorderRadius.circular(AppRadius.sheet),
-        boxShadow: AppEffects.card,
-      ),
-      child: CustomPaint(
-        painter: const _SwooshPainter(),
-        child: Padding(
-          // The space on the right keeps text away from the curve.
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.lg,
-            AppSpacing.lg + 56,
-            AppSpacing.xl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: text.titleLarge?.copyWith(color: AppColors.surface),
+    final Widget? child = this.child;
+    return BrandPanel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            // The space on the right keeps text away from the curve.
+            padding: const EdgeInsets.only(right: 48),
+            child: Text(
+              title,
+              style: text.headlineMedium?.copyWith(
+                fontSize: 24,
+                height: 32 / 24,
+                color: AppColors.surface,
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                body,
-                style: text.bodyMedium?.copyWith(color: AppColors.onNavyMuted),
-              ),
-            ],
+            ),
           ),
-        ),
+          const SizedBox(height: AppSpacing.xs),
+          Padding(
+            padding: const EdgeInsets.only(right: 72),
+            child: Text(
+              body,
+              style: text.bodyMedium?.copyWith(color: AppColors.onNavyMuted),
+            ),
+          ),
+          if (child != null) ...<Widget>[
+            const SizedBox(height: AppSpacing.screen),
+            child,
+          ],
+        ],
       ),
     );
   }
 }
 
+/// The coloured surface behind [BrandHero] and other leading parts.
+class BrandPanel extends StatelessWidget {
+  const BrandPanel({
+    required this.child,
+    this.isWorker = false,
+    this.padding = const EdgeInsets.all(AppSpacing.lg),
+    super.key,
+  });
+
+  final Widget child;
+  final bool isWorker;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      gradient: isWorker ? AppEffects.worker : AppEffects.brand,
+      borderRadius: BorderRadius.circular(AppRadius.sheet),
+      boxShadow: AppEffects.raised,
+    ),
+    child: CustomPaint(
+      painter: _SwooshPainter(isWorker: isWorker),
+      child: Material(
+        type: MaterialType.transparency,
+        child: Padding(padding: padding, child: child),
+      ),
+    ),
+  );
+}
+
+/// The curve of the logo in the corner, and two quiet rings.
 class _SwooshPainter extends CustomPainter {
-  const _SwooshPainter();
+  const _SwooshPainter({required this.isWorker});
+
+  final bool isWorker;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
-    final double h = size.height;
+    final Paint ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 18
+      ..color = AppColors.surface.withValues(alpha: 0.05);
+    canvas
+      ..drawCircle(Offset(w - 30, 16), 74, ring)
+      ..drawCircle(Offset(w - 30, 16), 122, ring);
+
+    // Fixed measures, so the curve keeps its form on high panels.
     final Path path = Path()
-      ..moveTo(w * 0.5, h)
-      ..quadraticBezierTo(w * 0.9, h * 0.82, w, h * 0.22)
-      ..lineTo(w, h * 0.36)
-      ..quadraticBezierTo(w * 0.92, h * 0.94, w * 0.5, h)
+      ..moveTo(w - 108, 0)
+      ..quadraticBezierTo(w - 38, 24, w, 92)
+      ..lineTo(w, 74)
+      ..quadraticBezierTo(w - 26, 18, w - 78, 0)
       ..close();
     canvas.drawPath(
       path,
       Paint()
-        ..shader = const LinearGradient(
-          colors: <Color>[AppColors.orange, AppColors.amber],
-        ).createShader(Offset.zero & size),
+        ..shader = LinearGradient(
+          colors: isWorker
+              ? const <Color>[AppColors.amber, AppColors.amber]
+              : const <Color>[AppColors.orange, AppColors.amber],
+        ).createShader(Rect.fromLTWH(w - 108, 0, 108, 92)),
     );
   }
 
   @override
-  bool shouldRepaint(_SwooshPainter oldDelegate) => false;
+  bool shouldRepaint(_SwooshPainter oldDelegate) =>
+      oldDelegate.isWorker != isWorker;
 }
 
 /// Icon on a soft tinted square, used in cards and tiles.
@@ -200,7 +282,7 @@ class IconBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: background ?? colors.primaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Icon(icon, size: size / 2, color: color ?? colors.primary),
     );

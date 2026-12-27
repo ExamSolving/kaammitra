@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/utils/money.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
@@ -36,7 +36,6 @@ Future<T?> _show<T>(BuildContext context, Widget sheet) =>
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: AppColors.surface,
       builder: (BuildContext context) => sheet,
     );
 
@@ -218,7 +217,11 @@ class _TimeSheetState extends State<_TimeSheet> {
               setState(() => _time = (day: day, slot: slot)),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(l10n.jobNewTimeNote),
+        NoticeBox(
+          icon: Icons.info_outline,
+          tone: NoticeTone.neutral,
+          message: l10n.jobNewTimeNote,
+        ),
       ],
     );
   }

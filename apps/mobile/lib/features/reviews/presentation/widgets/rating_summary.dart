@@ -23,11 +23,17 @@ class RatingSummary extends StatelessWidget {
             children: <Widget>[
               Text(
                 totals.average.toStringAsFixed(1),
-                style: text.headlineMedium,
+                style: text.headlineMedium?.copyWith(
+                  fontSize: 38,
+                  height: 44 / 38,
+                ),
               ),
               Stars(count: totals.average.round(), size: 16),
               const SizedBox(height: AppSpacing.xs),
-              Text(l10n.reviewCount(totals.count), style: text.bodyMedium),
+              Text(
+                l10n.reviewCount(totals.count),
+                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              ),
             ],
           ),
           const SizedBox(width: AppSpacing.xl),
@@ -65,16 +71,16 @@ class _Bar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           SizedBox(width: 14, child: Text('$stars', style: style)),
-          const Icon(Icons.star, size: 14, color: AppColors.amber),
+          const Icon(Icons.star_rounded, size: 14, color: AppColors.amber),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.input),
               child: LinearProgressIndicator(
                 value: all == 0 ? 0 : count / all,
-                minHeight: 8,
+                minHeight: 7,
                 color: AppColors.amber,
-                backgroundColor: AppColors.canvas,
+                backgroundColor: AppColors.border,
               ),
             ),
           ),

@@ -42,17 +42,24 @@ class AppButton extends StatelessWidget {
       textStyle: Theme.of(
         context,
       ).textTheme.labelLarge?.copyWith(fontSize: 16, height: 24 / 16),
-      backgroundColor: isFilled ? accent : Colors.transparent,
+      backgroundColor: isFilled
+          ? accent
+          : kind == AppButtonKind.secondary
+          ? AppColors.surface
+          : Colors.transparent,
       foregroundColor: foreground,
       // While loading the button keeps its normal colours.
       disabledBackgroundColor: isFilled
           ? (isLoading ? accent : AppColors.border)
           : Colors.transparent,
       disabledForegroundColor: isLoading ? foreground : AppColors.inkMuted,
-      minimumSize: Size(isExpanded ? double.infinity : 64, AppSizes.button),
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+      minimumSize: Size(
+        isExpanded ? double.infinity : 48,
+        kind == AppButtonKind.text ? AppSizes.minTouch : AppSizes.button,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: kind == AppButtonKind.text ? AppSpacing.md : AppSpacing.lg,
+        vertical: AppSpacing.sm,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.button),
@@ -60,7 +67,8 @@ class AppButton extends StatelessWidget {
             ? BorderSide(
                 color: onPressed == null && !isLoading
                     ? AppColors.border
-                    : accent,
+                    : accent.withValues(alpha: 0.45),
+                width: 1.2,
               )
             : BorderSide.none,
       ),

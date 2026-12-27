@@ -21,9 +21,9 @@ abstract final class AppColors {
   static const Color amber = Color(0xFFFEA601);
   static const Color ink = Color(0xFF0B1B3F);
   static const Color inkMuted = Color(0xFF52607A);
-  static const Color canvas = Color(0xFFF6F8FC);
+  static const Color canvas = Color(0xFFF5F7FB);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFD9E0EA);
+  static const Color border = Color(0xFFE4E9F1);
   static const Color borderStrong = Color(0xFF7C8AA3);
   static const Color success = Color(0xFF1B7F4B);
   static const Color successSoft = Color(0xFFEFF9F3);
@@ -31,6 +31,15 @@ abstract final class AppColors {
   static const Color errorSoft = Color(0xFFFDEDF0);
   static const Color warningText = Color(0xFF8A5200);
   static const Color warningSoft = Color(0xFFFFF4DE);
+
+  /// Outline of fields and dropdowns.
+  static const Color inputBorder = Color(0xFFB9C3D3);
+
+  /// Two quiet colours that tell the services apart.
+  static const Color teal = Color(0xFF0B6E75);
+  static const Color tealSoft = Color(0xFFE6F5F5);
+  static const Color violet = Color(0xFF5B3FB5);
+  static const Color violetSoft = Color(0xFFF0ECFB);
 
   static const Map<String, Color> all = <String, Color>{
     'primary': primary,
@@ -53,5 +62,10 @@ abstract final class AppColors {
     'errorSoft': errorSoft,
     'warningText': warningText,
     'warningSoft': warningSoft,
+    'inputBorder': inputBorder,
+    'teal': teal,
+    'tealSoft': tealSoft,
+    'violet': violet,
+    'violetSoft': violetSoft,
   };
 }

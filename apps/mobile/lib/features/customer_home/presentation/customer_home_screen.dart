@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/search_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/utils/text_search.dart';
@@ -63,7 +64,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
     final AsyncValue<List<ServiceCategory>> services = ref.watch(
       activeServicesProvider,
     );
@@ -77,22 +77,30 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         child: SingleChildScrollView(
           // Pulling down also works when everything fits on the screen.
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(AppSpacing.screen),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            0,
+            AppSpacing.screen,
+            AppSpacing.xl,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AreaBar(onTap: widget.onChooseArea),
-              const SizedBox(height: AppSpacing.screen),
-              BrandHero(title: l10n.homeHeroTitle, body: l10n.tagline),
-              const SizedBox(height: AppSpacing.xl),
-              Text(l10n.homeServicesTitle, style: text.titleLarge),
-              const SizedBox(height: AppSpacing.md),
-              AppTextField(
-                label: l10n.serviceSearchLabel,
-                hint: l10n.serviceSearchHint,
-                onChanged: (String value) => setState(() => _query = value),
+              AreaLine(onTap: widget.onChooseArea),
+              const SizedBox(height: AppSpacing.sm),
+              BrandHero(
+                title: l10n.homeHeroTitle,
+                body: l10n.tagline,
+                child: SearchField(
+                  label: l10n.serviceSearchLabel,
+                  hint: l10n.serviceSearchHint,
+                  onChanged: (String value) => setState(() => _query = value),
+                ),
               ),
-              const SizedBox(height: AppSpacing.screen),
+              // What is going on comes before everything new.
+              ActiveJob(onOpen: widget.onOpenJob),
+              const SizedBox(height: AppSpacing.xl),
+              SectionHeader(l10n.homeServicesTitle),
               services.when(
                 skipLoadingOnReload: true,
                 loading: () => const SkeletonGroup(
@@ -114,13 +122,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                 ),
                 data: (List<ServiceCategory> items) => _services(l10n, items),
               ),
-              ActiveJob(onOpen: widget.onOpenJob),
               _Nearby(onOpenWorker: widget.onOpenWorker),
               const SizedBox(height: AppSpacing.xl),
-              Text(l10n.homeHowTitle, style: text.titleLarge),
-              const SizedBox(height: AppSpacing.md),
+              SectionHeader(l10n.homeHowTitle),
               const _HowItWorks(),
-              const SizedBox(height: AppSpacing.xl),
             ],
           ),
         ),
@@ -143,11 +148,13 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     if (found.isEmpty) {
       return MessageView(icon: Icons.search_off, message: l10n.serviceNotFound);
     }
+    final int columns = _TileGrid.columnsOf(context);
     return _TileGrid(
       tiles: <Widget>[
-        for (final ServiceCategory service in found)
+        for (final (int index, ServiceCategory service) in found.indexed)
           ServiceTile(
             service: service,
+            isWide: columns == 1 || (index == found.length - 1 && index.isEven),
             onTap: () => widget.onOpenService(service.id),
           ),
       ],
@@ -180,12 +187,10 @@ class _Nearby extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const SizedBox(height: AppSpacing.xl),
-        Text(
-          AppLocalizations.of(context).findNearby,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        for (final ListedWorker worker in workers) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
+        SectionHeader(AppLocalizations.of(context).findNearby),
+        for (final (int index, ListedWorker worker)
+            in workers.indexed) ...<Widget>[
+          if (index > 0) const SizedBox(height: AppSpacing.md),
           WorkerCard(worker: worker, onTap: () => onOpenWorker(worker.id)),
         ],
       ],
@@ -193,7 +198,7 @@ class _Nearby extends ConsumerWidget {
   }
 }
 
-const double _tileHeight = 124;
+const double _tileHeight = ServiceTile.minHeight;
 
 /// Rows of equal height. A last row with two or more tiles fills the width.
 class _TileGrid extends StatelessWidget {
@@ -201,16 +206,13 @@ class _TileGrid extends StatelessWidget {
 
   final List<Widget> tiles;
 
+  /// Very large text gets one card per row, so words are not broken.
+  static int columnsOf(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) > 1.7 ? 1 : 2;
+
   @override
   Widget build(BuildContext context) {
-    // Larger text gets fewer, wider tiles, so words are not broken.
-    final double textScale = MediaQuery.textScalerOf(context).scale(1);
-    final int columns = switch (textScale) {
-      > 1.7 => 1,
-      > 1.25 => 2,
-      _ => 3,
-    };
-
+    final int columns = columnsOf(context);
     return Column(
       children: <Widget>[
         for (int start = 0; start < tiles.length; start += columns) ...<Widget>[
@@ -223,16 +225,14 @@ class _TileGrid extends StatelessWidget {
 
   Widget _row(int start, int columns) {
     final List<Widget> items = tiles.skip(start).take(columns).toList();
-    final int empty = items.length == 1 ? columns - 1 : 0;
+    // A last card on its own takes the whole width.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (int i = 0; i < items.length + empty; i++) ...<Widget>[
+          for (int i = 0; i < items.length; i++) ...<Widget>[
             if (i > 0) const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: i < items.length ? items[i] : const SizedBox.shrink(),
-            ),
+            Expanded(child: items[i]),
           ],
         ],
       ),
@@ -257,40 +257,53 @@ class _HowItWorks extends StatelessWidget {
       child: Column(
         children: <Widget>[
           for (final (int index, (IconData, String, String) step)
-              in steps.indexed) ...<Widget>[
-            if (index > 0) const SizedBox(height: AppSpacing.screen),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                IconBadge(
-                  icon: step.$1,
-                  size: 44,
-                  color: AppColors.orangeDeep,
-                  background: AppColors.orangeSoft,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              in steps.indexed)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // A line leads from one step to the next.
+                  Column(
                     children: <Widget>[
-                      Text(
-                        step.$2,
-                        style: text.bodyLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
+                      IconBadge(icon: step.$1, size: 44),
+                      if (index < steps.length - 1)
+                        Expanded(
+                          child: Container(
+                            width: 2,
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            color: AppColors.border,
+                          ),
                         ),
-                      ),
-                      Text(
-                        step.$3,
-                        style: text.bodyMedium?.copyWith(
-                          color: AppColors.inkMuted,
-                        ),
-                      ),
                     ],
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index < steps.length - 1 ? AppSpacing.lg : 0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            step.$2,
+                            style: text.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            step.$3,
+                            style: text.bodyMedium?.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );

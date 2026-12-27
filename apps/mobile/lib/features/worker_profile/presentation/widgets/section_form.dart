@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,27 +65,33 @@ class _SectionFormState extends State<SectionForm> {
   @override
   Widget build(BuildContext context) {
     final Object? failure = _failure;
-    // A column keeps every field alive, so scrolling never loses text.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          ...widget.builder(context, isEnabled: !_isBusy),
-          if (failure != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.lg),
-              child: FieldError(
-                failureMessage(AppLocalizations.of(context), failure),
+    return PageBody(
+      bottom: AppButton(
+        label: widget.saveLabel,
+        isLoading: _isBusy,
+        onPressed: () => unawaited(_save()),
+      ),
+      // A column keeps every field alive, so scrolling never loses text.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            ...widget.builder(context, isEnabled: !_isBusy),
+            if (failure != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.lg),
+                child: FieldError(
+                  failureMessage(AppLocalizations.of(context), failure),
+                ),
               ),
-            ),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: widget.saveLabel,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_save()),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

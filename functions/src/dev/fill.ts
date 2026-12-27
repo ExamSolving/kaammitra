@@ -112,8 +112,9 @@ async function removeAll(db: Firestore): Promise<number> {
     const { docs } = await db
       .collection(name)
       .orderBy(FieldPath.documentId())
-      .startAt(PREFIX)
-      .endBefore(`${PREFIX}~`)
+      // Not the people of flow.ts.
+      .startAt(`${PREFIX}w_`)
+      .endBefore(`${PREFIX}w_~`)
       .select()
       .get();
     for (const { ref } of docs) {

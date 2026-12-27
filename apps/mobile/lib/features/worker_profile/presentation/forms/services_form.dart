@@ -7,6 +7,7 @@ import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
+import 'package:kaammitra_mobile/features/catalogue/presentation/service_look.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
@@ -94,6 +95,7 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: ChoiceCard(
+                        icon: ServiceLook.of(service.iconKey).icon,
                         title: service.name.resolve(language),
                         body: _chosen.firstOrNull == service.id
                             ? l10n.workerMainService

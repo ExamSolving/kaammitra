@@ -107,6 +107,12 @@ export class FakeFirestore {
     return new FakeQuery(this.docs, name, true);
   }
 
+  async recursiveDelete(ref: FakeRef): Promise<void> {
+    for (const path of [...this.docs.keys()]) {
+      if (path === ref.path || path.startsWith(`${ref.path}/`)) this.docs.delete(path);
+    }
+  }
+
   async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {
     for (let attempt = 1; ; attempt += 1) {
       const writes = new Map<string, Data | null>();

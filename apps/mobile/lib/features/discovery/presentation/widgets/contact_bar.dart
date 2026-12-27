@@ -104,74 +104,115 @@ class _ContactBarState extends ConsumerState<ContactBar> {
         .watch(blockedIdsProvider)
         .contains(widget.worker.id);
 
-    Widget button(ContactChannel channel, String label, IconData icon) =>
-        Expanded(
-          child: AppButton(
-            label: label,
-            icon: icon,
-            kind: AppButtonKind.secondary,
-            isLoading: _busy == channel,
-            onPressed: _busy == null
-                ? () => unawaited(_contact(channel))
-                : null,
+    if (isOwn || isBlocked) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          Flexible(
+            child: Text(
+              isOwn ? l10n.contactOwn : l10n.blockedWorker,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
           ),
+          if (isBlocked) UnblockButton(personId: widget.worker.id),
+        ],
+      );
+    }
+    Widget channel(ContactChannel channel, String label, IconData icon) =>
+        _ChannelButton(
+          label: label,
+          icon: icon,
+          isLoading: _busy == channel,
+          onPressed: _busy == null ? () => unawaited(_contact(channel)) : null,
         );
-
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screen,
-          vertical: AppSpacing.sm,
-        ),
-        child: isOwn
-            ? Center(heightFactor: 1, child: Text(l10n.contactOwn, style: note))
-            : isBlocked
-            ? Row(
-                children: <Widget>[
-                  Expanded(child: Text(l10n.blockedWorker)),
-                  UnblockButton(personId: widget.worker.id),
-                ],
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  AppButton(
-                    label: l10n.enquirySend,
-                    icon: Icons.receipt_long_outlined,
-                    onPressed: ref.watch(currentProfileProvider) == null
-                        ? widget.onSignIn
-                        : widget.onEnquire,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: <Widget>[
-                      button(
-                        ContactChannel.call,
-                        l10n.contactCall,
-                        Icons.call_outlined,
-                      ),
-                      if (widget.worker.hasWhatsapp) ...<Widget>[
-                        const SizedBox(width: AppSpacing.md),
-                        button(
-                          ContactChannel.whatsapp,
-                          l10n.contactWhatsapp,
-                          Icons.chat_outlined,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    l10n.contactNote,
-                    textAlign: TextAlign.center,
-                    style: note,
-                  ),
-                ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            channel(ContactChannel.call, l10n.contactCall, Icons.call),
+            const SizedBox(width: AppSpacing.sm),
+            if (widget.worker.hasWhatsapp) ...<Widget>[
+              channel(
+                ContactChannel.whatsapp,
+                l10n.contactWhatsapp,
+                Icons.chat,
               ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            Expanded(
+              child: AppButton(
+                label: l10n.enquirySend,
+                onPressed: ref.watch(currentProfileProvider) == null
+                    ? widget.onSignIn
+                    : widget.onEnquire,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.contactNote, textAlign: TextAlign.center, style: note),
+      ],
+    );
+  }
+}
+
+/// Small button with its symbol above the word.
+class _ChannelButton extends StatelessWidget {
+  const _ChannelButton({
+    required this.label,
+    required this.icon,
+    required this.isLoading,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool isLoading;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 72,
+      height: AppSizes.button,
+      child: Material(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.button),
+        clipBehavior: Clip.antiAlias,
+        child: Semantics(
+          button: true,
+          child: InkWell(
+            onTap: isLoading ? null : onPressed,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (isLoading)
+                  const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  Icon(icon, size: 21, color: colors.primary),
+                // Never wider than the button, however large the text is.
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      textScaler: TextScaler.noScaling,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: colors.primary),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

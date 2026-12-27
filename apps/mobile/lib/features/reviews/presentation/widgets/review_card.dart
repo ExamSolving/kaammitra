@@ -1,6 +1,8 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/reviews/domain/entities/review.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/review_texts.dart';
@@ -27,6 +29,7 @@ class ReviewCard extends StatelessWidget {
     final TextStyle? muted = text.bodyMedium?.copyWith(
       color: AppColors.inkMuted,
     );
+    final String name = nameOrFormer(l10n, review.customerName);
     final String? reply = review.reply;
     final Widget? footer = this.footer;
 
@@ -34,33 +37,54 @@ class ReviewCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            title ?? nameOrFormer(l10n, review.customerName),
-            style: text.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: <Widget>[
-              Stars(count: review.stars),
-              Text(
-                MaterialLocalizations.of(
-                  context,
-                ).formatMediumDate(review.createdAt.toLocal()),
-                style: muted,
+              AppAvatar(name: name, size: 42, isRound: true),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(title ?? name, style: text.titleMedium),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        Stars(count: review.stars, size: 16),
+                        Text(
+                          MaterialLocalizations.of(
+                            context,
+                          ).formatMediumDate(review.createdAt.toLocal()),
+                          style: muted,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-          if (review.tags.isNotEmpty)
-            Text(
-              review.tags
-                  .map((ReviewTag tag) => tagText(l10n, tag))
-                  .join(' · '),
-              style: muted,
+          if (review.tags.isNotEmpty) ...<Widget>[
+            const SizedBox(height: AppSpacing.md),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final ReviewTag tag in review.tags)
+                  StatusPill(
+                    label: tagText(l10n, tag),
+                    color: tag.isGood
+                        ? AppColors.success
+                        : AppColors.warningText,
+                    background: tag.isGood
+                        ? AppColors.successSoft
+                        : AppColors.warningSoft,
+                  ),
+              ],
             ),
+          ],
           if (review.comment.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             Text(review.comment, style: text.bodyLarge),
           ],
           if (reply != null)

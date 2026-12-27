@@ -47,7 +47,7 @@ class RatingLabel extends StatelessWidget {
       label: count == 0 ? l10n.ratingNone : l10n.ratingSemantics(value, count),
       excludeSemantics: true,
       child: _IconLabel(
-        icon: count == 0 ? Icons.star_border : Icons.star,
+        icon: count == 0 ? Icons.star_border_rounded : Icons.star_rounded,
         iconColor: AppColors.amber,
         label: count == 0 ? l10n.ratingNone : '$value ($count)',
         textColor: AppColors.ink,

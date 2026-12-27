@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/legal/application/legal_providers.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
@@ -34,18 +36,26 @@ class LegalScreen extends ConsumerWidget {
               icon: Icons.description_outlined,
               message: failureMessage(l10n, error),
             ),
-            data: (LegalNotice notice) => ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
+            data: (LegalNotice notice) => PageScroll(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.screen,
+                AppSpacing.xs,
+                AppSpacing.screen,
+                AppSpacing.xl,
+              ),
               children: <Widget>[
-                for (final LegalSection section in notice.sections) ...<Widget>[
-                  Text(
-                    section.title.resolve(language),
-                    style: text.titleMedium,
+                for (final LegalSection section in notice.sections)
+                  FormSection(
+                    title: section.title.resolve(language),
+                    children: <Widget>[
+                      Text(
+                        section.body.resolve(language),
+                        style: text.bodyLarge?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(section.body.resolve(language), style: text.bodyLarge),
-                  const SizedBox(height: AppSpacing.xl),
-                ],
               ],
             ),
           ),

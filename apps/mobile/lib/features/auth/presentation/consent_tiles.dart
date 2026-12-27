@@ -1,5 +1,5 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +25,7 @@ class ConsentTile extends StatelessWidget {
           : (bool? value) => onChanged!(value ?? false),
       controlAffinity: ListTileControlAffinity.leading,
       contentPadding: EdgeInsets.zero,
+      horizontalTitleGap: AppSpacing.xs,
       title: Text(label, style: Theme.of(context).textTheme.bodyLarge),
     );
   }
@@ -40,20 +41,17 @@ class NoticeLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
+    return RowGroup(
       children: <Widget>[
-        AppButton(
-          label: l10n.legalPrivacy,
-          kind: AppButtonKind.secondary,
+        AppRow(
           icon: Icons.lock_outline,
-          onPressed: () => onOpenNotice('privacy'),
+          label: l10n.legalPrivacy,
+          onTap: () => onOpenNotice('privacy'),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(
-          label: l10n.legalTerms,
-          kind: AppButtonKind.secondary,
+        AppRow(
           icon: Icons.description_outlined,
-          onPressed: () => onOpenNotice('terms'),
+          label: l10n.legalTerms,
+          onTap: () => onOpenNotice('terms'),
         ),
       ],
     );

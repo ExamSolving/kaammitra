@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_tiles.dart';
@@ -53,28 +55,37 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
     final TextTheme text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: const BrandAppBar(),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        children: <Widget>[
-          Text(l10n.consentTitle, style: text.titleLarge),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.consentBody, style: text.bodyLarge),
-          const SizedBox(height: AppSpacing.xl),
-          NoticeLinks(onOpenNotice: widget.onOpenNotice),
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: l10n.consentAccept,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_accept()),
-          ),
-          AppButton(
-            label: l10n.accountSignOut,
-            kind: AppButtonKind.text,
-            onPressed: _isBusy
-                ? null
-                : () => unawaited(ref.read(signOutProvider)()),
-          ),
-        ],
+      body: PageBody(
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AppButton(
+              label: l10n.consentAccept,
+              isLoading: _isBusy,
+              onPressed: () => unawaited(_accept()),
+            ),
+            AppButton(
+              label: l10n.accountSignOut,
+              kind: AppButtonKind.text,
+              onPressed: _isBusy
+                  ? null
+                  : () => unawaited(ref.read(signOutProvider)()),
+            ),
+          ],
+        ),
+        child: PageScroll(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          children: <Widget>[
+            Text(l10n.consentTitle, style: text.headlineMedium),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.consentBody,
+              style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+            ),
+            const SizedBox(height: AppSpacing.xl),
+            NoticeLinks(onOpenNotice: widget.onOpenNotice),
+          ],
+        ),
       ),
     );
   }

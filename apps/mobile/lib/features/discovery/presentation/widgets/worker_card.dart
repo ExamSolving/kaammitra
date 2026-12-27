@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
@@ -34,83 +35,131 @@ class WorkerCard extends ConsumerWidget {
       worker,
       ref.watch(selectedAreaProvider)?.centroid,
     );
-    final bool isAvailable =
-        worker.availabilityAt(DateTime.now()) == WorkerAvailability.available;
+    final int? years = worker.experienceYears;
 
     return Semantics(
       button: true,
       child: AppCard(
         onTap: onTap,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: EdgeInsets.zero,
+        child: Column(
           children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.input),
-              child: SizedBox.square(
-                dimension: 72,
-                child: ExcludeSemantics(
-                  child: AppPhoto(
-                    path: worker.thumbPath,
-                    semanticLabel: worker.displayName,
-                    icon: Icons.person_outline,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(worker.displayName, style: text.titleMedium),
-                      if (worker.isVerified) const VerifiedBadge(),
-                    ],
+                  ExcludeSemantics(
+                    child: AppAvatar(
+                      name: worker.displayName,
+                      photoPath: worker.thumbPath,
+                      size: 76,
+                    ),
                   ),
-                  Text(
-                    serviceNamesOf(worker, services, language),
-                    style: muted,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.md,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      RatingLabel(
-                        rating: worker.rating.average,
-                        count: worker.rating.count,
-                      ),
-                      if (distance != null) Text(distance, style: muted),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: AppSpacing.md,
-                    children: <Widget>[
-                      Text(
-                        priceFrom(l10n, worker),
-                        style: text.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                worker.displayName,
+                                style: text.titleMedium,
+                              ),
+                            ),
+                            if (worker.isVerified)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 5),
+                                child: Icon(
+                                  Icons.verified,
+                                  size: 18,
+                                  color: AppColors.primary,
+                                  semanticLabel: l10n.verifiedBadge,
+                                ),
+                              ),
+                          ],
                         ),
-                      ),
-                      Text(
-                        availabilityText(context, worker),
-                        style: text.bodyMedium?.copyWith(
-                          color: isAvailable
-                              ? AppColors.success
-                              : AppColors.warningText,
+                        Text(
+                          <String>[
+                            serviceNamesOf(worker, services, language),
+                            if (years != null) l10n.workerExperience(years),
+                          ].where((String part) => part.isNotEmpty).join(' · '),
+                          style: muted,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: AppSpacing.md,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            RatingLabel(
+                              rating: worker.rating.average,
+                              count: worker.rating.count,
+                            ),
+                            if (distance != null)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.location_on_outlined,
+                                    size: 16,
+                                    color: AppColors.inkMuted,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Flexible(child: Text(distance, style: muted)),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
+                ],
+              ),
+            ),
+            const Divider(indent: 14, endIndent: 14),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, AppSpacing.md),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Flexible(
+                    child: Text(
+                      priceFrom(l10n, worker),
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(child: AvailabilityPill(worker: worker)),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Free, busy or away, with a dot in the matching colour.
+class AvailabilityPill extends StatelessWidget {
+  const AvailabilityPill({required this.worker, super.key});
+
+  final ListedWorker worker;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isAvailable =
+        worker.availabilityAt(DateTime.now()) == WorkerAvailability.available;
+    return StatusPill(
+      label: availabilityText(context, worker),
+      icon: isAvailable ? Icons.check_circle : Icons.schedule,
+      color: isAvailable ? AppColors.success : AppColors.warningText,
+      background: isAvailable ? AppColors.successSoft : AppColors.warningSoft,
     );
   }
 }

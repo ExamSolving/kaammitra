@@ -73,7 +73,12 @@ class NotificationsScreen extends ConsumerWidget {
                 onAction: () => ref.invalidate(notificationsProvider),
               ),
               data: (List<AppNotification> items) => ListView(
-                padding: const EdgeInsets.all(AppSpacing.screen),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  AppSpacing.xs,
+                  AppSpacing.screen,
+                  AppSpacing.xl,
+                ),
                 children: <Widget>[
                   const PushPermissionCard(),
                   if (items.isEmpty)
@@ -86,7 +91,7 @@ class NotificationsScreen extends ConsumerWidget {
                     ),
                   for (final AppNotification item in items)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      padding: const EdgeInsets.only(bottom: 10),
                       child: _NotificationCard(
                         item: item,
                         onTap: () {
@@ -129,6 +134,10 @@ class _NotificationCard extends StatelessWidget {
     final String language = Localizations.localeOf(context).languageCode;
     return AppCard(
       onTap: onTap,
+      borderColor: item.isRead
+          ? AppColors.border
+          : colors.primary.withValues(alpha: 0.35),
+      padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -154,10 +163,15 @@ class _NotificationCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   item.title.resolve(language),
-                  style: item.isRead ? text.bodyLarge : text.titleMedium,
+                  style: text.bodyLarge?.copyWith(
+                    fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Text(item.body.resolve(language), style: text.bodyMedium),
+                Text(
+                  item.body.resolve(language),
+                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   _time(context, item.createdAt.toLocal()),

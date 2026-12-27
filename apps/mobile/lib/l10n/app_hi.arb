@@ -827,5 +827,13 @@
   "accountBlockedFraud": "कारण: धोखे की शिकायत।",
   "accountBlockedOther": "कारण: हमारे नियमों का पालन नहीं हुआ।",
   "jobEndedStaff": "हमारी टीम ने शिकायत देखी। काम पूरा माना गया है।",
-  "jobCancelledStaff": "हमारी टीम ने शिकायत देखी और यह काम बंद कर दिया।"
+  "jobCancelledStaff": "हमारी टीम ने शिकायत देखी और यह काम बंद कर दिया।",
+  "progressSent": "अनुरोध",
+  "progressAgreed": "तय",
+  "progressWork": "काम",
+  "progressDone": "पूरा",
+  "accountSectionAccount": "खाता",
+  "accountSectionSettings": "सेटिंग",
+  "accountSectionLegal": "मदद और नियम",
+  "supportCategoryHint": "विषय चुनें"
 }

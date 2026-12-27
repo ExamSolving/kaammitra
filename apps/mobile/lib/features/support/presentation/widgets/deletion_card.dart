@@ -50,6 +50,7 @@ class _DeletionCardState extends ConsumerState<DeletionCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
+        borderColor: AppColors.error,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

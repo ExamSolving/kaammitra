@@ -7,6 +7,8 @@ import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/photo_viewer.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
@@ -88,63 +90,74 @@ class EnquiryScreen extends ConsumerWidget {
     final bool needsOther =
         !isWorker &&
         (status == EnquiryStatus.declined || status == EnquiryStatus.expired);
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      children: <Widget>[
-        EnquirySlip(enquiry: enquiry, isWorker: isWorker),
-        const SizedBox(height: AppSpacing.md),
-        if (status == EnquiryStatus.accepted)
-          JobSection(
-            enquiry: enquiry,
-            isWorker: isWorker,
-            onBookAgain: onBookAgain == null
-                ? null
-                : () => onBookAgain?.call(enquiry),
-            onReview: onReview,
-          )
-        else
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              explanation(context, enquiry, isWorker: isWorker),
-              style: text.bodyLarge,
+    return PageBody(
+      bottom: status == EnquiryStatus.pending
+          ? EnquiryActions(enquiry: enquiry, isWorker: isWorker)
+          : null,
+      child: PageScroll(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.xl,
+        ),
+        children: <Widget>[
+          EnquirySlip(enquiry: enquiry, isWorker: isWorker),
+          const SizedBox(height: AppSpacing.md),
+          if (status == EnquiryStatus.accepted)
+            JobSection(
+              enquiry: enquiry,
+              isWorker: isWorker,
+              onBookAgain: onBookAgain == null
+                  ? null
+                  : () => onBookAgain?.call(enquiry),
+              onReview: onReview,
+            )
+          else
+            Semantics(
+              liveRegion: true,
+              child: NoticeBox(
+                icon: status == EnquiryStatus.pending
+                    ? Icons.schedule
+                    : Icons.info_outline,
+                tone: status == EnquiryStatus.pending
+                    ? NoticeTone.warning
+                    : NoticeTone.neutral,
+                message: explanation(context, enquiry, isWorker: isWorker),
+              ),
+            ),
+          const SizedBox(height: AppSpacing.md),
+          if (needsOther) ...<Widget>[
+            _OtherWorkers(
+              enquiry: enquiry,
+              onOpenWorker: onOpenWorker,
+              onFindOthers: onFindOthers,
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(l10n.enquiryProblem, style: text.titleMedium),
+                const SizedBox(height: AppSpacing.xs),
+                Text(enquiry.description, style: text.bodyLarge),
+                if (enquiry.photoPaths.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  _Photos(paths: enquiry.photoPaths),
+                ],
+              ],
             ),
           ),
-        const SizedBox(height: AppSpacing.md),
-        if (needsOther) ...<Widget>[
-          _OtherWorkers(
-            enquiry: enquiry,
-            onOpenWorker: onOpenWorker,
-            onFindOthers: onFindOthers,
-          ),
           const SizedBox(height: AppSpacing.md),
-        ],
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(l10n.enquiryProblem, style: text.titleMedium),
-              const SizedBox(height: AppSpacing.xs),
-              Text(enquiry.description, style: text.bodyLarge),
-              if (enquiry.photoPaths.isNotEmpty) ...<Widget>[
-                const SizedBox(height: AppSpacing.md),
-                _Photos(paths: enquiry.photoPaths),
-              ],
-            ],
+          AppButton(
+            label: l10n.reportOrBlock,
+            kind: AppButtonKind.text,
+            icon: Icons.flag_outlined,
+            onPressed: () => onReport?.call(enquiry),
           ),
-        ),
-        if (status == EnquiryStatus.pending) ...<Widget>[
-          const SizedBox(height: AppSpacing.xl),
-          EnquiryActions(enquiry: enquiry, isWorker: isWorker),
         ],
-        const SizedBox(height: AppSpacing.md),
-        AppButton(
-          label: l10n.reportOrBlock,
-          kind: AppButtonKind.text,
-          icon: Icons.flag_outlined,
-          onPressed: () => onReport?.call(enquiry),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -216,11 +229,8 @@ class _OtherWorkers extends ConsumerWidget {
       children: <Widget>[
         if (workers.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Text(
-              l10n.enquiryOthers,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: SectionHeader(l10n.enquiryOthers),
           ),
         for (final ListedWorker worker in workers)
           Padding(

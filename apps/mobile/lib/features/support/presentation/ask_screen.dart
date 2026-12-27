@@ -5,7 +5,10 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/select_field.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/features/support/domain/entities/support_ticket.dart';
 import 'package:kaammitra_mobile/features/support/presentation/support_texts.dart';
@@ -82,48 +85,66 @@ class _AskScreenState extends ConsumerState<AskScreen> {
     final String? error = _error;
     return Scaffold(
       appBar: BrandAppBar(title: l10n.supportAsk, onBack: widget.onBack),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.screen),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SectionLabel(l10n.supportCategory),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: <Widget>[
-                for (final SupportCategory category in SupportCategory.values)
-                  ChoiceChip(
-                    label: Text(categoryText(l10n, category)),
-                    selected: _category == category,
-                    onSelected: (_) => setState(() {
+      body: PageBody(
+        bottom: AppButton(
+          label: l10n.supportSend,
+          isLoading: _isBusy,
+          onPressed: () => unawaited(_send()),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.xs,
+            AppSpacing.screen,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              FormSection(
+                children: <Widget>[
+                  AppSelectField<SupportCategory>(
+                    label: l10n.supportCategory,
+                    hint: l10n.supportCategoryHint,
+                    icon: Icons.category_outlined,
+                    value: _category,
+                    error: categoryError,
+                    options: <SheetOption<SupportCategory>>[
+                      for (final SupportCategory category
+                          in SupportCategory.values)
+                        SheetOption<SupportCategory>(
+                          value: category,
+                          label: categoryText(l10n, category),
+                          icon: switch (category) {
+                            SupportCategory.account => Icons.person_outline,
+                            SupportCategory.workerProfile =>
+                              Icons.badge_outlined,
+                            SupportCategory.job => Icons.receipt_long_outlined,
+                            SupportCategory.app => Icons.smartphone,
+                            SupportCategory.privacy => Icons.lock_outline,
+                            SupportCategory.other => Icons.more_horiz,
+                          },
+                        ),
+                    ],
+                    onChanged: (SupportCategory category) => setState(() {
                       _category = category;
                       _categoryError = null;
                     }),
                   ),
-              ],
-            ),
-            if (categoryError != null) FieldError(categoryError),
-            const SizedBox(height: AppSpacing.xl),
-            AppTextField(
-              label: l10n.supportText,
-              helper: l10n.supportTextHelper(SupportRules.daysToAnswer),
-              controller: _text,
-              maxLines: 5,
-              maxLength: SupportRules.maxText,
-              error: _textError,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: FieldError(error),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppTextField(
+                    label: l10n.supportText,
+                    helper: l10n.supportTextHelper(SupportRules.daysToAnswer),
+                    controller: _text,
+                    maxLines: 5,
+                    maxLength: SupportRules.maxText,
+                    error: _textError,
+                  ),
+                ],
               ),
-            AppButton(
-              label: l10n.supportSend,
-              isLoading: _isBusy,
-              onPressed: () => unawaited(_send()),
-            ),
-          ],
+              if (error != null) FieldError(error),
+            ],
+          ),
         ),
       ),
     );

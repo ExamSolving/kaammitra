@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/core/utils/save_status.dart';
@@ -212,120 +213,123 @@ class _AddressFormState extends ConsumerState<AddressForm> {
       }
     }
 
-    // A column keeps every field alive, so scrolling never loses text.
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Wrap(
-            spacing: AppSpacing.sm,
-            children: <Widget>[
-              for (final AddressLabel label in AddressLabel.values)
-                ChoiceChip(
-                  avatar: Icon(label.icon),
-                  showCheckmark: false,
-                  label: Text(label.text(l10n)),
-                  selected: label == _label,
-                  onSelected: _isBusy
-                      ? null
-                      : (bool _) => setState(() => _label = label),
+    return PageBody(
+      bottom: AppButton(
+        label: l10n.addressSave,
+        isLoading: _isBusy,
+        onPressed: () => unawaited(_save()),
+      ),
+      // A column keeps every field alive, so scrolling never loses text.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.xs,
+          AppSpacing.screen,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            FormSection(
+              children: <Widget>[
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: <Widget>[
+                    for (final AddressLabel label in AddressLabel.values)
+                      ChoiceChip(
+                        avatar: Icon(label.icon),
+                        label: Text(label.text(l10n)),
+                        selected: label == _label,
+                        onSelected: _isBusy
+                            ? null
+                            : (bool _) => setState(() => _label = label),
+                      ),
+                  ],
                 ),
-            ],
-          ),
-          gap,
-          AreaField(
-            area: area,
-            error: problems.contains(AddressField.area)
-                ? l10n.addressAreaError
-                : null,
-            onTap: _isBusy ? null : () => unawaited(_chooseArea()),
-          ),
-          gap,
-          AppTextField(
-            key: const ValueKey<String>('line1'),
-            label: l10n.addressLine,
-            controller: _line1,
-            helper: l10n.addressLineHelper,
-            error: problems.contains(AddressField.line1)
-                ? l10n.addressLineError
-                : null,
-            isEnabled: !_isBusy,
-            keyboardType: TextInputType.streetAddress,
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(120),
-            ],
-            onChanged: refreshErrors,
-          ),
-          gap,
-          AppTextField(
-            key: const ValueKey<String>('landmark'),
-            label: l10n.addressLandmark,
-            controller: _landmark,
-            helper: l10n.addressLandmarkHelper,
-            isEnabled: !_isBusy,
-            inputFormatters: <TextInputFormatter>[
-              LengthLimitingTextInputFormatter(80),
-            ],
-          ),
-          gap,
-          AppTextField(
-            key: const ValueKey<String>('pincode'),
-            label: l10n.addressPincode,
-            controller: _pincode,
-            error: problems.contains(AddressField.pincode)
-                ? l10n.addressPincodeError
-                : null,
-            isEnabled: !_isBusy,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.allow(RegExp('[0-9०-९]')),
-              LengthLimitingTextInputFormatter(6),
-            ],
-            onChanged: refreshErrors,
-          ),
-          gap,
-          ExactPositionField(
-            position: _position,
-            area: area,
-            isEnabled: !_isBusy,
-            onChanged: (GeoPosition? position) =>
-                setState(() => _position = position),
-          ),
-          if (!_wasMain) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.addressMakeMain, style: text.bodyLarge),
-              value: _isMain,
-              onChanged: _isBusy
-                  ? null
-                  : (bool value) => setState(() => _isMain = value),
+                gap,
+                AreaField(
+                  area: area,
+                  error: problems.contains(AddressField.area)
+                      ? l10n.addressAreaError
+                      : null,
+                  onTap: _isBusy ? null : () => unawaited(_chooseArea()),
+                ),
+                gap,
+                AppTextField(
+                  key: const ValueKey<String>('line1'),
+                  label: l10n.addressLine,
+                  controller: _line1,
+                  helper: l10n.addressLineHelper,
+                  error: problems.contains(AddressField.line1)
+                      ? l10n.addressLineError
+                      : null,
+                  isEnabled: !_isBusy,
+                  keyboardType: TextInputType.streetAddress,
+                  inputFormatters: <TextInputFormatter>[
+                    LengthLimitingTextInputFormatter(120),
+                  ],
+                  onChanged: refreshErrors,
+                ),
+                gap,
+                AppTextField(
+                  key: const ValueKey<String>('landmark'),
+                  label: l10n.addressLandmark,
+                  controller: _landmark,
+                  helper: l10n.addressLandmarkHelper,
+                  isEnabled: !_isBusy,
+                  inputFormatters: <TextInputFormatter>[
+                    LengthLimitingTextInputFormatter(80),
+                  ],
+                ),
+                gap,
+                AppTextField(
+                  key: const ValueKey<String>('pincode'),
+                  label: l10n.addressPincode,
+                  controller: _pincode,
+                  error: problems.contains(AddressField.pincode)
+                      ? l10n.addressPincodeError
+                      : null,
+                  isEnabled: !_isBusy,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[
+                    FilteringTextInputFormatter.allow(RegExp('[0-9०-९]')),
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  onChanged: refreshErrors,
+                ),
+              ],
             ),
-          ],
-          if (failure != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                failureMessage(l10n, failure),
-                style: text.bodyMedium?.copyWith(color: AppColors.error),
+            FormSection(
+              children: <Widget>[
+                ExactPositionField(
+                  position: _position,
+                  area: area,
+                  isEnabled: !_isBusy,
+                  onChanged: (GeoPosition? position) =>
+                      setState(() => _position = position),
+                ),
+                if (!_wasMain)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.addressMakeMain, style: text.bodyLarge),
+                    value: _isMain,
+                    onChanged: _isBusy
+                        ? null
+                        : (bool value) => setState(() => _isMain = value),
+                  ),
+              ],
+            ),
+            if (failure != null) FieldError(failureMessage(l10n, failure)),
+            if (existing != null)
+              AppButton(
+                label: l10n.addressDelete,
+                icon: Icons.delete_outline,
+                kind: AppButtonKind.text,
+                onPressed: _isBusy ? null : () => unawaited(_delete(existing)),
               ),
-            ),
           ],
-          const SizedBox(height: AppSpacing.xl),
-          AppButton(
-            label: l10n.addressSave,
-            isLoading: _isBusy,
-            onPressed: () => unawaited(_save()),
-          ),
-          if (existing != null)
-            AppButton(
-              label: l10n.addressDelete,
-              kind: AppButtonKind.text,
-              onPressed: _isBusy ? null : () => unawaited(_delete(existing)),
-            ),
-        ],
+        ),
       ),
     );
   }

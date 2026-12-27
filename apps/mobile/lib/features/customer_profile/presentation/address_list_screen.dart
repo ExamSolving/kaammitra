@@ -8,6 +8,8 @@ import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/utils/save_status.dart';
@@ -91,8 +93,13 @@ class AddressListScreen extends ConsumerWidget {
   Widget _list(BuildContext context, WidgetRef ref, List<Address> addresses) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String? mainId = ref.watch(mainAddressProvider)?.id;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
         for (final Address address in addresses) ...<Widget>[
           _AddressCard(
@@ -150,20 +157,25 @@ class _AddressCard extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              IconBadge(icon: address.label.icon),
+              IconBadge(icon: address.label.icon, size: 46),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(address.label.text(l10n), style: text.titleMedium),
-                    if (isMain)
-                      Text(
-                        l10n.addressMain,
-                        style: text.labelLarge?.copyWith(
-                          color: AppColors.success,
-                        ),
-                      ),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        Text(address.label.text(l10n), style: text.titleMedium),
+                        if (isMain)
+                          StatusPill(
+                            label: l10n.addressMain,
+                            color: AppColors.success,
+                            background: AppColors.successSoft,
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(address.line1, style: text.bodyLarge),
                     if (address.landmark.isNotEmpty)

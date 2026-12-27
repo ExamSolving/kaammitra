@@ -94,6 +94,7 @@ Follow `docs/GO_LIVE_CHECKLIST.md` from top to bottom.
 
 ```bash
 bash scripts/test_app.sh                # test the real app with the local backend
+bash scripts/fill_flow.sh               # people to sign in with and jobs in every state, local only
 bash scripts/fill_sample.sh             # 300 invented workers, local only
 bash scripts/run_app.sh --speed         # as fast as in the store, for a real phone
 bash scripts/create_upload_key.sh       # once, before the first upload

@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
-import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
+import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
+import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
+import 'package:kaammitra_mobile/core/design/widgets/search_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
@@ -103,7 +105,6 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
   }
 
   Widget _content(AppLocalizations l10n, List<ServiceArea> areas) {
-    final TextTheme text = Theme.of(context).textTheme;
     final String language = Localizations.localeOf(context).languageCode;
     final GeoPosition? position = _position;
     final String? message = _message;
@@ -121,30 +122,41 @@ class _AreaPickerScreenState extends ConsumerState<AreaPickerScreen> {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.screen),
+    return PageScroll(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.xs,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: <Widget>[
-        AppButton(
-          label: l10n.areaUseLocation,
-          kind: AppButtonKind.secondary,
-          icon: Icons.my_location,
-          isLoading: _isLocating,
-          onPressed: () => unawaited(_locate(areas)),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          message ?? l10n.areaLocationNote,
-          style: text.bodyMedium?.copyWith(
-            color: message == null ? AppColors.inkMuted : AppColors.warningText,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        AppTextField(
+        SearchField(
           label: l10n.areaSearchLabel,
           onChanged: (String value) => setState(() => _query = value),
         ),
+        const SizedBox(height: AppSpacing.md),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: AppRow(
+            icon: Icons.my_location,
+            label: l10n.areaUseLocation,
+            body: message ?? l10n.areaLocationNote,
+            onTap: _isLocating ? null : () => unawaited(_locate(areas)),
+            trailing: _isLocating
+                ? const SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  )
+                : null,
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
-        if (found.isEmpty) Text(l10n.areaNotFound, style: text.bodyLarge),
+        if (found.isEmpty)
+          NoticeBox(
+            icon: Icons.search_off,
+            tone: NoticeTone.neutral,
+            message: l10n.areaNotFound,
+          ),
         for (final ServiceArea area in found) ...<Widget>[
           ChoiceCard(
             title: area.name.resolve(language),
