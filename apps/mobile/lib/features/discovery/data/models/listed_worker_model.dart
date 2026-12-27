@@ -29,7 +29,8 @@ abstract final class ListedWorkerModel {
       photoPath: _text(data['photoPath']),
       thumbPath: _text(data['thumbPath']),
       about: _text(data['about']) ?? '',
-      serviceIds: _texts(data['serviceIds']),
+      // What the worker's plan shows. Older records have only the rest.
+      serviceIds: _texts(data['shownServiceIds'] ?? data['serviceIds']),
       experienceYears: _number(data['experienceYears'])?.toInt(),
       languages: _texts(data['languages']),
       visitChargePaise: _number(data['visitChargePaise'])?.toInt(),
@@ -40,7 +41,7 @@ abstract final class ListedWorkerModel {
       position: centroid is GeoPoint
           ? GeoPosition(centroid.latitude, centroid.longitude)
           : null,
-      radiusKm: _number(data['radiusKm'])?.toInt(),
+      radiusKm: _number(data['reachKm'] ?? data['radiusKm'])?.toInt(),
       hours: _hours(data['workingHours']),
       availability:
           WorkerAvailability.values.asNameMap()[data['availability']] ??

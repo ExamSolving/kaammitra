@@ -31,6 +31,7 @@ class WorkerProfile {
     this.rating = const RatingTotals(),
     this.isPaused = false,
     this.isBlocked = false,
+    this.createdAt,
   });
 
   final String uid;
@@ -62,6 +63,9 @@ class WorkerProfile {
 
   /// Suspended or banned by staff.
   final bool isBlocked;
+
+  /// Workers from the pilot keep its limits for some time.
+  final DateTime? createdAt;
 
   /// Before the first approval, or after staff asked for changes.
   bool get canSubmit =>

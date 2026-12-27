@@ -176,6 +176,15 @@ service cloud.firestore {
       allow read: if isAnyStaff();
     }
 
+    // Prices and limits that are on sale. A list must ask for active ones.
+    match /plans/{planId} {
+      allow read: if resource.data.status == 'active' || isAnyStaff();
+    }
+    // The periods of a worker's plans. Everything is written by Cloud Functions.
+    match /subscriptions/{subscriptionId} {
+      allow read: if isOwner(resource.data.workerId) || isStaff(['admin', 'super_admin']);
+    }
+
     // Everyone sees listed workers only. A search must itself ask for
     // isListed == true. All changes go through Cloud Functions.
     match /workers/{workerId} {

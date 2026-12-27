@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import sharp, { type Sharp } from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { z } from "zod";
-import workerLimits from "../../../packages/contracts/worker_limits.json" with { type: "json" };
 import { AppError } from "../../src/core/errors.js";
 import { runSecureCall, type Caller, type UserCallOptions } from "../../src/core/secure_call.js";
 import { readSettings } from "../../src/core/settings.js";
@@ -10,7 +9,7 @@ import { makePhotos, type PhotoFiles } from "../../src/workers/photo_files.js";
 import { saveWorkerProfileOptions } from "../../src/workers/save_worker_profile.js";
 import { setWorkerAvailabilityOptions } from "../../src/workers/set_worker_availability.js";
 import { submitWorkerProfileOptions } from "../../src/workers/submit_worker_profile.js";
-import { WORKER_LIMITS } from "../../src/workers/worker_limits.js";
+import { PLAN_RULES } from "../../src/plans/plan_rules.js";
 import { deleteWorkerPhotoOptions, saveWorkerPhotoOptions } from "../../src/workers/worker_photos.js";
 import { FakeFirestore } from "../helpers/fake_firestore.js";
 
@@ -90,10 +89,6 @@ beforeEach(() => {
   });
 });
 
-it("has the same limits as the app", () => {
-  expect(WORKER_LIMITS).toEqual(workerLimits);
-});
-
 describe("saveWorkerProfile", () => {
   it("starts a draft that is not public and keeps the phone number apart", async () => {
     await save("basics");
@@ -138,7 +133,7 @@ describe("saveWorkerProfile", () => {
     ["basics", "a phone number as a name", { displayName: "Ramesh 9800000002" }],
     ["basics", "a protected field", { verificationStatus: "approved" }],
     ["basics", "a listing by the worker", { isListed: true }],
-    ["services", "too many services", { serviceIds: ["a_1", "b_1", "c_1", "d_1"].map((s) => `x${s}`) }],
+    ["services", "too many services", { serviceIds: ["a_1", "b_1", "c_1", "d_1", "e_1", "f_1"].map((s) => `x${s}`) }],
     ["services", "the same service twice", { serviceIds: ["plumber", "plumber"] }],
     ["services", "a service that is off", { serviceIds: ["closed"] }],
     ["work", "a phone number in the text", { about: "Call 98000 00002" }],
@@ -146,7 +141,7 @@ describe("saveWorkerProfile", () => {
     ["work", "a link in the text", { about: "see www.example" }],
     ["work", "a price with paise", { visitChargePaise: 150 }],
     ["area", "an unknown place", { homeAreaId: "up_kushinagar_nowhere" }],
-    ["area", "a radius above the limit", { radiusKm: 21 }],
+    ["area", "a radius above every plan", { radiusKm: 36 }],
     ["hours", "hours that end before they start", { workingHours: { mon: ["19:00", "09:00"] } }],
     ["hours", "a week without a working day", { workingHours: {} }],
   ])("%s: refuses %s", async (section, _name, change) => {
@@ -337,7 +332,7 @@ describe("photos", () => {
     const image = await asText(picture());
     const add = (serviceId: string) => send(savePhoto, { purpose: "portfolio", serviceId, image });
     expect(await refusal(add("plumber"))).toBe("invalid-input serviceId");
-    store.docs.set("workers/w1", { ...worker(), photoCount: WORKER_LIMITS.photos });
+    store.docs.set("workers/w1", { ...worker(), photoCount: PLAN_RULES.pilotLimits.portfolio });
     expect(await refusal(add("electrician"))).toBe("not-allowed-now photos");
   });
 

@@ -2,9 +2,9 @@ import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { UserCallOptions } from "../core/secure_call.js";
+import { readRights } from "../plans/rights.js";
 import { firebasePhotoFiles, makePhotos, type PhotoFiles } from "./photo_files.js";
 import { prepareQueue } from "./review_queue.js";
-import { WORKER_LIMITS } from "./worker_limits.js";
 import { readOwnWorker, workerRef, type WorkerData } from "./worker_record.js";
 
 /** 3 MB as base64. The app sends about 200 KB. */
@@ -35,7 +35,8 @@ export const saveWorkerPhotoOptions = (files: PhotoFiles): UserCallOptions<typeo
       throw new AppError("not-allowed-now", { fields: ["photoPath"] });
     }
     if (input.purpose === "portfolio") {
-      if (count >= WORKER_LIMITS.photos) {
+      const { limits } = await readRights(context, uid, worker, now);
+      if (count >= limits.portfolio) {
         throw new AppError("not-allowed-now", { fields: ["photos"] });
       }
       if (!(worker["serviceIds"] as string[]).includes(input.serviceId)) {

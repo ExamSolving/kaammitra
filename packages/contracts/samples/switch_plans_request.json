@@ -1,0 +1,8 @@
+{
+  "requestId": "7d8c1c9e-1f0b-4c55-9b0e-0d6a5f3f1a12",
+  "payload": {
+    "isOn": true,
+    "trialDays": 30,
+    "reason": "The pilot is over"
+  }
+}

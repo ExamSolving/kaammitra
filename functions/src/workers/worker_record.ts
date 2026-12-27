@@ -53,6 +53,10 @@ export function newWorker(now: Date): WorkerData {
     radiusKm: null,
     photoCount: 0,
     hasWhatsapp: false,
+    // What the plan shows of services, radius and photos; see syncWorker.
+    shownServiceIds: [],
+    reachKm: null,
+    shownPhotos: 0,
     searchKeys: [],
     featuredKeys: [],
     availability: "available",

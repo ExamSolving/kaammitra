@@ -256,10 +256,10 @@ These need a lawyer or chartered accountant. They are flags, not legal advice.
 
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
-| D1 | Where paid plans are sold | Website and staff pay links; nothing sold in the app | M17 |
-| D2 | When to start charging | After the pilot gate in section 3 | M17 |
-| D3 | Plans at monetisation launch | Free, ₹99 and ₹199; hold ₹399 | M17 |
-| D4 | Billing style | Prepaid 30 and 90 days; auto-renewal later | M17 |
+| D1 | Where paid plans are sold | **Used in M17, please confirm before M18:** Website and staff pay links; nothing sold in the app | M17 |
+| D2 | When to start charging | After the pilot gate in section 3. Built and switched off; a Super Admin switches it on in the portal | M17 |
+| D3 | Plans at monetisation launch | **Used in M17, please confirm before M18:** Free, ₹99 and ₹199; hold ₹399 | M17 |
+| D4 | Billing style | **Used in M17, please confirm before M18:** Prepaid 30 and 90 days; auto-renewal later | M17 |
 | D5 | OTP provider | Firebase for the pilot; compare Indian providers above 1,000 paid SMS a month | M03 |
 | D6 | Identity checks | Staff see the document; no copy is stored | M07 |
 | D7 | Direct call and WhatsApp | Allowed for signed-in customers before an enquiry | M09 |

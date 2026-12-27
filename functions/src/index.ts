@@ -78,6 +78,12 @@ export { aggregateDailyStats, exportReport, refreshStats } from "./operations/da
 // M16: nightly check
 export { checkRatings } from "./reviews/check_ratings.js";
 
+// M17: plans and what they allow
+export { upsertPlan } from "./plans/upsert_plan.js";
+export { switchPlans } from "./plans/switch_plans.js";
+export { grantPlan } from "./plans/grant_plan.js";
+export { runSubscriptionLifecycle } from "./plans/plan_jobs.js";
+
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

@@ -10,6 +10,7 @@ import { useAuditLog } from "@/features/audit/api";
 import { AuditTable } from "@/features/audit/audit_table";
 import { useJobsOf } from "@/features/jobs/api";
 import { JobTable } from "@/features/jobs/job_table";
+import { WorkerPlan } from "@/features/plans/worker_plan";
 import { useStaff } from "@/features/staff_auth/session";
 import { errorMessage } from "@/lib/error_message";
 import { formatDateTime, formatRupees } from "@/lib/format";
@@ -149,6 +150,7 @@ function Content({ worker }: { worker: Worker }) {
               {worker.whatsappPhone ? formatPhone(worker.whatsappPhone) : text.noWhatsapp}
             </Fact>
           </Panel>
+          <WorkerPlan worker={worker} />
           {(worker.check.decidedAt || worker.check.isAssisted || worker.reasonCode || worker.message) && (
             <Panel title={text.check}>
               {worker.check.isAssisted && <p className="col-span-2">{text.assisted}</p>}

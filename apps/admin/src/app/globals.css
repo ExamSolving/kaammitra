@@ -14,9 +14,9 @@
   --color-amber: #fea601;
   --color-ink: #0b1b3f;
   --color-ink-muted: #52607a;
-  --color-canvas: #f6f8fc;
+  --color-canvas: #f5f7fb;
   --color-surface: #ffffff;
-  --color-border: #d9e0ea;
+  --color-border: #e4e9f1;
   --color-border-strong: #7c8aa3;
   --color-success: #1b7f4b;
   --color-success-soft: #eff9f3;
@@ -24,6 +24,11 @@
   --color-error-soft: #fdedf0;
   --color-warning-text: #8a5200;
   --color-warning-soft: #fff4de;
+  --color-input-border: #b9c3d3;
+  --color-teal: #0b6e75;
+  --color-teal-soft: #e6f5f5;
+  --color-violet: #5b3fb5;
+  --color-violet-soft: #f0ecfb;
   --font-sans: var(--font-hind), var(--font-hind-devanagari), system-ui, sans-serif;
   --font-display: var(--font-anek), var(--font-hind-devanagari), system-ui, sans-serif;
   --shadow-card: 0 1px 2px rgb(11 27 63 / 0.05), 0 4px 16px rgb(11 27 63 / 0.04);

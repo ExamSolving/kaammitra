@@ -39,6 +39,9 @@ export interface Worker extends WorkerRow {
   visitChargePaise: number | null;
   startingPricePaise: number | null;
   radiusKm: number | null;
+  /** What the plan lets customers see. */
+  shownServiceIds: string[];
+  shownPhotos: number;
   workingHours: Record<string, [string, string]>;
   ratingAvg: number;
   ratingCount: number;

@@ -44,6 +44,14 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "We checked your request", body: "The decision stays. Open your profile for details." },
     hi: { title: "हमने आपकी माँग जाँच ली", body: "फ़ैसला वही रहेगा। जानकारी प्रोफ़ाइल में देखें।" },
   },
+  plan_started: {
+    en: { title: "Your plan is active", body: "Open it to see what it includes and how long it lasts." },
+    hi: { title: "आपका प्लान चालू है", body: "इसमें क्या मिलता है और कब तक चलेगा, यह देखने के लिए खोलें।" },
+  },
+  plan_ended: {
+    en: { title: "Your plan has ended", body: "You can still get and accept work. Open it to see what has changed." },
+    hi: { title: "आपका प्लान पूरा हो गया", body: "आपको काम मिलता रहेगा। क्या बदला है, यह देखने के लिए खोलें।" },
+  },
   enquiry_received: {
     en: { title: "New job request", body: "Open it and answer soon, so the customer does not wait." },
     hi: { title: "काम का नया अनुरोध", body: "खोलकर जल्दी जवाब दें, ताकि ग्राहक को इंतज़ार न करना पड़े।" },

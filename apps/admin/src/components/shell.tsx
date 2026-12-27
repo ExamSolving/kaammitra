@@ -20,6 +20,7 @@ const MENU: { path: string; name: IconName & keyof typeof en.nav; permission?: P
   { path: "/reports", name: "reports", permission: "reports.resolve" },
   { path: "/support", name: "support", permission: "reports.resolve" },
   { path: "/news", name: "news", permission: "broadcasts.send" },
+  { path: "/plans", name: "plans", permission: "payments.view" },
   { path: "/statistics", name: "statistics", permission: "analytics.view" },
   { path: "/services", name: "services", permission: "catalogue.edit" },
   { path: "/localities", name: "localities", permission: "catalogue.edit" },

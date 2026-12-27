@@ -1,0 +1,10 @@
+{
+  "requestId": "7d8c1c9e-1f0b-4c55-9b0e-0d6a5f3f1a10",
+  "payload": {
+    "action": "grant",
+    "workerId": "w_ramesh",
+    "planId": "professional_30_v1",
+    "days": 30,
+    "reason": "Test of the plan"
+  }
+}

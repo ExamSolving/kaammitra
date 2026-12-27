@@ -49,6 +49,8 @@ const worker: Worker = {
   visitChargePaise: null,
   startingPricePaise: null,
   radiusKm: 5,
+  shownServiceIds: [],
+  shownPhotos: 0,
   workingHours: {},
   ratingAvg: 0,
   ratingCount: 0,

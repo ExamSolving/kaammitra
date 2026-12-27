@@ -466,6 +466,7 @@ export async function removeFlow(db: Firestore, services: FlowServices, now: Dat
     await wipeAll("reports", "reporterId", uid);
     await wipeAll("reports", "reportedUserId", uid);
     await wipeAll("support_tickets", "userId", uid);
+    await wipeAll("subscriptions", "workerId", uid);
     await wipeAll("audit_logs", "targetId", uid);
     for (const collection of ["workers", "worker_reviews", "users", "deletion_requests"]) {
       await wipe(`${collection}/${uid}`);

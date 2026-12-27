@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 
 /// Must equal the version in pubspec.yaml; a test checks this.
 const String appVersion = '0.1.0';
@@ -13,6 +14,7 @@ class AppConfig {
     this.termsVersion = 1,
     this.catalogueVersion = 0,
     this.supportPhone,
+    this.plans = const PlanSettings(),
   });
 
   final String minVersion;
@@ -25,6 +27,9 @@ class AppConfig {
 
   /// Set by staff. Null when nobody answers calls yet.
   final String? supportPhone;
+
+  /// Off during the free pilot.
+  final PlanSettings plans;
 
   bool requiresUpdate(String installed) =>
       compareVersions(installed, minVersion) < 0;

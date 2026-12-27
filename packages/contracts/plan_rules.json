@@ -1,0 +1,10 @@
+{
+  "tiers": ["free", "starter", "professional", "business"],
+  "durations": [30, 90],
+  "graceDays": 3,
+  "maxTrialDays": 180,
+  "maxLimits": { "services": 5, "portfolio": 40, "radiusKm": 35, "rankBoost": 10, "featuredDays": 5 },
+  "pilotLimits": { "services": 3, "portfolio": 20, "radiusKm": 20, "rankBoost": 0, "featuredDays": 0, "analytics": "none" },
+  "freeLimits": { "services": 1, "portfolio": 3, "radiusKm": 5, "rankBoost": 0, "featuredDays": 0, "analytics": "none" },
+  "analytics": ["none", "summary", "detailed"]
+}

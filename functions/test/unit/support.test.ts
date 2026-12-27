@@ -116,6 +116,7 @@ beforeEach(() => {
     isListed: true,
     homeAreaId: "town",
     serviceIds: ["plumber"],
+    shownServiceIds: ["plumber"],
     searchKeys: ["plumber|town"],
   });
   store.docs.set("workers/w_ramesh/private/contact", { phone: PHONES["w_ramesh"], whatsappPhone: null });

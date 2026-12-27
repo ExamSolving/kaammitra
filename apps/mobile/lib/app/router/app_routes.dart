@@ -87,6 +87,7 @@ abstract final class AppRoutes {
   static String workerRegister(String step) => '/w/profile/register/$step';
   static const String workerSubmit = '/w/profile/submit';
   static const String workerReviews = '/w/profile/reviews';
+  static const String workerPlan = '/w/profile/plan';
   static const String workerAppeal = '/w/profile/appeal';
   static String workerEdit(String section) => '/w/profile/edit/$section';
 

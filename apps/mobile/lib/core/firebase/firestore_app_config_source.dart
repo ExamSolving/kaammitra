@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 
 class FirestoreAppConfigSource implements AppConfigSource {
   const FirestoreAppConfigSource(this._firestore);
@@ -34,5 +35,23 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
     termsVersion: version('terms', defaults.termsVersion),
     catalogueVersion: catalogue is num ? catalogue.toInt() : 0,
     supportPhone: phone is String && phone.isNotEmpty ? phone : null,
+    plans: _plans(data?['plans']),
+  );
+}
+
+/// Anything damaged means the free pilot or the usual free limits.
+PlanSettings _plans(Object? value) {
+  if (value is! Map<Object?, Object?>) {
+    return const PlanSettings();
+  }
+  DateTime? time(String field) => switch (value[field]) {
+    final Timestamp time => time.toDate(),
+    _ => null,
+  };
+  return PlanSettings(
+    isOn: value['isOn'] == true,
+    startedAt: time('startedAt'),
+    trialUntil: time('trialUntil'),
+    freeLimits: PlanLimits.fromMap(value['freeLimits']) ?? PlanLimits.free,
   );
 }

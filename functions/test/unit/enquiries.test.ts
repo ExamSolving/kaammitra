@@ -74,6 +74,7 @@ function addWorker(uid: string, changes: object = {}) {
     ...newWorker(START),
     displayName: "Ramesh Kumar",
     serviceIds: ["plumber", "electrician"],
+    shownServiceIds: ["plumber", "electrician"],
     searchKeys: [`any|${TOWN}`, `plumber|${TOWN}`, `electrician|${TOWN}`],
     isListed: true,
     ...changes,

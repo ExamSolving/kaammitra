@@ -217,7 +217,7 @@
   "workerLanguagesError": "Choose at least one language",
   "workerWhatsapp": "WhatsApp number",
   "workerWhatsappHelper": "Leave empty if you do not use WhatsApp",
-  "workerServicesTitle": "Choose up to {count} kinds of work",
+  "workerServicesTitle": "{count, plural, =1{Choose your kind of work} other{Choose up to {count} kinds of work}}",
   "@workerServicesTitle": {
     "placeholders": {
       "count": {
@@ -1015,5 +1015,73 @@
   "accountSectionAccount": "Account",
   "accountSectionSettings": "Settings",
   "accountSectionLegal": "Help and legal",
-  "supportCategoryHint": "Choose a topic"
+  "supportCategoryHint": "Choose a topic",
+  "planTitle": "My plan",
+  "planFree": "Free",
+  "planTrial": "Free trial",
+  "planNothing": "There is nothing to see here yet.",
+  "planNoEnd": "No end date",
+  "planUntil": "Until {date}",
+  "@planUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planGraceUntil": "Has ended. Everything stays until {date}",
+  "@planGraceUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planTrialBody": "You have been with us since the start, so you keep the larger limits for now. After that the free plan counts.",
+  "planGraceBody": "Your plan has ended. For a few days nothing changes. After that the free plan counts.",
+  "planUsage": "What you use",
+  "planServices": "Kinds of work",
+  "planPhotos": "Work photos",
+  "planDistance": "Distance in km",
+  "planUsed": "{used} of {limit}",
+  "@planUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "planHiddenTitle": "Customers do not see everything",
+  "planHiddenServices": "{count, plural, =1{1 kind of work is hidden.} other{{count} kinds of work are hidden.}}",
+  "@planHiddenServices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planHiddenPhotos": "{count, plural, =1{1 photo is hidden.} other{{count} photos are hidden.}}",
+  "@planHiddenPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planShorterWay": "With your plan, customers find you up to {km} km away.",
+  "@planShorterWay": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "planHiddenBody": "Nothing is deleted. It comes back with a larger plan.",
+  "planHiddenItem": "Hidden in your plan",
+  "planAlways": "With every plan you receive work requests and accept them.",
+  "planRank": "Your plan also moves you up a little in the results.",
+  "planManaged": "Plans are not sold in this app. Our team answers your questions."
 }

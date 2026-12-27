@@ -3,6 +3,7 @@ import { isRestricted } from "../accounts/restricted_phones.js";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
+import { readRights, requireRadius, requireServices } from "../plans/rights.js";
 import { personName } from "../users/profile.js";
 import { prepareQueue } from "./review_queue.js";
 import {
@@ -73,6 +74,14 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
 
     const statusRef = db.doc(`workers/${uid}/private/status`);
     const status = saved ? ((await tx.get(statusRef)).data() ?? {}) : {};
+    if (input.section === "services" || input.section === "area") {
+      const { limits } = await readRights(context, uid, saved, now);
+      if (input.section === "services") {
+        requireServices(input.serviceIds, saved?.["serviceIds"], limits);
+      } else {
+        requireRadius(input.radiusKm, saved?.["radiusKm"], limits);
+      }
+    }
     const changes = await publicChanges(context, input);
     const { live, pending } = splitForReview(saved, changes);
     const saveQueue = await prepareQueue(

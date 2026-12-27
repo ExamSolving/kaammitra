@@ -9,6 +9,7 @@ bool openNotificationTarget(Ref ref, GoRouter router, String kind, String id) {
   // Null means that the page belongs to both modes.
   final (AppMode?, String)? target = switch (kind) {
     'worker' => (AppMode.worker, AppRoutes.workerProfile),
+    'own_plan' => (AppMode.worker, AppRoutes.workerPlan),
     'own_reviews' => (AppMode.worker, AppRoutes.workerReviews),
     'received_enquiry' => (AppMode.worker, AppRoutes.workerJob(id)),
     'sent_enquiry' => (AppMode.customer, AppRoutes.customerJob(id)),

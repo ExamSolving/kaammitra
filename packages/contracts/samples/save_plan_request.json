@@ -1,0 +1,23 @@
+{
+  "requestId": "7d8c1c9e-1f0b-4c55-9b0e-0d6a5f3f1a09",
+  "payload": {
+    "action": "save",
+    "planId": null,
+    "tier": "starter",
+    "durationDays": 30,
+    "pricePaise": 9900,
+    "name": {
+      "en": "Starter",
+      "hi": "स्टार्टर"
+    },
+    "limits": {
+      "services": 2,
+      "portfolio": 8,
+      "radiusKm": 10,
+      "rankBoost": 4,
+      "featuredDays": 0,
+      "analytics": "summary"
+    },
+    "reason": "First price"
+  }
+}

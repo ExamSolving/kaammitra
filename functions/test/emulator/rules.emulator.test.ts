@@ -627,6 +627,44 @@ describe("daily work of staff", () => {
   });
 });
 
+describe("plans", () => {
+  beforeEach(() =>
+    env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      await setDoc(doc(db, "plans/starter_30_v1"), { status: "active", pricePaise: 9900 });
+      await setDoc(doc(db, "plans/starter_30_v2"), { status: "draft", pricePaise: 12900 });
+      await setDoc(doc(db, "subscriptions/grant_1"), { workerId: "ramesh", status: "active" });
+      await setDoc(doc(db, "workers/ramesh/private/entitlement"), { tier: "starter" });
+    }),
+  );
+
+  it("shows prices on sale to everybody, and drafts to staff only", async () => {
+    await assertSucceeds(getDoc(doc(guest(), "plans/starter_30_v1")));
+    await assertSucceeds(getDocs(query(collection(guest(), "plans"), where("status", "==", "active"))));
+    await assertFails(getDoc(doc(as("ramesh"), "plans/starter_30_v2")));
+    await assertFails(getDocs(collection(as("ramesh"), "plans")));
+    await assertSucceeds(getDocs(collection(asStaff("moderator"), "plans")));
+  });
+
+  it("shows a plan to its worker and staff, and never lets anybody write it", async () => {
+    await assertSucceeds(getDoc(doc(as("ramesh"), "workers/ramesh/private/entitlement")));
+    await assertSucceeds(getDoc(doc(asStaff("moderator"), "workers/ramesh/private/entitlement")));
+    await assertFails(getDoc(doc(as("anita"), "workers/ramesh/private/entitlement")));
+    const own = query(collection(as("ramesh"), "subscriptions"), where("workerId", "==", "ramesh"));
+    await assertSucceeds(getDocs(own));
+    await assertFails(getDocs(collection(as("ramesh"), "subscriptions")));
+    await assertFails(getDoc(doc(as("anita"), "subscriptions/grant_1")));
+    await assertFails(getDoc(doc(asStaff("moderator"), "subscriptions/grant_1")));
+    await assertSucceeds(getDoc(doc(asStaff("admin"), "subscriptions/grant_1")));
+    for (const db of [guest(), as("ramesh"), asStaff("super_admin")]) {
+      for (const path of ["plans/starter_30_v1", "subscriptions/grant_1", "workers/ramesh/private/entitlement"]) {
+        await assertFails(setDoc(doc(db, path), { tier: "business", status: "active", workerId: "ramesh" }));
+      }
+      await assertFails(updateDoc(doc(db, "app_config/public"), { plans: { isOn: false } }));
+    }
+  });
+});
+
 describe("everything without a rule of its own", () => {
   // Counters, locks and what later modules bring, such as payments.
   const closed = [
@@ -636,7 +674,6 @@ describe("everything without a rule of its own", () => {
     "restricted_phones/1",
     "worker_contacts/anita_draft_1",
     "payments/1",
-    "subscriptions/anita",
     "refunds/1",
     "coupons/WELCOME",
     "webhook_events/1",

@@ -20,6 +20,7 @@ abstract final class WorkerProfileModel {
   static WorkerProfile fromMap(String uid, Map<String, Object?> data) {
     final Object? availableFrom = data['availableFrom'];
     final Object? accountStatus = data['accountStatus'];
+    final Object? createdAt = data['createdAt'];
     return WorkerProfile(
       uid: uid,
       displayName: _text(data['displayName']) ?? '',
@@ -45,6 +46,7 @@ abstract final class WorkerProfileModel {
       rating: RatingTotals.fromMap(data),
       isPaused: accountStatus == 'paused',
       isBlocked: accountStatus == 'suspended' || accountStatus == 'banned',
+      createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
     );
   }
 
@@ -54,6 +56,7 @@ abstract final class WorkerProfileModel {
         path: _text(data['path']) ?? '',
         thumbPath: _text(data['thumbPath']) ?? '',
         serviceId: _text(data['serviceId']) ?? '',
+        isHidden: data['status'] == 'hidden',
       );
 
   /// The same as in functions/src/workers/request_reinstatement.ts.

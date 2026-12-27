@@ -5,7 +5,8 @@ What the apps and Cloud Functions agree on. Dart and TypeScript cannot share cla
 - `error_codes.json`: every error code, with the Firebase status it is sent as.
 - `staff_permissions.json`: the lowest staff role for each permission. The admin portal uses it to show or hide pages; the backend decides.
 - `default_limits.json`: limits for each account until staff change them.
-- `worker_limits.json`: how many services, kilometres and photos a worker may have.
+- `plan_rules.json`: kinds of plans, their highest limits, the limits of the pilot and of the free plan.
+- `plan_rights.json`: examples of what a worker may use at a given moment. Backend and app work it out themselves and must agree.
 - `worker_reasons.json`: why staff refuse a profile or stop an account. The app and the portal translate them.
 - `enquiry_rules.json`: limits, times of day and reasons for enquiries.
 - `booking_rules.json`: times, limits and reasons for accepted work.

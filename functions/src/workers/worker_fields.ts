@@ -1,7 +1,7 @@
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { z } from "zod";
 import { AppError } from "../core/errors.js";
-import { WORKER_LIMITS } from "./worker_limits.js";
+import { PLAN_RULES } from "../plans/plan_rules.js";
 import type { WorkerData } from "./worker_record.js";
 
 /** Seven or more digits in a row, also with spaces, dashes or Hindi digits. */
@@ -28,7 +28,8 @@ export const servicesFields = {
   serviceIds: z
     .array(z.string().regex(/^[a-z][a-z0-9_]{2,40}$/))
     .min(1)
-    .max(WORKER_LIMITS.services)
+    // The most of any plan. What this worker may choose is checked later.
+    .max(PLAN_RULES.maxLimits.services)
     .refine((ids) => new Set(ids).size === ids.length),
 };
 export const workFields = {
@@ -39,7 +40,7 @@ export const workFields = {
 };
 export const areaFields = {
   homeAreaId: z.string().regex(/^[a-z]{2}(_[a-z0-9]+){1,8}$/).max(80),
-  radiusKm: z.int().min(1).max(WORKER_LIMITS.radiusKm),
+  radiusKm: z.int().min(1).max(PLAN_RULES.maxLimits.radiusKm),
 };
 
 interface Database {

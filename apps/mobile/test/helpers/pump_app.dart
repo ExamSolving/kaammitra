@@ -21,6 +21,7 @@ import 'package:kaammitra_mobile/features/notifications/application/device_regis
 import 'package:kaammitra_mobile/features/notifications/application/notification_providers.dart';
 import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
+import 'package:kaammitra_mobile/features/worker_plan/application/plan_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +47,7 @@ Future<void> pumpApp(
   FakePushService? push,
   FakeDeviceRepository? devices,
   FakeNotificationRepository? notifications,
+  FakePlanRepository plan = const FakePlanRepository(),
   LocationService location = const FakeLocationService(),
 }) async {
   // Size of a small, common Android phone.
@@ -64,6 +66,7 @@ Future<void> pumpApp(
         profileRepositoryProvider.overrideWithValue(
           profiles ?? FakeProfileRepository(),
         ),
+        planRepositoryProvider.overrideWithValue(plan),
         locationServiceProvider.overrideWithValue(location),
         photoUrlProvider.overrideWithValue(
           (String path) => 'https://example.com/$path',

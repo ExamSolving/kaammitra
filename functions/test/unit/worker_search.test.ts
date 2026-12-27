@@ -14,7 +14,7 @@ import {
   syncAllWorkers,
   type Place,
 } from "../../src/workers/worker_listing.js";
-import { newWorker } from "../../src/workers/worker_record.js";
+import { newWorker, type WorkerData } from "../../src/workers/worker_record.js";
 import { FakeFirestore } from "../helpers/fake_firestore.js";
 
 const NOW = new Date("2027-01-15T06:30:00.000Z");
@@ -25,7 +25,12 @@ const places: Place[] = [
   { id: "padrauna", ...PADRAUNA },
   { id: "far", latitude: 27.5, longitude: 84.5 },
 ];
-const worker = (changes: object = {}) => ({
+/** As it is after syncWorker, when the plan hides nothing. */
+const worker = (changes: Record<string, unknown> = {}) => {
+  const saved = record(changes);
+  return { ...saved, shownServiceIds: saved["serviceIds"], reachKm: saved["radiusKm"], shownPhotos: saved["photoCount"] };
+};
+const record = (changes: Record<string, unknown>): WorkerData => ({
   ...newWorker(NOW),
   displayName: "Ramesh Kumar",
   serviceIds: ["plumber", "electrician"],
@@ -65,7 +70,7 @@ describe("search keys", () => {
 });
 
 describe("the ranking", () => {
-  const score = (changes: object) => rankScore(worker(changes), NOW);
+  const score = (changes: Record<string, unknown>) => rankScore(worker(changes), NOW);
 
   it("gives a new worker a fair start", () => {
     // 24 + 14 + 10.5 + 15 + 0

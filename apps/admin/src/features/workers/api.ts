@@ -167,6 +167,8 @@ function toWorker(
     visitChargePaise: data["visitChargePaise"] ?? null,
     startingPricePaise: data["startingPricePaise"] ?? null,
     radiusKm: data["radiusKm"] ?? null,
+    shownServiceIds: data["shownServiceIds"] ?? data["serviceIds"] ?? [],
+    shownPhotos: data["shownPhotos"] ?? photos.length,
     workingHours: data["workingHours"] ?? {},
     ratingAvg: data["ratingAvg"] ?? 0,
     ratingCount: data["ratingCount"] ?? 0,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
@@ -9,7 +10,6 @@ import 'package:kaammitra_mobile/features/catalogue/application/selected_area_co
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/area_bar.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
-import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -56,6 +56,10 @@ class _AreaFormState extends ConsumerState<AreaForm> {
   String? _areaId(ServiceArea? onPhone) =>
       _chosenId ?? widget.profile.homeAreaId ?? onPhone?.id;
 
+  /// What was saved with a larger plan may stay. Customers then find the
+  /// worker only as far as the plan goes.
+  int _maxRadius(int limit) => math.max(limit, widget.profile.radiusKm ?? 0);
+
   Future<bool?> _save() async {
     final String? areaId = _areaId(ref.read(selectedAreaProvider));
     if (areaId == null) {
@@ -64,7 +68,13 @@ class _AreaFormState extends ConsumerState<AreaForm> {
     }
     await ref
         .read(workerRepositoryProvider)
-        .saveArea(areaId: areaId, radiusKm: _radiusKm);
+        .saveArea(
+          areaId: areaId,
+          radiusKm: math.min(
+            _radiusKm,
+            _maxRadius(ref.read(ownLimitsProvider).radiusKm),
+          ),
+        );
     return false;
   }
 
@@ -73,10 +83,16 @@ class _AreaFormState extends ConsumerState<AreaForm> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String language = Localizations.localeOf(context).languageCode;
     final String? areaId = _areaId(ref.watch(selectedAreaProvider));
+    final int limit = ref.watch(ownLimitsProvider).radiusKm;
+    final int max = _maxRadius(limit);
+    final int radius = math.min(_radiusKm, max);
     final List<ServiceArea> covered = areaId == null
         ? const <ServiceArea>[]
         : ref.watch(
-            workerCoverageProvider((areaId: areaId, radiusKm: _radiusKm)),
+            workerCoverageProvider((
+              areaId: areaId,
+              radiusKm: math.min(radius, limit),
+            )),
           );
 
     return SectionForm(
@@ -98,20 +114,28 @@ class _AreaFormState extends ConsumerState<AreaForm> {
           ],
         ),
         FormSection(
-          title: l10n.workerRadius(_radiusKm),
+          title: l10n.workerRadius(radius),
           children: <Widget>[
             Slider(
               min: 1,
-              max: WorkerLimits.radiusKm.toDouble(),
-              divisions: WorkerLimits.radiusKm - 1,
-              value: _radiusKm.toDouble(),
-              label: l10n.areaDistance(_radiusKm),
+              max: max.toDouble(),
+              divisions: max > 1 ? max - 1 : null,
+              value: radius.toDouble(),
+              label: l10n.areaDistance(radius),
               semanticFormatterCallback: (double value) =>
                   l10n.areaDistance(value.round()),
               onChanged: isEnabled
                   ? (double value) => setState(() => _radiusKm = value.round())
                   : null,
             ),
+            if (radius > limit) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              NoticeBox(
+                icon: Icons.visibility_off_outlined,
+                tone: NoticeTone.warning,
+                message: l10n.planShorterWay(limit),
+              ),
+            ],
             if (covered.isNotEmpty) ...<Widget>[
               const SizedBox(height: AppSpacing.md),
               NoticeBox(

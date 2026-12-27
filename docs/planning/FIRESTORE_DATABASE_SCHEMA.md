@@ -185,6 +185,7 @@ erDiagram
 | `photoCount` | number | Work photos, for the limit; Function |
 | `hasWhatsapp` | boolean | Whether the worker uses WhatsApp, never the number; Function |
 | `searchKeys` | array of string | `serviceId\|areaId` and `any\|areaId`, at most 360; only for listed workers; Function |
+| `shownServiceIds`, `reachKm`, `shownPhotos` | array, number, number | What the plan shows of `serviceIds`, `radiusKm` and the photos; Function |
 | `featuredKeys` | array of string | `serviceId\|zoneId`; Function |
 | `availability` | string | `available`, `busy`, `off` |
 | `availableFrom` | timestamp or null | |
@@ -260,7 +261,7 @@ Agreement to be listed is stored as `users/{uid}/consents/worker_listing_1`.
 | `private/contact` | `phone`, `altPhone`, `whatsappPhone`, `address`, `geo` | Worker and staff with `workers.review` read. Function writes. Customers get the phone only through `getWorkerContact` |
 | `private/verification` | `idType`, `idSeenAt`, `checkedBy`, `checklist` (map), `method` (`in_person` or `video`), `notes`, `rejectionReason`, `submittedAt`, `decidedAt`, `suspendedBy`, `suspendedByRole`, `suspendedAt`, `assistedBy` | Staff with `workers.review`. The worker sees status and reason through `private/status` |
 | `private/status` | `statusReasonCode` (see `worker_reasons.json`), `messageToWorker`, `suspendedUntil`, `wasPaused`, `appealNote`, `appealStatus` (`open`, `refused`), `appealDecidedAt`, `pendingChanges` (map) | Worker and staff read. Function writes |
-| `private/entitlement` | `planId`, `tier`, `validUntil`, `graceUntil`, `limits` (map), `source`, `updatedAt` | Worker and staff read. **Function only writes** |
+| `private/entitlement` | `planId`, `subscriptionId`, `name`, `tier`, `validUntil`, `graceUntil`, `limits` (map), `source`, `updatedAt` | Worker and staff read. **Function only writes** |
 | `portfolio/{photoId}` | `path`, `thumbPath`, `serviceId`, `caption`, `status` (`processing`, `visible`, `hidden`, `removed`), `sortOrder` | Public if `visible`. Function writes |
 | `stats_daily/{yyyy-mm-dd}` | `views`, `contacts`, `enquiries`, `accepted` | Worker with analytics rights and staff read. Function writes |
 
@@ -556,7 +557,8 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 - **Relationships:** referenced by payments and subscriptions.
 - **Indexes:** `status` + `sortOrder`.
 - **Permissions:** public read when `active`. Super Admin writes through `upsertPlan`.
-- **Security:** a published version is never edited. A price change creates a new version, so earlier buyers keep what they bought.
+- **Free plan:** `free_0_v{n}`, price 0 and no end. Its limits are copied to `app_config/public.plans.freeLimits`.
+- **Security:** a version that was on sale is never edited. A price change creates a new version, so earlier buyers keep what they bought.
 
 ### 4.2 `payments`
 
@@ -877,7 +879,8 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
   "supportPhone": "+910000000000",
   "catalogueVersion": 7,
   "legalVersions": {"privacy": 1, "terms": 1},
-  "features": {"plansVisible": false, "urgentFlag": true}
+  "features": {"urgentFlag": true},
+  "plans": {"isOn": false, "startedAt": null, "trialUntil": null, "trialDone": false, "freeLimits": {}}
 }
 ```
 

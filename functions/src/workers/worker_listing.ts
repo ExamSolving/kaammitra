@@ -1,4 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
+import { configRef, entitlementRef, rightsOf, shownRadius, shownServices } from "../plans/rights.js";
 import { toMillis, type WorkerData } from "./worker_record.js";
 
 /** Stands for every service, so the home page needs one simple search. */
@@ -27,10 +28,10 @@ export function distanceKm(
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-/** One key for each service in each place that the worker reaches. */
+/** One key for each shown service in each place that the worker reaches. */
 export function searchKeys(worker: WorkerData, places: Place[]): string[] {
   const home = worker["centroid"] as Place | null | undefined;
-  const radius = worker["radiusKm"];
+  const radius = worker["reachKm"];
   if (worker["isListed"] !== true || !home || typeof radius !== "number") {
     return [];
   }
@@ -39,7 +40,7 @@ export function searchKeys(worker: WorkerData, places: Place[]): string[] {
     .filter(({ km }) => km <= radius)
     .sort((a, b) => a.km - b.km || (a.id < b.id ? -1 : 1))
     .slice(0, MAX_PLACES);
-  const services = [ANY_SERVICE, ...((worker["serviceIds"] ?? []) as string[])];
+  const services = [ANY_SERVICE, ...((worker["shownServiceIds"] ?? []) as string[])];
   return covered.flatMap(({ id }) => services.map((service) => `${service}|${id}`));
 }
 
@@ -47,7 +48,13 @@ export function searchKeys(worker: WorkerData, places: Place[]): string[] {
  * 0 to 100, see docs/planning/SYSTEM_ARCHITECTURE.md section 6.3. What is not
  * known yet counts as average, so new workers can be found.
  */
-export function rankScore(worker: WorkerData, now: Date, lastSeenAt?: unknown): number {
+export function rankScore(
+  worker: WorkerData,
+  now: Date,
+  lastSeenAt?: unknown,
+  /** From the plan, at most 10, so good work always counts far more. */
+  boost = 0,
+): number {
   const number = (field: string, fallback: number) =>
     typeof worker[field] === "number" ? worker[field] : fallback;
 
@@ -64,9 +71,9 @@ export function rankScore(worker: WorkerData, now: Date, lastSeenAt?: unknown): 
   const completeness =
     (worker["about"] ? 0.3 : 0) +
     (worker["startingPricePaise"] != null ? 0.3 : 0) +
-    (number("photoCount", 0) >= 2 ? 0.4 : 0);
+    (number("shownPhotos", 0) >= 2 ? 0.4 : 0);
 
-  const score = rating * 30 + response * 20 + completion * 15 + activity * 15 + completeness * 10;
+  const score = rating * 30 + response * 20 + completion * 15 + activity * 15 + completeness * 10 + boost;
   return Math.round(score * 10) / 10;
 }
 
@@ -91,7 +98,7 @@ export async function loadPlaces(db: Firestore): Promise<Place[]> {
 }
 
 /** Fields that only this file writes. Their change needs no further work. */
-const DERIVED = ["searchKeys", "rankScore", "hasWhatsapp"];
+const DERIVED = ["shownServiceIds", "reachKm", "shownPhotos", "searchKeys", "rankScore", "hasWhatsapp"];
 
 const withoutDerived = (worker: WorkerData | undefined): string =>
   JSON.stringify(
@@ -121,12 +128,36 @@ export async function syncWorker(
     const devices = await tx.get(
       db.collection(`users/${workerId}/devices`).orderBy("lastSeenAt", "desc").limit(1),
     );
+    const config = (await tx.get(configRef(db))).data();
+    const entitlement = (await tx.get(entitlementRef(db, workerId))).data();
+    const { limits } = rightsOf(config, worker, entitlement, now);
+
+    const count = typeof worker["photoCount"] === "number" ? worker["photoCount"] : 0;
+    const shownPhotos = Math.min(count, limits.portfolio);
+    // Photos are read only when some are hidden or have to be.
+    const photos =
+      count > limits.portfolio || Number(worker["shownPhotos"] ?? count) < count
+        ? (await tx.get(db.collection(`workers/${workerId}/portfolio`).orderBy("sortOrder", "desc"))).docs
+        : [];
+    const shown = {
+      shownServiceIds: shownServices(worker, limits),
+      reachKm: shownRadius(worker, limits),
+      shownPhotos,
+    };
     const next: WorkerData = {
-      searchKeys: searchKeys(worker, places),
-      rankScore: rankScore(worker, now, devices.docs[0]?.data()["lastSeenAt"]),
+      ...shown,
+      searchKeys: searchKeys({ ...worker, ...shown }, places),
+      rankScore: rankScore({ ...worker, ...shown }, now, devices.docs[0]?.data()["lastSeenAt"], limits.rankBoost),
       // Whether, never which number.
       hasWhatsapp: typeof contact?.["whatsappPhone"] === "string",
     };
+    // The newest photos stay. Hidden ones come back with a larger plan.
+    photos.forEach((photo, index) => {
+      const status = index < limits.portfolio ? "visible" : "hidden";
+      if (photo.data()["status"] !== status) {
+        tx.update(db.doc(`workers/${workerId}/portfolio/${photo.id}`), { status });
+      }
+    });
     if (DERIVED.every((field) => JSON.stringify(worker[field]) === JSON.stringify(next[field]))) {
       return false;
     }

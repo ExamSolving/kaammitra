@@ -74,7 +74,9 @@ export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
     if (block === "own") {
       throw new AppError("not-allowed-now", { fields: ["blocked"] });
     }
-    if (block || worker?.["isListed"] !== true || !(worker["serviceIds"] as string[]).includes(serviceId)) {
+    // Records from before the plans have no shown services yet.
+    const shown = (worker?.["shownServiceIds"] ?? worker?.["serviceIds"] ?? []) as string[];
+    if (block || worker?.["isListed"] !== true || !shown.includes(serviceId)) {
       throw new AppError("not-found");
     }
     const address = (await tx.get(db.doc(`users/${uid}/addresses/${input.addressId}`))).data();

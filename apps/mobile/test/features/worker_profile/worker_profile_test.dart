@@ -9,7 +9,6 @@ import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_payloads.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_profile_model.dart';
-import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
@@ -131,14 +130,6 @@ void main() {
       WorkerProfileModel.preparedFromMap(data, now: DateTime(2027, 2)),
       isNull,
     );
-  });
-
-  test('limits are the same as in the backend', () {
-    expect(_contract('worker_limits'), <String, Object?>{
-      'services': WorkerLimits.services,
-      'radiusKm': WorkerLimits.radiusKm,
-      'photos': WorkerLimits.photos,
-    });
   });
 
   test('working hours survive saving and loading', () {

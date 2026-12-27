@@ -158,13 +158,15 @@ This is the complete list. Other documents refer to these names.
 | `aggregateDailyStats` | Scheduled, nightly | Totals of the last 8 days | M15 |
 | `refreshStats` | Callable, staff | The same at once | M15 |
 | `exportReport` | Callable, staff | CSV, recorded in the audit log | M15 |
-| `upsertPlan` | Callable, Super Admin | New plan versions | M17 |
+| `upsertPlan` | Callable, Super Admin | New plan versions, on and off sale | M17 |
+| `switchPlans` | Callable, Super Admin | End of the free pilot, with a trial, and the way back | M17 |
+| `grantPlan` | Callable, Super Admin | Plan as a gift, for tests and goodwill | M17 |
 | `createPurchaseOrder` | Callable | Prices the purchase and creates a Razorpay order | M18 |
 | `confirmPayment` | Callable | Verifies checkout result with Razorpay | M18 |
 | `razorpayWebhook` | HTTPS | Verifies and stores webhook events | M18 |
 | `processPaymentEvent` | Firestore trigger | Applies stored events once | M18 |
 | `issuePayLink` | Callable, staff | Expiring link for one worker and purchase | M18 |
-| `runSubscriptionLifecycle` | Scheduled, hourly | Start, grace, expiry, reminders, featured end | M19 |
+| `runSubscriptionLifecycle` | Scheduled, hourly | M17: end of plans and of the trial. M19: start, reminders, featured end | M17, M19 |
 | `changeSubscription` | Callable | Schedule a downgrade; staff extension | M19 |
 | `refundPayment` | Callable, staff | Full or partial refund | M19 |
 | `reconcilePayments` | Scheduled, hourly and daily | Finds missed or mismatched payments | M19 |

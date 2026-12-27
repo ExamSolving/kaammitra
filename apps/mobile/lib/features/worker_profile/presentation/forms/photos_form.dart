@@ -18,7 +18,6 @@ import 'package:kaammitra_mobile/features/catalogue/application/catalogue_provid
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
-import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -215,6 +214,7 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
 
   @override
   Widget build(BuildContext context) {
+    final int limit = ref.watch(ownLimitsProvider).photos;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<WorkPhoto> photos =
         ref.watch(ownPhotosProvider).value ?? const <WorkPhoto>[];
@@ -276,9 +276,20 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
               ],
             ),
             FormSection(
-              title: l10n.photoWorkTitle(photos.length, WorkerLimits.photos),
+              title: l10n.photoWorkTitle(photos.length, limit),
               note: l10n.photoWorkNote,
               children: <Widget>[
+                if (photos.length > limit)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                    child: NoticeBox(
+                      icon: Icons.visibility_off_outlined,
+                      tone: NoticeTone.warning,
+                      message:
+                          '${l10n.planHiddenPhotos(photos.length - limit)} '
+                          '${l10n.planHiddenBody}',
+                    ),
+                  ),
                 if (photos.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
@@ -298,7 +309,7 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
                       ],
                     ),
                   ),
-                if (photos.length < WorkerLimits.photos &&
+                if (photos.length < limit &&
                     widget.profile.serviceIds.isNotEmpty)
                   AppButton(
                     label: l10n.photoWorkAdd,
@@ -427,7 +438,22 @@ class _WorkPhotoTile extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          AppPhoto(path: photo.thumbPath, semanticLabel: l10n.photoWork),
+          AppPhoto(
+            path: photo.thumbPath,
+            semanticLabel: photo.isHidden
+                ? '${l10n.photoWork}, ${l10n.planHiddenItem}'
+                : l10n.photoWork,
+          ),
+          if (photo.isHidden)
+            ColoredBox(
+              color: AppColors.surface.withValues(alpha: 0.72),
+              child: const Center(
+                child: Icon(
+                  Icons.visibility_off_outlined,
+                  color: AppColors.inkMuted,
+                ),
+              ),
+            ),
           Align(
             alignment: Alignment.topRight,
             child: IconButton(

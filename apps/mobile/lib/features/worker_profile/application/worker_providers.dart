@@ -1,10 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_area.dart';
+import 'package:kaammitra_mobile/features/worker_plan/application/plan_providers.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/entities/entitlement.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/entities/plan_rights.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -42,6 +47,44 @@ final ownReviewProvider = StreamProvider.autoDispose<WorkerReview>((ref) {
       ? const Stream<WorkerReview>.empty()
       : ref.watch(workerRepositoryProvider).watchReview(uid);
 });
+
+/// What the worker may use now. During the free pilot nothing is read for it.
+final ownPlanProvider = Provider.autoDispose<AsyncValue<PlanRights>>((ref) {
+  final PlanSettings settings = ref.watch(
+    appConfigProvider.select((AppConfig config) => config.plans),
+  );
+  if (!settings.isOn) {
+    return const AsyncValue<PlanRights>.data(PlanRights.pilot);
+  }
+  final AsyncValue<WorkerProfile?> worker = ref.watch(ownWorkerProvider);
+  final String? uid = worker.value?.uid;
+  final AsyncValue<Entitlement?> entitlement = uid == null
+      ? const AsyncValue<Entitlement?>.data(null)
+      : ref.watch(entitlementProvider(uid));
+  if (worker.isLoading && !worker.hasValue ||
+      entitlement.isLoading && !entitlement.hasValue) {
+    return const AsyncValue<PlanRights>.loading();
+  }
+  final Object? error = entitlement.hasValue ? null : entitlement.error;
+  return error != null
+      ? AsyncValue<PlanRights>.error(
+          error,
+          entitlement.stackTrace ?? StackTrace.empty,
+        )
+      : AsyncValue<PlanRights>.data(
+          PlanRights.at(
+            DateTime.now(),
+            settings: settings,
+            workerCreatedAt: worker.value?.createdAt,
+            entitlement: entitlement.value,
+          ),
+        );
+});
+
+/// For the forms. While the plan is unknown the backend is the only judge.
+final ownLimitsProvider = Provider.autoDispose<PlanLimits>(
+  (ref) => ref.watch(ownPlanProvider).value?.limits ?? PlanLimits.pilot,
+);
 
 /// The places within the radius, nearest first. The backend works with the
 /// same rule: distance between the middles of the places.

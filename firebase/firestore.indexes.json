@@ -25,6 +25,8 @@
     { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "completedAt", "order": "DESCENDING" }] },
     { "collectionGroup": "users", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "accountStatus", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
     { "collectionGroup": "users", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "marketingOptIn", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "ASCENDING" }] },
+    { "collectionGroup": "subscriptions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "graceEndsAt", "order": "ASCENDING" }] },
+    { "collectionGroup": "subscriptions", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "workerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
     { "collectionGroup": "stats", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" }] },
     { "collectionGroup": "stats", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "zoneId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" }] }
   ],

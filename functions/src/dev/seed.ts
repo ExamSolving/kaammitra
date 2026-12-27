@@ -60,7 +60,7 @@ async function seed(): Promise<void> {
     supportPhone: "+910000000000",
     catalogueVersion: 1,
     legalVersions: { privacy: 1, terms: 1 },
-    features: { plansVisible: false, urgentFlag: true },
+    features: { urgentFlag: true },
     ...stamp,
   });
   batch.set(db.doc("app_config/private"), {

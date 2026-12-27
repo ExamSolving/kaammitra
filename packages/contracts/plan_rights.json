@@ -1,0 +1,441 @@
+[
+  {
+    "name": "no settings yet",
+    "plans": null,
+    "workerCreatedAt": "2027-02-01T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-04-01T00:00:00Z",
+    "expected": {
+      "state": "pilot",
+      "tier": null,
+      "until": null,
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "plans are switched off",
+    "plans": {
+      "isOn": false,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-02-01T00:00:00Z",
+    "entitlement": {
+      "tier": "professional",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    },
+    "now": "2027-06-15T00:00:00Z",
+    "expected": {
+      "state": "pilot",
+      "tier": null,
+      "until": null,
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "a pilot worker in the trial",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-02-01T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-05-30T23:59:59Z",
+    "expected": {
+      "state": "trial",
+      "tier": null,
+      "until": "2027-05-31T00:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "the trial ends to the second",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-02-01T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-05-31T00:00:00Z",
+    "expected": {
+      "state": "free",
+      "tier": "free",
+      "until": null,
+      "limits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "a worker who joined later has no trial",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-05-03T00:00:00Z",
+    "expected": {
+      "state": "free",
+      "tier": "free",
+      "until": null,
+      "limits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "a plan during the trial never takes anything away",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-02-01T00:00:00Z",
+    "entitlement": {
+      "tier": "starter",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 2,
+        "portfolio": 8,
+        "radiusKm": 10,
+        "rankBoost": 4,
+        "featuredDays": 0,
+        "analytics": "summary"
+      }
+    },
+    "now": "2027-05-20T00:00:00Z",
+    "expected": {
+      "state": "active",
+      "tier": "starter",
+      "until": "2027-07-10T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 4,
+        "featuredDays": 0,
+        "analytics": "summary"
+      }
+    }
+  },
+  {
+    "name": "a plan just before its end",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": {
+      "tier": "professional",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    },
+    "now": "2027-07-10T11:59:59Z",
+    "expected": {
+      "state": "active",
+      "tier": "professional",
+      "until": "2027-07-10T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    }
+  },
+  {
+    "name": "the days of grace begin",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": {
+      "tier": "professional",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    },
+    "now": "2027-07-10T12:00:00Z",
+    "expected": {
+      "state": "grace",
+      "tier": "professional",
+      "until": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    }
+  },
+  {
+    "name": "the last second of grace",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": {
+      "tier": "professional",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    },
+    "now": "2027-07-13T11:59:59Z",
+    "expected": {
+      "state": "grace",
+      "tier": "professional",
+      "until": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    }
+  },
+  {
+    "name": "after the grace",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": {
+      "tier": "professional",
+      "validUntil": "2027-07-10T12:00:00Z",
+      "graceUntil": "2027-07-13T12:00:00Z",
+      "limits": {
+        "services": 3,
+        "portfolio": 20,
+        "radiusKm": 20,
+        "rankBoost": 8,
+        "featuredDays": 2,
+        "analytics": "detailed"
+      }
+    },
+    "now": "2027-07-13T12:00:00Z",
+    "expected": {
+      "state": "free",
+      "tier": "free",
+      "until": null,
+      "limits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "other free limits",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": 2,
+        "portfolio": 3,
+        "radiusKm": 7,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-07-01T00:00:00Z",
+    "expected": {
+      "state": "free",
+      "tier": "free",
+      "until": null,
+      "limits": {
+        "services": 2,
+        "portfolio": 3,
+        "radiusKm": 7,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  },
+  {
+    "name": "damaged free limits fall back",
+    "plans": {
+      "isOn": true,
+      "startedAt": "2027-05-01T00:00:00Z",
+      "trialUntil": "2027-05-31T00:00:00Z",
+      "freeLimits": {
+        "services": "many"
+      }
+    },
+    "workerCreatedAt": "2027-05-02T00:00:00Z",
+    "entitlement": null,
+    "now": "2027-07-01T00:00:00Z",
+    "expected": {
+      "state": "free",
+      "tier": "free",
+      "until": null,
+      "limits": {
+        "services": 1,
+        "portfolio": 3,
+        "radiusKm": 5,
+        "rankBoost": 0,
+        "featuredDays": 0,
+        "analytics": "none"
+      }
+    }
+  }
+]

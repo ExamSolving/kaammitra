@@ -47,6 +47,7 @@ import 'package:kaammitra_mobile/features/support/presentation/report_screen.dar
 import 'package:kaammitra_mobile/features/support/presentation/ticket_screen.dart';
 import 'package:kaammitra_mobile/features/worker_dashboard/presentation/worker_dashboard_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/own_plan_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/own_reviews_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_appeal_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_profile_screen.dart';
@@ -179,6 +180,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     context.go(AppRoutes.workerEdit(section.name)),
                 onAppeal: () => context.go(AppRoutes.workerAppeal),
                 onOpenReviews: () => context.go(AppRoutes.workerReviews),
+                onOpenPlan: () => context.go(AppRoutes.workerPlan),
               ),
             ),
             routes: _workerProfileRoutes,
@@ -448,6 +450,13 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
     builder: (BuildContext context, GoRouterState state) => OwnReviewsScreen(
       onReport: (String id) =>
           unawaited(_report(context, ReportTarget.review, id)),
+      onBack: () => context.go(AppRoutes.workerProfile),
+    ),
+  ),
+  GoRoute(
+    path: 'plan',
+    builder: (BuildContext context, GoRouterState state) => OwnPlanScreen(
+      onOpenHelp: () => context.push<void>(AppRoutes.help),
       onBack: () => context.go(AppRoutes.workerProfile),
     ),
   ),

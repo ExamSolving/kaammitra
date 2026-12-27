@@ -48,6 +48,8 @@ import 'package:kaammitra_mobile/features/reviews/application/review_providers.d
 import 'package:kaammitra_mobile/features/reviews/data/repositories/firestore_review_repository.dart';
 import 'package:kaammitra_mobile/features/support/application/support_providers.dart';
 import 'package:kaammitra_mobile/features/support/data/repositories/firestore_support_repository.dart';
+import 'package:kaammitra_mobile/features/worker_plan/application/plan_providers.dart';
+import 'package:kaammitra_mobile/features/worker_plan/data/repositories/firestore_plan_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
@@ -121,6 +123,9 @@ Future<void> bootstrap() async {
             FirebaseFirestore.instance,
             ref.watch(backendClientProvider),
           ),
+        ),
+        planRepositoryProvider.overrideWith(
+          (ref) => FirestorePlanRepository(FirebaseFirestore.instance),
         ),
         discoveryRepositoryProvider.overrideWith(
           (ref) => FirestoreDiscoveryRepository(

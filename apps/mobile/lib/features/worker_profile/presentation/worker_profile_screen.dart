@@ -3,6 +3,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
@@ -13,11 +14,13 @@ import 'package:kaammitra_mobile/features/auth/domain/entities/session.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/push_permission_card.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/own_rating_card.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/entities/plan_rights.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_review.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/availability_card.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/plan_texts.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/prepared_card.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_list.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/suspension_card.dart';
@@ -35,6 +38,7 @@ class WorkerProfileScreen extends ConsumerWidget {
     required this.onEdit,
     required this.onAppeal,
     required this.onOpenReviews,
+    required this.onOpenPlan,
     required this.onOpenNotifications,
     super.key,
   });
@@ -45,6 +49,7 @@ class WorkerProfileScreen extends ConsumerWidget {
   final ValueChanged<WorkerSection> onEdit;
   final VoidCallback onAppeal;
   final VoidCallback onOpenReviews;
+  final VoidCallback onOpenPlan;
   final VoidCallback onOpenNotifications;
 
   @override
@@ -112,6 +117,7 @@ class WorkerProfileScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         OwnRatingCard(totals: profile.rating, onOpen: onOpenReviews),
+        if (!profile.isBlocked) _PlanRow(onOpen: onOpenPlan),
         // After sending the profile there is something to wait for.
         if (profile.verification != Verification.draft)
           const PushPermissionCard(),
@@ -128,6 +134,35 @@ class WorkerProfileScreen extends ConsumerWidget {
         ],
       ],
     );
+  }
+}
+
+/// Appears when the free pilot is over.
+class _PlanRow extends ConsumerWidget {
+  const _PlanRow({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final PlanRights? rights = ref.watch(ownPlanProvider).value;
+    return rights == null || rights.state == PlanState.pilot
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: RowGroup(
+              children: <Widget>[
+                AppRow(
+                  icon: Icons.workspace_premium_outlined,
+                  label: AppLocalizations.of(context).planTitle,
+                  body:
+                      '${planName(context, rights)} · '
+                      '${planUntil(context, rights)}',
+                  onTap: onOpen,
+                ),
+              ],
+            ),
+          );
   }
 }
 

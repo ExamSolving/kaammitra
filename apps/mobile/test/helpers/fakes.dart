@@ -42,6 +42,8 @@ import 'package:kaammitra_mobile/features/support/domain/entities/account_deleti
 import 'package:kaammitra_mobile/features/support/domain/entities/report.dart';
 import 'package:kaammitra_mobile/features/support/domain/entities/support_ticket.dart';
 import 'package:kaammitra_mobile/features/support/domain/repositories/support_repository.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/entities/entitlement.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/repositories/plan_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
@@ -168,6 +170,16 @@ class FakeAppConfigSource implements AppConfigSource {
 
   @override
   Stream<AppConfig> watch() => Stream<AppConfig>.value(config);
+}
+
+class FakePlanRepository implements PlanRepository {
+  const FakePlanRepository([this.entitlement]);
+
+  final Entitlement? entitlement;
+
+  @override
+  Stream<Entitlement?> watchEntitlement(String uid) =>
+      Stream<Entitlement?>.value(entitlement);
 }
 
 /// Accepts the code 123456.

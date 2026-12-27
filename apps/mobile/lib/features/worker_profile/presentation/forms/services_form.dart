@@ -9,12 +9,11 @@ import 'package:kaammitra_mobile/features/catalogue/application/catalogue_provid
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/service_look.dart';
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
-import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_limits.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/section_form.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Up to three services. The first one that is tapped is the main one.
+/// As many services as the plan allows. The first one that is tapped is the main one.
 class ServicesForm extends ConsumerStatefulWidget {
   const ServicesForm({
     required this.initial,
@@ -41,14 +40,17 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
 
   void _toggle(String id) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final int limit = ref.read(ownLimitsProvider).services;
     setState(() {
       _error = null;
       if (_chosen.contains(id)) {
         _chosen.remove(id);
-      } else if (_chosen.length < WorkerLimits.services) {
+      } else if (_chosen.length < limit ||
+          // Saved with a larger plan. It may stay, hidden.
+          widget.initial.contains(id)) {
         _chosen.add(id);
       } else {
-        _error = l10n.workerServicesLimit(WorkerLimits.services);
+        _error = l10n.workerServicesLimit(limit);
       }
     });
   }
@@ -65,6 +67,7 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String language = Localizations.localeOf(context).languageCode;
+    final int limit = ref.watch(ownLimitsProvider).services;
     return ref
         .watch(activeServicesProvider)
         .when(
@@ -86,7 +89,7 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
             builder: (BuildContext context, {required bool isEnabled}) =>
                 <Widget>[
                   SectionLabel(
-                    l10n.workerServicesTitle(WorkerLimits.services),
+                    l10n.workerServicesTitle(limit),
                     note: widget.isLocked
                         ? l10n.workerLocked
                         : l10n.workerServicesNote,
@@ -99,6 +102,8 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
                         title: service.name.resolve(language),
                         body: _chosen.firstOrNull == service.id
                             ? l10n.workerMainService
+                            : _chosen.indexOf(service.id) >= limit
+                            ? l10n.planHiddenItem
                             : null,
                         isSelected: _chosen.contains(service.id),
                         onTap: () {
