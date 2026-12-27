@@ -85,5 +85,7 @@ export { grantPlan } from "./plans/grant_plan.js";
 export { runSubscriptionLifecycle } from "./plans/plan_jobs.js";
 
 if (isEmulator) {
+  // M18: payments with test money, see payments/index.ts
+  Object.assign(exports, require("./payments/index.js"));
   Object.assign(exports, require("./dev/core_check.js"));
 }

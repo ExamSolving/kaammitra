@@ -55,6 +55,10 @@
     "max": 10,
     "per": "hour"
   },
+  "confirmPayment": {
+    "max": 120,
+    "per": "hour"
+  },
   "createSupportTicket": {
     "max": 5,
     "per": "day"

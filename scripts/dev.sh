@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts everything for local work: backend, sample data and admin portal.
+# Starts everything for local work: backend, sample data, portal and website.
 # It is free and never touches the live project. Stop with Ctrl+C.
 #   bash scripts/dev.sh           keep the data of the last time
 #   bash scripts/dev.sh --fresh   start again with sample data
@@ -8,7 +8,7 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-PORTS=(3000 4000 5001 8080 9099 9199)
+PORTS=(3000 3001 4000 5001 8080 9099 9199)
 ROOT="$(pwd -P)"
 
 # Programs that use our ports. With "ours": only those started from this folder.
@@ -60,12 +60,19 @@ npm --prefix apps/admin ci --no-fund --no-audit
 (cd apps/admin && NEXT_PUBLIC_EMULATOR=1 exec node_modules/.bin/next dev --port 3000) &
 PORTAL=$!
 trap 'kill "$PORTAL" 2>/dev/null || true' EXIT
+npm --prefix apps/website ci --no-fund --no-audit
+(cd apps/website && NEXT_PUBLIC_EMULATOR=1 exec node_modules/.bin/next dev --port 3001) &
+WEBSITE=$!
+trap 'kill "$PORTAL" "$WEBSITE" 2>/dev/null || true' EXIT
 
 cat <<'TEXT'
 
 The portal opens at http://localhost:3000 once "Ready" appears below.
   Email     super_admin@example.com
   Password  kaammitra-local
+
+The website where workers pay opens at http://localhost:3001
+  Test payments need your Razorpay test keys: bash scripts/razorpay_test_keys.sh
 
 TEXT
 bash scripts/test_backend.sh --serve "$@"

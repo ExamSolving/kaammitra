@@ -38,11 +38,12 @@ This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It 
 ## Everyday work (free, nothing is live)
 
 ```bash
-bash scripts/dev.sh           # local backend and admin portal; stop with Ctrl+C
+bash scripts/dev.sh           # local backend, admin portal and website; stop with Ctrl+C
 bash scripts/dev.sh --fresh   # the same, but start again with sample data
 bash scripts/dev.sh --stop    # stop one that is still running somewhere
 ```
 
+- Website for workers: http://localhost:3001. Test payments: `bash scripts/razorpay_test_keys.sh` once, then see `docs/TEST_PAYMENTS.md`
 - Portal: http://localhost:3000, `super_admin@example.com` with the password `kaammitra-local`
 - Data and logins: http://127.0.0.1:4000
 - App, in a second Terminal window: `bash scripts/run_app.sh`. It works with the Android emulator and with a real phone connected by USB
@@ -55,6 +56,7 @@ What you enter is saved every two minutes and at Ctrl+C. The Firebase project ca
 bash scripts/test_backend.sh --serve   # first Terminal window: local backend
 bash scripts/test_admin.sh --serve     # second window: open http://localhost:3000
 bash scripts/test_admin.sh             # check everything
+bash scripts/test_website.sh           # the same for the website
 bash scripts/deploy_admin.sh           # publish
 ```
 

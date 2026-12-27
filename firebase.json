@@ -36,7 +36,7 @@
     "source": "functions",
     "runtime": "nodejs24",
     "predeploy": ["npm --prefix functions run build"],
-    "ignore": ["node_modules", "src", "test", ".git", "*.log", "tsconfig*.json"]
+    "ignore": ["node_modules", "src", "test", ".git", ".secret.local", "*.log", "tsconfig*.json"]
   },
   "emulators": {
     "auth": { "port": 9099 },

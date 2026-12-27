@@ -46,6 +46,9 @@ step "Type check"
 npm --prefix functions run typecheck
 npm --prefix functions run build
 
+# Empty Razorpay keys, unless scripts/razorpay_test_keys.sh saved real ones.
+bash scripts/razorpay_test_keys.sh --prepare
+
 step "Unit tests"
 npm --prefix functions test
 

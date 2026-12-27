@@ -4,6 +4,7 @@ const PATHS = {
   jobs: "M4 8h16v11H4ZM9 8V5h6v3M4 13h16",
   customers: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0",
   plans: "M3 7h18v11H3ZM3 11h18M7 15h4",
+  payments: "M7 4h11M7 8.5h11M7 4h3.5a4.5 4.5 0 0 1 0 9H7l7.5 7",
   news: "M4 10v4h3l7 4V6l-7 4ZM17.5 9a4 4 0 0 1 0 6",
   statistics: "M4 20h16M7 16v-5M12 16V6M17 16v-8",
   workers: "M4 20v-1.5A5.5 5.5 0 0 1 9.5 13h3M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM14.5 17.5l2 2 4-4.5",

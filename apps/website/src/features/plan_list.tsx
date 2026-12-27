@@ -1,0 +1,102 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/button";
+import { Icon, Note } from "@/components/ui";
+import { formatRupees } from "@/lib/format";
+import { useText } from "@/text/text";
+import type { Account, Offer, Plan } from "./account";
+
+/** What 90 days save against three times 30 days. */
+export function saving(plan: Plan, plans: Plan[]): number {
+  const month = plans.find(({ tier, durationDays }) => tier === plan.tier && durationDays === 30);
+  return month ? Math.max(0, Math.round((month.pricePaise * plan.durationDays) / 30) - plan.pricePaise) : 0;
+}
+
+interface PlanListProps {
+  offer: Offer;
+  /** Null for visitors: they see prices and are asked to sign in. */
+  account: Account | null;
+  onChoose: (plan: Plan) => void;
+}
+
+export function PlanList({ offer, account, onChoose }: PlanListProps) {
+  const { text, language } = useText();
+  const durations = [...new Set(offer.plans.map(({ durationDays }) => durationDays))].sort((a, b) => a - b);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const duration = chosen ?? durations[0];
+  const shown = offer.plans.filter(({ durationDays }) => durationDays === duration);
+  const runs = account?.current?.isPaid ? account.current.tier : null;
+
+  if (!offer.isOn) return <Note kind="info">{text.plansOff}</Note>;
+  if (offer.plans.length === 0) return <Note kind="info">{text.noPlans}</Note>;
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-2xl text-navy">{text.plansTitle}</h2>
+        {durations.length > 1 && (
+          <div role="group" aria-label={text.duration} className="flex rounded-full border border-border bg-surface p-1">
+            {durations.map((days) => (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={days === duration}
+                onClick={() => setChosen(days)}
+                className={`min-h-10 rounded-full px-5 font-semibold ${days === duration ? "bg-navy text-white" : "text-ink-muted"}`}
+              >
+                {text.days(days)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+        {shown.map((plan) => {
+          const { limits } = plan;
+          const saved = saving(plan, offer.plans);
+          const isBlocked = runs !== null && runs !== plan.tier;
+          return (
+            <article key={plan.id} className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-card">
+              <header>
+                <h3 className="text-xl text-orange-deep">{plan.name[language]}</h3>
+                <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-4xl font-semibold text-navy">{formatRupees(plan.pricePaise)}</span>
+                  <span className="text-ink-muted">/ {text.days(plan.durationDays)}</span>
+                </p>
+                {saved > 0 && (
+                  <p className="mt-2 inline-block rounded-full bg-success-soft px-3 py-0.5 text-sm font-semibold text-success">
+                    {text.save(formatRupees(saved))}
+                  </p>
+                )}
+              </header>
+              <ul className="flex flex-1 flex-col gap-2.5">
+                {[
+                  text.services(limits.services),
+                  text.photos(limits.portfolio),
+                  text.distance(limits.radiusKm),
+                  limits.rankBoost > 0 && text.rank,
+                  limits.featuredDays > 0 && text.featured(limits.featuredDays),
+                ]
+                  .filter((line) => line !== false)
+                  .map((line) => (
+                    <li key={line} className="flex gap-2">
+                      <Icon name="check" className="mt-0.5 size-5 text-success" />
+                      {line}
+                    </li>
+                  ))}
+              </ul>
+              {isBlocked ? (
+                <p className="text-sm text-ink-muted">{text.otherPlan}</p>
+              ) : (
+                <Button kind={account ? "primary" : "secondary"} onClick={() => onChoose(plan)}>
+                  {!account ? text.signInFirst : runs === plan.tier ? text.renew : text.choose}
+                </Button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <p className="text-sm text-ink-muted">{text.fairness}</p>
+    </section>
+  );
+}

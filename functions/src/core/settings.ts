@@ -21,6 +21,8 @@ export const DEFAULT_LIMITS = {
   replyToReview: { max: 20, per: "day" },
   previewPromotion: { max: 10, per: "hour" },
   createPurchaseOrder: { max: 10, per: "hour" },
+  /** Also every look of the page at an open payment. */
+  confirmPayment: { max: 120, per: "hour" },
   createSupportTicket: { max: 5, per: "day" },
   replySupportTicket: { max: 30, per: "day" },
   blockUser: { max: 30, per: "day" },

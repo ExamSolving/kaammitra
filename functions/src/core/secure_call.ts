@@ -10,6 +10,7 @@ import {
 } from "./notifications.js";
 import { rateWindow } from "./rate_limit.js";
 import type { LimitedAction, Settings } from "./settings.js";
+import { toMillis } from "./time.js";
 import { hasPermission, readStaff, type Permission, type StaffMember } from "./staff.js";
 
 /** What a function receives after every check has passed. */
@@ -46,10 +47,21 @@ export interface StaffContext<Input> extends CallContext<Input> {
 
 type JsonObject = Record<string, unknown>;
 
+/** Somebody with a pay link instead of a login. */
+export interface LinkContext<Input> extends CallContext<Input> {
+  link: { id: string; data: Record<string, unknown> };
+}
+
 interface CommonOptions<Schema extends z.ZodType> {
   name: string;
   input: Schema;
   rateLimit?: LimitedAction;
+  /**
+   * Work with another service after everything is saved, whose result the
+   * caller needs. It also runs when a request is repeated, so it must find out
+   * by itself what is already done.
+   */
+  finish?(output: JsonObject, deps: Dependencies): Promise<JsonObject>;
 }
 
 export interface UserCallOptions<Schema extends z.ZodType> extends CommonOptions<Schema> {
@@ -71,7 +83,14 @@ export interface StaffCallOptions<Schema extends z.ZodType> extends CommonOption
   handler(context: StaffContext<z.output<Schema>>): Promise<JsonObject>;
 }
 
+/** The input must have a `token`. Its worker counts as the caller. */
+export interface LinkCallOptions<Schema extends z.ZodType> extends CommonOptions<Schema> {
+  access: "link";
+  handler(context: LinkContext<z.output<Schema>>): Promise<JsonObject>;
+}
+
 export type SecureCallOptions<Schema extends z.ZodType> =
+  | LinkCallOptions<Schema>
   | UserCallOptions<Schema>
   | StaffCallOptions<Schema>;
 
@@ -102,6 +121,11 @@ export interface Dependencies {
 const STAFF_SESSION_SECONDS = 12 * 60 * 60;
 const REQUEST_KEY_HOURS = 24;
 
+const NO_LOGIN: Caller = { uid: "", phone: null, authTime: 0, hasSecondFactor: false };
+
+/** Only this is saved of a pay link, so nobody can read a working one. */
+export const hashToken = (token: string): string => createHash("sha256").update(token).digest("hex");
+
 const envelope = z.strictObject({
   requestId: z.string().regex(/^[A-Za-z0-9-]{16,64}$/),
   payload: z.unknown(),
@@ -116,7 +140,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
   const now = deps.now();
 
   // 1. Who is calling? Checked first, so strangers never cause a database read.
-  const caller = call.caller;
+  const caller = options.access === "link" ? NO_LOGIN : call.caller;
   if (!caller) {
     throw new AppError("sign-in-required");
   }
@@ -151,7 +175,12 @@ export async function runSecureCall<Schema extends z.ZodType>(
     // Firestore may run this block again, so nothing may carry over.
     afterCommit = [];
     const { db } = deps;
-    const uid = caller.uid;
+    let uid = caller.uid;
+    let link: LinkContext<unknown>["link"] | null = null;
+    if (options.access === "link") {
+      link = await openLink(tx, db, (input as { token: string }).token, now);
+      uid = String(link.data["workerId"]);
+    }
 
     // 4. Is the account in good standing, and allowed to do this?
     let user: JsonObject | null = null;
@@ -167,7 +196,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
       }
     } else {
       user = (await tx.get(db.doc(`users/${uid}`))).data() ?? null;
-      if (!user && !options.allowMissingProfile) {
+      if (!user && !(options.access === "user" && options.allowMissingProfile)) {
         throw new AppError("profile-required");
       }
       if (user && user["accountStatus"] !== "active") {
@@ -176,7 +205,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
     }
 
     // 5. Was this request already handled?
-    const keyRef = db.doc(`request_keys/${uid}_${requestId}`);
+    const keyRef = db.doc(`request_keys/${link?.id ?? uid}_${requestId}`);
     const earlier = (await tx.get(keyRef)).data();
     if (earlier) {
       if (earlier["inputHash"] !== inputHash) {
@@ -187,7 +216,7 @@ export async function runSecureCall<Schema extends z.ZodType>(
 
     // 6. Is the caller within the limit?
     const saveCount = options.rateLimit
-      ? await checkRateLimit(tx, db, options.rateLimit, uid, settings, now)
+      ? await checkRateLimit(tx, db, options.rateLimit, link?.id ?? uid, settings, now)
       : null;
 
     // 7. Do the work.
@@ -232,6 +261,8 @@ export async function runSecureCall<Schema extends z.ZodType>(
       if (audits === 0 && options.requiresAudit !== false) {
         throw new Error(`${options.name} changed data without an audit entry.`);
       }
+    } else if (options.access === "link") {
+      output = await options.handler({ ...context, link: link as LinkContext<unknown>["link"] });
     } else {
       output = await options.handler(context);
     }
@@ -262,7 +293,17 @@ export async function runSecureCall<Schema extends z.ZodType>(
   if (isIncomplete) {
     throw new AppError("unexpected");
   }
-  return result;
+  return options.finish ? options.finish(result, deps) : result;
+}
+
+/** A wrong, old or stopped link looks the same as one that never existed. */
+async function openLink(tx: Transaction, db: Firestore, token: string, now: Date) {
+  const id = hashToken(token);
+  const data = (await tx.get(db.doc(`pay_links/${id}`))).data();
+  if (!data || data["revokedAt"] || toMillis(data["expiresAt"]) <= now.getTime()) {
+    throw new AppError("not-found");
+  }
+  return { id, data };
 }
 
 async function checkRateLimit(

@@ -39,7 +39,7 @@ function getDependencies(): Dependencies {
 export function secureCallable<Schema extends z.ZodType>(
   options: SecureCallOptions<Schema>,
   /** Only for functions that need more than the usual memory or time. */
-  runtime: Pick<CallableOptions, "memory" | "timeoutSeconds" | "concurrency"> = {},
+  runtime: Pick<CallableOptions, "memory" | "timeoutSeconds" | "concurrency" | "secrets"> = {},
 ): CallableFunction<unknown, Promise<Record<string, unknown>>> {
   return onCall(runtime, async (request) => {
     const startedAt = Date.now();

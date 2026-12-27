@@ -614,6 +614,8 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 - **Permissions:** the worker reads their own. Staff with `payments.view` read. **Function only writes.**
 - **Security:** no card, UPI ID or bank details. Razorpay keeps those.
 
+**As built in M18:** also `plan` (copy of tier, name, days and limits), `isOpen`, `needsReview`, `reviewReason`, `duplicatePaymentIds`, `linkId`, `isTest`, `orderRequestedAt`. More indexes: `workerId` + `expiresAt`, `isOpen` + `createdAt`, `needsReview` + `createdAt`.
+
 ### 4.3 `payment_events`
 
 - **Purpose:** every verified webhook event, stored before processing.

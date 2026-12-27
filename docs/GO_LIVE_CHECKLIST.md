@@ -18,7 +18,7 @@ The emulator runs the same functions and database rules as the live project. Sec
 
 ## 1. On your computer
 
-- [ ] All checks pass: `bash scripts/test_backend.sh`, `bash scripts/test_admin.sh`, `bash scripts/setup_mobile.sh`
+- [ ] All checks pass: `bash scripts/test_backend.sh`, `bash scripts/test_admin.sh`, `bash scripts/test_website.sh`, `bash scripts/setup_mobile.sh`
 - [ ] The app test passes: `bash scripts/dev.sh`, then `bash scripts/test_app.sh` in a second window
 - [ ] The way of `PILOT.md` section 2 works completely on the emulator
 - [ ] The lawyer's texts are in `apps/mobile/assets/legal/notices_v1.json`, and the section "Draft" is gone. The public pages of the portal use the same file

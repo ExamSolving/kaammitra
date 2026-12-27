@@ -1,6 +1,8 @@
 import { AppError } from "../core/errors.js";
 import type { CallContext } from "../core/secure_call.js";
 
+export { toMillis } from "../core/time.js";
+
 export const VERIFICATION = [
   "draft",
   "submitted",
@@ -100,14 +102,6 @@ export function newWorkerStatus(now: Date): WorkerData {
 /** Customers can find a worker only if both states are good. */
 export const isListable = (worker: WorkerData): boolean =>
   worker["verificationStatus"] === "approved" && worker["accountStatus"] === "active";
-
-/** Milliseconds of a saved time, or 0 when there is none. */
-export const toMillis = (value: unknown): number =>
-  value instanceof Date
-    ? value.getTime()
-    : typeof value === "object" && value !== null && "toMillis" in value
-      ? (value as { toMillis(): number }).toMillis()
-      : 0;
 
 /** Names of the parts that staff need before they can check a profile. */
 export function missingParts(worker: WorkerData): string[] {

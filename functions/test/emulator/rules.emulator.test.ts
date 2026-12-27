@@ -673,7 +673,8 @@ describe("everything without a rule of its own", () => {
     "enquiry_locks/anita_draft_plumber",
     "restricted_phones/1",
     "worker_contacts/anita_draft_1",
-    "payments/1",
+    "pay_links/1",
+    "counters/receipt_2027_28",
     "refunds/1",
     "coupons/WELCOME",
     "webhook_events/1",
@@ -693,7 +694,32 @@ describe("everything without a rule of its own", () => {
         await assertFails(setDoc(doc(db, path), { status: "paid" }));
         await assertFails(deleteDoc(doc(db, path)));
       }
+      await assertFails(getDocs(collection(db, "refunds")));
+    }
+  });
+});
+
+describe("payments", () => {
+  it("are read by the worker who paid and by admins, and written by nobody", async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), "payments/one"), { workerId: "ramesh", status: "created" });
+      await setDoc(doc(context.firestore(), "payment_events/one"), { result: "paid" });
+    });
+    await assertSucceeds(getDoc(doc(as("ramesh"), "payments/one")));
+    await assertSucceeds(getDocs(query(collection(as("ramesh"), "payments"), where("workerId", "==", "ramesh"))));
+    for (const db of [guest(), as("anita"), asStaff("moderator")]) {
+      await assertFails(getDoc(doc(db, "payments/one")));
+      await assertFails(getDoc(doc(db, "payment_events/one")));
       await assertFails(getDocs(collection(db, "payments")));
+    }
+    await assertFails(getDoc(doc(as("ramesh"), "payment_events/one")));
+    await assertSucceeds(getDocs(collection(asStaff("admin"), "payments")));
+    await assertSucceeds(getDoc(doc(asStaff("admin"), "payment_events/one")));
+    for (const db of [as("ramesh"), asStaff("admin"), asStaff("super_admin")]) {
+      for (const path of ["payments/one", "payment_events/one"]) {
+        await assertFails(setDoc(doc(db, path), { workerId: "ramesh", status: "captured" }));
+        await assertFails(deleteDoc(doc(db, path)));
+      }
     }
   });
 });

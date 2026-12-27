@@ -7,6 +7,8 @@ import { Dialog } from "@/components/dialog";
 import { SelectField, TextField } from "@/components/field";
 import { Message } from "@/components/message";
 import { Fact, Panel } from "@/components/panel";
+import { websiteUrl } from "@/features/payments/api";
+import { PayLinkDialog } from "@/features/payments/pay_link";
 import { useStaff } from "@/features/staff_auth/session";
 import type { Worker } from "@/features/workers/worker";
 import { errorMessage } from "@/lib/error_message";
@@ -21,10 +23,12 @@ const text = en.plans.worker;
 
 /** What the worker may use now, and gifts by a Super Admin. */
 export function WorkerPlan({ worker }: { worker: Worker }) {
-  const mayGive = can(useStaff().role, "plans.edit");
+  const { role } = useStaff();
+  const mayGive = can(role, "plans.edit");
+  const maySendLink = websiteUrl !== null && can(role, "payments.link");
   const plans = usePlanSwitch();
   const entitlement = useEntitlement(worker.uid);
-  const [open, setOpen] = useState<"give" | "end" | null>(null);
+  const [open, setOpen] = useState<"give" | "end" | "link" | null>(null);
   const error = plans.error ?? entitlement.error;
   if (error) return <Message kind="error">{errorMessage(error)}</Message>;
   if (!plans.data || entitlement.data === undefined) return <p aria-busy>{en.loading}</p>;
@@ -54,18 +58,26 @@ export function WorkerPlan({ worker }: { worker: Worker }) {
         </Fact>
         {worker.isListed && <Fact label={text.hidden}>{hidden || text.nothingHidden}</Fact>}
       </Panel>
-      {mayGive && plans.data.isOn && worker.verification === "approved" && (
-        <div className="flex gap-3">
-          <Button kind="secondary" onClick={() => setOpen("give")}>
-            {text.give}
-          </Button>
-          {hasPlan && entitlement.data!.source === "staff_grant" && (
+      {(mayGive || maySendLink) && plans.data.isOn && worker.verification === "approved" && (
+        <div className="flex flex-wrap gap-3">
+          {maySendLink && (
+            <Button kind="secondary" onClick={() => setOpen("link")}>
+              {en.payments.link.button}
+            </Button>
+          )}
+          {mayGive && (
+            <Button kind="secondary" onClick={() => setOpen("give")}>
+              {text.give}
+            </Button>
+          )}
+          {mayGive && hasPlan && entitlement.data!.source === "staff_grant" && (
             <Button kind="secondary" onClick={() => setOpen("end")}>
               {text.end}
             </Button>
           )}
         </div>
       )}
+      {open === "link" && <PayLinkDialog uid={worker.uid} name={worker.displayName} onClose={() => setOpen(null)} />}
       {open === "give" && <GiveDialog uid={worker.uid} onClose={() => setOpen(null)} />}
       {open === "end" && <EndDialog uid={worker.uid} onClose={() => setOpen(null)} />}
     </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { publicText } from "@/features/public/text";
 
-/** Pages for everybody, until KaamMitra has a website of its own (M18). */
+/** Pages for everybody, until the website of apps/website goes live (M19). */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-8 p-5 sm:p-10">

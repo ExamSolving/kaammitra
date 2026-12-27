@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AppError } from "../../src/core/errors.js";
 import {
+  hashToken,
   runSecureCall,
   type Caller,
   type SecureCallOptions,
@@ -36,7 +37,7 @@ for (const file of files) {
   }
 }
 
-/** Who may call what. "user" is anybody with a profile. */
+/** Who may call what. "user" is anybody with a profile, "pay link" anybody with a link. */
 const EXPECTED: Record<string, string> = {
   answerSupportTicket: "reports.resolve",
   blockUser: "user",
@@ -45,15 +46,20 @@ const EXPECTED: Record<string, string> = {
   cancelEnquiry: "user",
   claimAssistedDraft: "user",
   createAssistedDraft: "workers.review",
+  checkPayment: "payments.reconcile",
+  confirmPayment: "user",
   createEnquiry: "user",
+  createPurchaseOrder: "user",
   createReport: "user",
   deleteWorkerPhoto: "user",
   exportReport: "reports.export",
   finishAccountDeletion: "accounts.delete",
   getWorkerContact: "user",
+  issuePayLink: "payments.link",
   manageStaff: "staff.manage",
   moderateReview: "reviews.moderate",
   noteFollowUp: "enquiries.view",
+  payWithLink: "pay link",
   recordConsent: "user",
   refreshStats: "analytics.view",
   replyToReview: "user",
@@ -126,7 +132,7 @@ it("knows every function and who may call it", () => {
   const found = Object.fromEntries(
     [...calls].map(([name, options]) => [
       name,
-      options.access === "staff" ? (options.permission ?? "any staff") : "user",
+      options.access === "staff" ? (options.permission ?? "any staff") : options.access === "link" ? "pay link" : "user",
     ]),
   );
   expect(found).toEqual(EXPECTED);
@@ -139,10 +145,14 @@ it("knows every function and who may call it", () => {
   expect(published.sort()).toEqual([...calls.keys()].sort());
 });
 
-describe.each([...calls.values()])("$name", (options) => {
+type LoginCall = Exclude<AnyCall, { access: "link" }>;
+const withLogin = [...calls.values()].filter((options): options is LoginCall => options.access !== "link");
+
+describe.each(withLogin)("$name", (options) => {
   /** The same access settings, but any input is fine and no work is done. */
   const handler = vi.fn(async () => ({}));
-  const open = { ...options, input: z.unknown(), handler, requiresAudit: false } as AnyCall;
+  const { finish: _, ...rest } = options;
+  const open = { ...rest, input: z.unknown(), handler, requiresAudit: false } as AnyCall;
   beforeEach(() => void handler.mockClear());
 
   it("refuses strangers, other apps and wrong input", async () => {
@@ -178,6 +188,24 @@ describe.each([...calls.values()])("$name", (options) => {
       );
     });
   }
+});
+
+// A link instead of a login. payments.test.ts has the used, old and stopped ones.
+describe("payWithLink", () => {
+  const options = calls.get("payWithLink") as AnyCall;
+  const token = "A".repeat(43);
+  const open = { ...options, handler: async () => ({}), finish: async () => ({}) } as AnyCall;
+
+  it("needs a working link, our own page and a worker in good standing", async () => {
+    expect(await call(options, null, { action: "open", token, planId: "x" })).toBe("invalid-input");
+    expect(await call(open, null, { action: "open", token }, false)).toBe("app-not-verified");
+    expect(await call(open, login("c_anita"), { action: "open", token })).toBe("not-found");
+    const link = { workerId: "c_anita", expiresAt: new Date(NOW.getTime() + 1000), revokedAt: null, usedAt: null };
+    store.docs.set(`pay_links/${hashToken(token)}`, link);
+    expect(await call(open, null, { action: "open", token })).toBe("none");
+    store.docs.set(`pay_links/${hashToken(token)}`, { ...link, workerId: "c_blocked" });
+    expect(await call(open, null, { action: "open", token })).toBe("account-blocked");
+  });
 });
 
 describe("samples of real requests", () => {

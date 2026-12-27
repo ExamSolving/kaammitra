@@ -202,6 +202,8 @@ async function eraseWorker(db: Firestore, uid: string, worker: JobData, phone: s
 
   await removeAll(db, await find(db, `workers/${uid}/portfolio`));
   await removeAll(db, await find(db, `workers/${uid}/private`));
+  // Payments stay for the accounts. They hold no name, number or address.
+  await removeAll(db, await find(db, "pay_links", { workerId: uid }));
   await db.doc(`worker_reviews/${uid}`).delete();
   await db.doc(`workers/${uid}`).delete();
 }
