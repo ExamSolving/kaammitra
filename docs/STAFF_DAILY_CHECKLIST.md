@@ -15,6 +15,7 @@ For moderators and admins. Print it, or keep it open beside the portal.
 - [ ] **Jobs > Complaints:** talk to both people. Give them a day to settle it, then decide.
 - [ ] **Support:** answer the oldest question first.
 - [ ] **Reviews > To check:** publish honest ones, also bad ones.
+- [ ] Only once real payments are on. Payments > To check: decide. Payments > Daily check: yesterday has "No differences"
 
 ## In the evening
 

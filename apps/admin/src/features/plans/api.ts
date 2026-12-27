@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { doc, getDoc } from "firebase/firestore/lite";
+import { doc, getDoc, limit, orderBy, where } from "firebase/firestore/lite";
 import { callBackend } from "@/lib/backend";
 import { firebase } from "@/lib/firebase";
 import { FRESH, read, readList, toDate } from "@/lib/live";
-import { sortPlans, type Entitlement, type Plan, type PlanSwitch } from "./plan";
+import { sortPlans, type Entitlement, type Plan, type PlanPeriod, type PlanSwitch } from "./plan";
 
 export const usePlans = (enabled = true) =>
   useQuery({
@@ -48,6 +48,29 @@ export const useEntitlement = (uid: string) =>
             }
           : null;
       }),
+  });
+
+export const usePlanHistory = (uid: string) =>
+  useQuery({
+    queryKey: ["plans", "history", uid],
+    ...FRESH,
+    queryFn: () =>
+      readList(
+        "subscriptions",
+        (id, data): PlanPeriod => ({
+          id,
+          tier: data["tier"],
+          kind: data["kind"] ?? "new",
+          source: data["source"],
+          status: data["status"],
+          creditDays: data["creditDays"] ?? 0,
+          startsAt: toDate(data["startsAt"]),
+          endsAt: toDate(data["endsAt"]),
+        }),
+        where("workerId", "==", uid),
+        orderBy("createdAt", "desc"),
+        limit(20),
+      ),
   });
 
 export function usePlanActions() {

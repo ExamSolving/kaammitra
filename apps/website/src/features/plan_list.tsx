@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import rules from "@shared/contracts/plan_rules.json";
 import { Button } from "@/components/button";
 import { Icon, Note } from "@/components/ui";
 import { formatRupees } from "@/lib/format";
 import { useText } from "@/text/text";
 import type { Account, Offer, Plan } from "./account";
+
+/** From the smallest to the largest. */
+const TIERS = rules.tiers;
 
 /** What 90 days save against three times 30 days. */
 export function saving(plan: Plan, plans: Plan[]): number {
@@ -26,7 +30,9 @@ export function PlanList({ offer, account, onChoose }: PlanListProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const duration = chosen ?? durations[0];
   const shown = offer.plans.filter(({ durationDays }) => durationDays === duration);
-  const runs = account?.current?.isPaid ? account.current.tier : null;
+  // Only a plan that still runs: after its end every choice starts at once.
+  const runs = account?.current && account.current.validUntil > new Date() ? account.current.tier : null;
+  const rank = (tier: string) => TIERS.indexOf(tier);
 
   if (!offer.isOn) return <Note kind="info">{text.plansOff}</Note>;
   if (offer.plans.length === 0) return <Note kind="info">{text.noPlans}</Note>;
@@ -54,7 +60,10 @@ export function PlanList({ offer, account, onChoose }: PlanListProps) {
         {shown.map((plan) => {
           const { limits } = plan;
           const saved = saving(plan, offer.plans);
-          const isBlocked = runs !== null && runs !== plan.tier;
+          const isSmaller = runs !== null && rank(plan.tier) < rank(runs);
+          const isLarger = runs !== null && rank(plan.tier) > rank(runs);
+          // Only one plan can wait for its turn.
+          const isBlocked = isSmaller && !!account?.next;
           return (
             <article key={plan.id} className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-card">
               <header>
@@ -86,10 +95,10 @@ export function PlanList({ offer, account, onChoose }: PlanListProps) {
                   ))}
               </ul>
               {isBlocked ? (
-                <p className="text-sm text-ink-muted">{text.otherPlan}</p>
+                <p className="text-sm text-ink-muted">{text.laterPlan}</p>
               ) : (
                 <Button kind={account ? "primary" : "secondary"} onClick={() => onChoose(plan)}>
-                  {!account ? text.signInFirst : runs === plan.tier ? text.renew : text.choose}
+                  {!account ? text.signInFirst : runs === plan.tier ? text.renew : isLarger ? text.upgrade : isSmaller ? text.takeLater : text.choose}
                 </Button>
               )}
             </article>

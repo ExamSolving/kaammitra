@@ -616,6 +616,8 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 **As built in M18:** also `plan` (copy of tier, name, days and limits), `isOpen`, `needsReview`, `reviewReason`, `duplicatePaymentIds`, `linkId`, `isTest`, `orderRequestedAt`. More indexes: `workerId` + `expiresAt`, `isOpen` + `createdAt`, `needsReview` + `createdAt`.
 
+**As built in M19:** also `capturedPaise`, `refunds` (map: Razorpay payment to paise returned or on the way), `refundStatus` (`pending`, `done`, `failed`), `openRefundId`, `hasRefund`, `dispute`. Refunds are in `payments/{id}/refunds/{requestId}`; the ID is also the key for Razorpay.
+
 ### 4.3 `payment_events`
 
 - **Purpose:** every verified webhook event, stored before processing.
@@ -677,6 +679,8 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
   "remindersSent": []
 }
 ```
+
+**As built in M19:** also `name`, `kind` (`new`, `renewal`, `upgrade`, `later`), `valuePaise`, `valueFrom`. `remindersSent` can also hold `0`. Status: `scheduled`, `active`, `replaced`, `expired`, `cancelled`.
 
 - **Relationships:** worker, plan, payment.
 - **Indexes:** `workerId` + `endsAt` desc; `status` + `endsAt`; `status` + `graceEndsAt`; `status` + `startsAt`.

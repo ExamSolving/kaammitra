@@ -5,8 +5,20 @@ export interface PaymentResult {
   /** `pending` is never shown as a failure. */
   state: "paid" | "pending" | "failed" | "review";
   receiptNumber: string | null;
+  /** Later than now when a smaller plan waits for its turn. */
+  startsAt: string | null;
   validUntil: string | null;
 }
+
+/** What a purchase does right now. The backend works it out again when paid. */
+export interface Quote {
+  kind: "new" | "renewal" | "upgrade" | "later";
+  startsAt: string;
+  endsAt: string;
+  creditDays: number;
+}
+
+export const loadQuote = (planId: string) => callBackend<Quote>("previewPurchase", { planId });
 
 /** The same steps with a login and with a pay link. */
 export interface Payer {

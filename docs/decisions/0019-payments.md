@@ -2,6 +2,8 @@
 
 **Date:** 27 December 2026
 
+**Continued in** `0020-money-over-time.md`, which replaces the line about another plan and the list at the end.
+
 M18 takes **test money on the owner's computer only**. Real money starts after M19 (refunds, reconciliation, change of plan) and after Razorpay has verified the business.
 
 | Choice | Reason |

@@ -3,11 +3,12 @@ import { z } from "zod";
 import { AppError } from "../core/errors.js";
 import type { CallContext, Dependencies } from "../core/secure_call.js";
 import type { Limits } from "../plans/plan_rules.js";
-import { configRef, entitlementRef } from "../plans/rights.js";
+import { configRef } from "../plans/rights.js";
 import { requireGoodStanding, toMillis } from "../workers/worker_record.js";
-import type { Keys } from "./keys.js";
+import { quotePurchase, readPeriods, type Quote } from "../subscriptions/periods.js";
+import { isTestKey, type Keys } from "./keys.js";
 import type { Razorpay } from "./razorpay.js";
-import { checkPayment, isOtherPaidPlan, periodEnd, type PaymentState } from "./settle_payment.js";
+import { checkPayment, type PaymentState } from "./settle_payment.js";
 import { isCheckoutSignature } from "./signatures.js";
 
 type Data = Record<string, unknown>;
@@ -32,7 +33,6 @@ export const proofInput = {
 export async function readPurchase({ db, tx, uid, now }: CallContext<unknown>, planId: string) {
   const worker = (await tx.get(db.doc(`workers/${uid}`))).data();
   const plans = (await tx.get(configRef(db))).data()?.["plans"] as Data | undefined;
-  const entitlement = (await tx.get(entitlementRef(db, uid))).data();
   const plan = (await tx.get(db.doc(`plans/${planId}`))).data();
   if (plans?.["isOn"] !== true) {
     throw new AppError("not-allowed-now", { fields: ["plans"] });
@@ -44,17 +44,31 @@ export async function readPurchase({ db, tx, uid, now }: CallContext<unknown>, p
   if (plan?.["status"] !== "active") {
     throw new AppError("not-found");
   }
-  if (isOtherPaidPlan(entitlement, plan["tier"], now)) {
-    throw new AppError("not-allowed-now", { fields: ["otherPlan"] });
+  const [tier, durationDays, pricePaise] = [String(plan["tier"]), Number(plan["durationDays"]), Number(plan["pricePaise"])];
+  const quote = quotePurchase(
+    await readPeriods({ db, tx }, uid, now),
+    { tier, durationDays, pricePaise },
+    { plans, createdAt: worker["createdAt"] },
+    now,
+  );
+  if (!quote) {
+    throw new AppError("not-allowed-now", { fields: ["laterPlan"] });
   }
-  const days = Number(plan["durationDays"]);
   return {
     worker,
-    plan: { tier: String(plan["tier"]), name: plan["name"] as Data, durationDays: days, limits: plan["limits"] as Limits },
-    pricePaise: Number(plan["pricePaise"]),
-    endsAt: periodEnd({ plans, entitlement, tier: plan["tier"], days }, now, worker["createdAt"]),
+    plan: { tier, name: plan["name"] as Data, durationDays, limits: plan["limits"] as Limits },
+    pricePaise,
+    quote,
   };
 }
+
+/** What a purchase would do right now, for the page before paying. */
+export const describeQuote = ({ kind, startsAt, endsAt, creditDays }: Quote) => ({
+  kind,
+  startsAt: startsAt.toISOString(),
+  endsAt: endsAt.toISOString(),
+  creditDays,
+});
 
 /** Saves our record first. Razorpay learns about it in `finishOrder`. */
 export async function prepareOrder(
@@ -104,7 +118,7 @@ export async function prepareOrder(
     receiptNumber: null,
     initiatedVia: link ? "pay_link" : "website",
     linkId: link?.id ?? null,
-    isTest: true,
+    isTest: null,
     expiresAt: new Date(now.getTime() + ORDER_MINUTES * 60_000),
     createdAt: now,
     updatedAt: now,
@@ -130,7 +144,7 @@ export async function finishOrder(
     const amountPaise = Number(payment["amountPaise"]);
     // An earlier try may have reached Razorpay without its answer reaching us.
     const earlier = payment["orderRequestedAt"] ? await razorpay.findOrder(paymentId) : null;
-    await ref.update({ orderRequestedAt: now() });
+    await ref.update({ orderRequestedAt: now(), isTest: isTestKey(keyId) });
     const order =
       earlier ??
       (await razorpay.createOrder({
@@ -185,7 +199,7 @@ export async function finishCheck(
   { razorpay }: PaymentServices,
   { db, now }: { db: Firestore; now(): Date },
   paymentId: string,
-): Promise<{ state: PaymentState; receiptNumber: unknown; validUntil: string | null }> {
+): Promise<{ state: PaymentState; receiptNumber: unknown; startsAt: string | null; validUntil: string | null }> {
   const { state, payment } = await checkPayment({ db, razorpay }, paymentId, now());
   const period = payment["subscriptionId"]
     ? (await db.doc(`subscriptions/${String(payment["subscriptionId"])}`).get()).data()
@@ -193,6 +207,7 @@ export async function finishCheck(
   return {
     state,
     receiptNumber: payment["receiptNumber"] ?? null,
+    startsAt: period ? new Date(toMillis(period["startsAt"])).toISOString() : null,
     validUntil: period ? new Date(toMillis(period["endsAt"])).toISOString() : null,
   };
 }

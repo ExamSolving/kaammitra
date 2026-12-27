@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,6 +9,7 @@ import { Frame } from "@/components/frame";
 import type { Account, Offer, Plan } from "@/features/account";
 import { Plans } from "@/features/home";
 import { PayLink } from "@/features/pay_link";
+import { ReceiptCard } from "@/features/receipt";
 import { PlanList, saving } from "@/features/plan_list";
 import { AppError } from "@/lib/backend";
 import { formatDate, formatRupees, parseMobile } from "@/lib/format";
@@ -40,10 +41,11 @@ const offer: Offer = {
   isOn: true,
   plans: [plan("starter_30_v1", 9900), plan("starter_90_v1", 26900), plan("professional_30_v1", 19900)],
 };
-const account: Account = { uid: "w", phone: "+919000020001", name: "Ramesh Kumar", isApproved: true, current: null, payments: [] };
+const account: Account = { uid: "w", phone: "+919000020001", name: "Ramesh Kumar", isApproved: true, current: null, next: null, payments: [] };
 const order = { paymentId: "paymentOne", orderId: "order_1", keyId: "rzp_test_x", amountPaise: 9900, currency: "INR", expiresAt: "" };
 const proof = { razorpayPaymentId: "pay_1", signature: "a".repeat(64) };
-const paid = { state: "paid", receiptNumber: "KM/2027-28/000001", validUntil: "2027-05-31T06:30:00.000Z" };
+const quote = { kind: "new", startsAt: "2027-05-01T06:30:00.000Z", endsAt: "2027-05-31T06:30:00.000Z", creditDays: 0 };
+const paid = { state: "paid", receiptNumber: "KM/2027-28/000001", startsAt: "2026-05-01T06:30:00.000Z", validUntil: "2027-05-31T06:30:00.000Z" };
 const member = (changes: Partial<Account> = {}) => {
   const onPaid = vi.fn();
   show(<Plans account={{ ...account, ...changes }} offer={{ data: offer, error: null, reload: vi.fn() }} onPaid={onPaid} />);
@@ -58,18 +60,19 @@ beforeEach(() => {
 
 describe("paying with a login", () => {
   it("shows the order first, then sends the proof and shows the result", async () => {
-    callBackend.mockResolvedValueOnce(order).mockResolvedValueOnce(paid);
+    callBackend.mockResolvedValueOnce(quote).mockResolvedValueOnce(order).mockResolvedValueOnce(paid);
     pay.mockResolvedValue(proof);
     const onPaid = member();
     await userEvent.click(screen.getAllByRole("button", { name: text.choose })[0]!);
-    expect(screen.getByText("Ramesh Kumar")).toBeTruthy();
-    expect(callBackend).not.toHaveBeenCalled();
-    await press(text.pay("₹99"));
+    expect(await screen.findByText("Ramesh Kumar")).toBeTruthy();
+    expect(screen.getByText("31 May 2027")).toBeTruthy();
+    await userEvent.click(await screen.findByRole("button", { name: text.pay("₹99") }));
 
     expect(await screen.findByText(text.paidTitle)).toBeTruthy();
     expect(screen.getByText("KM/2027-28/000001")).toBeTruthy();
     // A plan, never a price.
     expect(callBackend.mock.calls).toEqual([
+      ["previewPurchase", { planId: "starter_30_v1" }],
       ["createPurchaseOrder", { planId: "starter_30_v1" }],
       ["confirmPayment", { action: "confirm", paymentId: "paymentOne", ...proof }],
     ]);
@@ -80,11 +83,11 @@ describe("paying with a login", () => {
   });
 
   it("never shows a failure after paying when the connection is lost", async () => {
-    callBackend.mockResolvedValueOnce(order).mockRejectedValue(new AppError("offline"));
+    callBackend.mockResolvedValueOnce(quote).mockResolvedValueOnce(order).mockRejectedValue(new AppError("offline"));
     pay.mockResolvedValue(proof);
     member();
     await userEvent.click(screen.getAllByRole("button", { name: text.choose })[0]!);
-    await press(text.pay("₹99"));
+    await userEvent.click(await screen.findByRole("button", { name: text.pay("₹99") }));
     expect(await screen.findByText(text.pendingTitle)).toBeTruthy();
     expect(screen.queryByText(text.failedTitle)).toBeNull();
     callBackend.mockResolvedValue(paid);
@@ -92,11 +95,11 @@ describe("paying with a login", () => {
   }, 10_000);
 
   it("asks the backend after a closed window", async () => {
-    callBackend.mockResolvedValueOnce(order).mockResolvedValueOnce({ ...paid, state: "pending" });
+    callBackend.mockResolvedValueOnce(quote).mockResolvedValueOnce(order).mockResolvedValueOnce({ ...paid, state: "pending" });
     pay.mockResolvedValue(null);
     member();
     await userEvent.click(screen.getAllByRole("button", { name: text.choose })[0]!);
-    await press(text.pay("₹99"));
+    await userEvent.click(await screen.findByRole("button", { name: text.pay("₹99") }));
     expect(await screen.findByText(text.closed)).toBeTruthy();
     callBackend.mockResolvedValueOnce({ ...paid, state: "failed" });
     await press(text.check);
@@ -107,10 +110,10 @@ describe("paying with a login", () => {
   });
 
   it("explains a refusal, and a missing key on this computer", async () => {
-    callBackend.mockRejectedValueOnce(new AppError("not-allowed-now", ["razorpayKeys"]));
+    callBackend.mockResolvedValueOnce(quote).mockRejectedValueOnce(new AppError("not-allowed-now", ["razorpayKeys"]));
     member();
     await userEvent.click(screen.getAllByRole("button", { name: text.choose })[0]!);
-    await press(text.pay("₹99"));
+    await userEvent.click(await screen.findByRole("button", { name: text.pay("₹99") }));
     expect((await screen.findByRole("alert")).textContent).toContain("not set up");
     expect(pay).not.toHaveBeenCalled();
   });
@@ -123,12 +126,63 @@ describe("paying with a login", () => {
     expect(callBackend).toHaveBeenCalledWith("confirmPayment", { action: "check", paymentId: "paymentOne" });
   });
 
-  it("offers a renewal, and no second plan beside a paid one", () => {
-    const until = new Date(Date.now() + 86_400_000);
-    member({ current: { tier: "starter", name: { hi: "x", en: "Starter" }, validUntil: until, graceUntil: until, isPaid: true } });
-    expect(screen.getAllByRole("button", { name: text.renew })).toHaveLength(1);
-    expect(screen.queryByRole("button", { name: text.choose })).toBeNull();
-    expect(screen.getByText(text.otherPlan)).toBeTruthy();
+  const running = (tier: string, days: number) => ({
+    tier, name: { hi: "x", en: tier }, isPaid: true,
+    validUntil: new Date(Date.now() + days * 86_400_000), graceUntil: new Date(Date.now() + (days + 3) * 86_400_000),
+  });
+  const count = (name: string) => screen.queryAllByRole("button", { name }).length;
+
+  it("offers what fits: renew, larger at once, smaller for later", () => {
+    member({ current: running("starter", 5) });
+    expect([count(text.renew), count(text.upgrade), count(text.choose)]).toEqual([1, 1, 0]);
+  });
+
+  it("offers a smaller plan for later, but only one", () => {
+    const next = { tier: "starter", name: { hi: "x", en: "Next one" }, startsAt: new Date("2027-05-31T06:30:00Z") };
+    member({ current: running("professional", 5) });
+    expect([count(text.takeLater), count(text.renew)]).toEqual([1, 1]);
+    cleanup();
+    member({ current: running("professional", 5), next });
+    expect(count(text.takeLater)).toBe(0);
+    expect(screen.getByText(text.laterPlan)).toBeTruthy();
+    expect(screen.getByText("Next one")).toBeTruthy();
+  });
+
+  it("after the end every plan starts at once", () => {
+    member({ current: running("professional", -1) });
+    expect([count(text.choose), count(text.takeLater)]).toEqual([2, 0]);
+  });
+
+  it("shows the extra days of an upgrade before paying", async () => {
+    callBackend.mockResolvedValueOnce({ ...quote, kind: "upgrade", creditDays: 7 });
+    member({ current: running("starter", 15) });
+    await press(text.upgrade);
+    expect(await screen.findByText(text.credit(7))).toBeTruthy();
+    expect(screen.getByText(text.replaces)).toBeTruthy();
+  });
+
+  it("says when a smaller plan starts, before and after paying", async () => {
+    const startsAt = new Date(Date.now() + 10 * 86_400_000).toISOString();
+    callBackend
+      .mockResolvedValueOnce({ ...quote, kind: "later", startsAt })
+      .mockResolvedValueOnce(order)
+      .mockResolvedValueOnce({ ...paid, startsAt });
+    pay.mockResolvedValue(proof);
+    member({ current: running("professional", 10) });
+    await press(text.takeLater);
+    expect(await screen.findByText(text.startsLater)).toBeTruthy();
+    await press(text.pay("₹99"));
+    expect(await screen.findByText(text.laterTitle)).toBeTruthy();
+    expect(screen.queryByText(text.paidTitle)).toBeNull();
+  });
+
+  it("goes back when the plan is no longer possible", async () => {
+    callBackend.mockRejectedValueOnce(new AppError("not-allowed-now", ["laterPlan"]));
+    member();
+    await userEvent.click(screen.getAllByRole("button", { name: text.choose })[0]!);
+    expect((await screen.findByRole("alert")).textContent).toContain(text.laterPlan);
+    await press(text.back);
+    expect(screen.getByText(text.plansTitle)).toBeTruthy();
   });
 
   it("sends people without an approved profile to the app", () => {
@@ -146,14 +200,14 @@ describe("a pay link", () => {
     callBackend
       .mockResolvedValueOnce({
         name: "Ramesh K.", plan: offer.plans[0], amountPaise: 9900,
-        endsAt: "2027-05-31T06:30:00.000Z", linkExpiresAt: "2027-05-02T06:30:00.000Z",
+        quote, linkExpiresAt: "2027-05-02T06:30:00.000Z",
       })
       .mockResolvedValueOnce(order)
       .mockResolvedValueOnce(paid);
     pay.mockResolvedValue(proof);
     show(<PayLink />);
     expect(await screen.findByText("Ramesh K.")).toBeTruthy();
-    await press(text.pay("₹99"));
+    await userEvent.click(await screen.findByRole("button", { name: text.pay("₹99") }));
     expect(await screen.findByText(text.paidTitle)).toBeTruthy();
     expect(callBackend.mock.calls.map(([name, { action, token }]) => [name, action, token])).toEqual(
       ["open", "order", "confirm"].map((action) => ["payWithLink", action, token]),
@@ -179,6 +233,22 @@ describe("a pay link", () => {
       page.unmount();
     }
   });
+});
+
+it("shows refunds in the list and on the receipt", () => {
+  const receipt = {
+    id: "paymentOne", workerId: "w", receiptNumber: "KM/2027-28/000001", amountPaise: 9900, refundedPaise: 5000, isRefundOpen: false,
+    name: { hi: "x", en: "Starter" }, durationDays: 30, method: "upi", razorpayPaymentId: "pay_1", isTest: true, at: new Date("2027-05-01T06:30:00Z"),
+  };
+  member({ payments: [receipt, { ...receipt, id: "two", refundedPaise: 0, isRefundOpen: true }] });
+  expect(screen.getByText(text.refundDone("₹50"))).toBeTruthy();
+  expect(screen.getByText(text.refundOpen)).toBeTruthy();
+  expect(screen.getAllByRole("link", { name: text.showReceipt })[0]!.getAttribute("href")).toBe("/receipt?id=paymentOne");
+  cleanup();
+  show(<ReceiptCard receipt={receipt} workerName="Ramesh Kumar" />);
+  for (const words of ["KM/2027-28/000001", "1 May 2027", "Starter, 30 days", "UPI", text.receiptTest, text.receiptNote]) {
+    expect(screen.getByText(words)).toBeTruthy();
+  }
 });
 
 it("shows prices to visitors, and nothing to buy while everything is free", async () => {

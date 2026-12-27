@@ -3,6 +3,7 @@ import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { keySecrets, paymentServices } from "./buy_plan.js";
+import { checkRefunds } from "./refunds.js";
 import { finishCheck, paymentIdInput, type PaymentServices } from "./purchase.js";
 
 const checkInput = z.strictObject({ paymentId: paymentIdInput });
@@ -25,7 +26,11 @@ export const checkPaymentOptions = (services: PaymentServices): StaffCallOptions
     });
     return { paymentId: input.paymentId };
   },
-  finish: async ({ paymentId }, deps) => ({ ...(await finishCheck(services, deps, String(paymentId))) }),
+  finish: async ({ paymentId }, deps) => {
+    const result = await finishCheck(services, deps, String(paymentId));
+    await checkRefunds({ db: deps.db, razorpay: services.razorpay }, String(paymentId), deps.now());
+    return { ...result };
+  },
 });
 
 export const checkPayment = secureCallable(checkPaymentOptions(paymentServices), keySecrets);

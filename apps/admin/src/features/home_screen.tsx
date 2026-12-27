@@ -13,6 +13,7 @@ import { useAreas, useServices } from "./catalogue/api";
 import { useStaffList } from "./staff/api";
 import { useBookingList, useEnquiries } from "./jobs/api";
 import { needsCall } from "./jobs/job";
+import { usePaymentsToCheck } from "./payments/api";
 import { useReports } from "./reports/api";
 import { useHeldReviews } from "./reviews/api";
 import { useStaff } from "./staff_auth/session";
@@ -50,6 +51,7 @@ export function HomeScreen() {
         <HeldReviews />
         <OpenReports />
         <OpenQuestions />
+        {can(me.role, "payments.view") && <PaymentsToCheck />}
         {canEdit && (
           <>
             <Count href="/services" label={text.services} items={services.data} error={services.error} />
@@ -152,6 +154,20 @@ function HeldReviews() {
       error={error}
       isWarning={!!mine?.length}
       hint={mine?.length ? text.heldHint : text.waitingNone}
+    />
+  );
+}
+
+function PaymentsToCheck() {
+  const { data, error } = usePaymentsToCheck();
+  return (
+    <ToDo
+      href="/payments?tab=review"
+      label={text.paymentsToCheck}
+      count={data?.length}
+      error={error}
+      isWarning={!!data?.length}
+      hint={data?.length ? text.paymentsHint : text.waitingNone}
     />
   );
 }

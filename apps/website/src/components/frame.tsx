@@ -10,7 +10,7 @@ export function Frame({ children }: { children: ReactNode }) {
   const { text, language, change } = useText();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-border bg-surface/95 backdrop-blur">
+      <header className="print:static sticky top-0 z-10 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="flex items-center gap-2">
             <Image src="/mark.png" alt="" width={40} height={32} unoptimized priority />
@@ -28,7 +28,7 @@ export function Frame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-border bg-surface">
+      <footer className="print:hidden border-t border-border bg-surface">
         <nav className="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4 py-5 font-medium text-ink-muted sm:px-6">
           <Link href="/refunds" className="hover:text-primary">{text.refunds}</Link>
           <Link href="/terms" className="hover:text-primary">{text.terms}</Link>

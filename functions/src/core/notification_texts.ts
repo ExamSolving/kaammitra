@@ -48,6 +48,26 @@ export const NOTIFICATION_TEXTS = {
     en: { title: "Your plan is active", body: "Open it to see what it includes and how long it lasts." },
     hi: { title: "आपका प्लान चालू है", body: "इसमें क्या मिलता है और कब तक चलेगा, यह देखने के लिए खोलें।" },
   },
+  plan_next: {
+    en: { title: "Your next plan is booked", body: "It starts by itself when your current plan ends." },
+    hi: { title: "आपका अगला प्लान तय हो गया", body: "अभी का प्लान ख़त्म होते ही यह अपने आप शुरू होगा।" },
+  },
+  plan_ending: {
+    en: { title: "Your plan ends soon", body: "Open it to see the last day." },
+    hi: { title: "आपका प्लान जल्द ख़त्म होगा", body: "आख़िरी दिन देखने के लिए खोलें।" },
+  },
+  plan_ending_tomorrow: {
+    en: { title: "Your plan ends within a day", body: "After that you still get and accept work." },
+    hi: { title: "आपका प्लान एक दिन में ख़त्म होगा", body: "उसके बाद भी आपको काम मिलता रहेगा।" },
+  },
+  plan_grace: {
+    en: { title: "Your plan has ended", body: "For three more days nothing changes. Open it for details." },
+    hi: { title: "आपका प्लान पूरा हो गया", body: "तीन दिन और कुछ नहीं बदलेगा। जानकारी के लिए खोलें।" },
+  },
+  refund_started: {
+    en: { title: "Your money is on its way back", body: "It returns the way you paid. The bank can need some days." },
+    hi: { title: "आपका पैसा वापस आ रहा है", body: "जैसे दिया था वैसे ही लौटेगा। बैंक को कुछ दिन लग सकते हैं।" },
+  },
   plan_ended: {
     en: { title: "Your plan has ended", body: "You can still get and accept work. Open it to see what has changed." },
     hi: { title: "आपका प्लान पूरा हो गया", body: "आपको काम मिलता रहेगा। क्या बदला है, यह देखने के लिए खोलें।" },

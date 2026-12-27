@@ -3,11 +3,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import linkSample from "@shared/contracts/samples/issue_pay_link_request.json";
 import { NoticeProvider } from "@/components/notice";
 import { PayLinkDialog } from "@/features/payments/pay_link";
-import { newLinkToken, type Payment } from "@/features/payments/payment";
+import { RefundForm } from "@/features/payments/refund_form";
+import { isEarly, limitFor, returnable, toPaise } from "@/features/payments/refund";
+import refundSample from "@shared/contracts/samples/refund_payment_request.json";
+import { isMissing, newLinkToken, type Payment, type Run } from "@/features/payments/payment";
 import { PaymentDialog } from "@/features/payments/payments_screen";
 import { AppError } from "@/lib/backend";
 import { en } from "@/text/en";
@@ -29,6 +32,11 @@ vi.mock("@/features/plans/api", async (original) => ({
   }),
 }));
 
+vi.mock("@/features/payments/api", async (original) => ({
+  ...(await original<object>()),
+  useRefunds: () => ({ data: [], error: null }),
+}));
+
 const text = en.payments;
 const show = (content: ReactNode) =>
   render(
@@ -41,6 +49,7 @@ const payment: Payment = {
   id: "paymentOne", workerId: "w_ramesh", workerName: "Ramesh Kumar", planId: "starter_30_v1", tier: "starter",
   durationDays: 30, amountPaise: 9900, status: "created", needsReview: false, reviewReason: null, receiptNumber: null,
   method: null, razorpayOrderId: "order_1", razorpayPaymentId: null, duplicatePaymentIds: [], isByLink: false,
+  capturedPaise: 9900, refunds: {}, refundedPaise: 0, refundStatus: null, dispute: null,
   createdAt: null, fulfilledAt: null,
 };
 
@@ -94,4 +103,79 @@ it("explains what somebody must check", () => {
   );
   expect(screen.getByText(/paid this order twice/)).toBeTruthy();
   expect(screen.getByText("pay_2")).toBeTruthy();
+});
+
+const paid: Payment = {
+  ...payment, status: "captured", razorpayPaymentId: "pay_1", fulfilledAt: new Date(), receiptNumber: "KM/2027-28/000001",
+};
+const button = (name: RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
+
+describe("refunds", () => {
+  it("returns everything and ends the plan, unless somebody chooses otherwise", async () => {
+    callBackend.mockResolvedValue({ status: "pending", failure: null });
+    const onClose = vi.fn();
+    show(<RefundForm payment={paid} onClose={onClose} />);
+    await userEvent.type(screen.getByLabelText(en.reasonLabel), "Asked early");
+    await userEvent.click(button(/Return ₹99/));
+    const [name, payload] = callBackend.mock.calls[0]!;
+    expect(name).toBe("refundPayment");
+    expect(Object.keys(payload).sort()).toEqual(Object.keys(refundSample.payload).sort());
+    expect(payload).toMatchObject({ amountPaise: 9900, endPlan: true, reasonCode: "change_of_mind", razorpayPaymentId: "pay_1" });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("a part keeps the plan, and too much cannot be sent", async () => {
+    show(<RefundForm payment={paid} onClose={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText(en.reasonLabel), "Goodwill");
+    const amount = screen.getByLabelText(text.refund.amount);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "49.50");
+    expect(screen.getByRole<HTMLInputElement>("checkbox").checked).toBe(false);
+    expect(button(/Return ₹49.5/).disabled).toBe(false);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "100");
+    expect(screen.getByText(text.refund.wrongAmount)).toBeTruthy();
+    expect(button(/^Refund$/).disabled).toBe(true);
+  });
+
+  it("starts with the second payment and never offers to end the plan for it", () => {
+    show(<RefundForm payment={{ ...paid, duplicatePaymentIds: ["pay_2"] }} onClose={vi.fn()} />);
+    expect(screen.getAllByRole<HTMLSelectElement>("combobox").map(({ value }) => value)).toEqual(["pay_2", "duplicate"]);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("explains the limit of an admin", async () => {
+    const large = { ...paid, amountPaise: 79900, capturedPaise: 79900 };
+    show(<RefundForm payment={large} onClose={vi.fn()} />);
+    expect(screen.getByText(text.refund.limit("₹500"))).toBeTruthy();
+    expect(limitFor("super_admin", large)).toBe(Infinity);
+    expect(limitFor("admin", { ...large, refunds: { pay_1: 30000 } })).toBe(20000);
+  });
+
+  it("knows amounts, what is left and the 48 hours", () => {
+    expect(["99", "49.5", "49.50", " 1 ", "1.234", "-5", "abc", ""].map(toPaise)).toEqual([9900, 4950, 4950, 100, null, null, null, null]);
+    expect(returnable({ ...paid, refunds: { pay_1: 9900 } })).toEqual([]);
+    expect(returnable(payment)).toEqual([]);
+    expect(isEarly(new Date(Date.now() - 47 * 3_600_000))).toBe(true);
+    expect(isEarly(new Date(Date.now() - 49 * 3_600_000))).toBe(false);
+  });
+
+  it("offers no second refund while one is on its way", () => {
+    show(<PaymentDialog payment={{ ...paid, refundStatus: "pending" }} onClose={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: text.refund.title })).toBeNull();
+  });
+});
+
+it("closes a case with a reason", async () => {
+  callBackend.mockResolvedValue({});
+  show(<PaymentDialog payment={{ ...paid, needsReview: true, reviewReason: "refund_elsewhere" }} onClose={vi.fn()} />);
+  await press(text.closeReview);
+  await userEvent.type(screen.getByLabelText(en.reasonLabel), "Plan is right");
+  await press(text.closeReview);
+  expect(callBackend).toHaveBeenCalledWith("closePaymentReview", { paymentId: "paymentOne", reason: "Plan is right" });
+});
+
+it("notices when the nightly check did not run", () => {
+  const run = (hours: number) => ({ finishedAt: new Date(Date.now() - hours * 3_600_000) }) as Run;
+  expect([[], [run(40)], [run(40), run(20)]].map((runs) => isMissing(runs))).toEqual([true, true, false]);
 });

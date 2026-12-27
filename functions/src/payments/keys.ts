@@ -1,6 +1,7 @@
 import { defineSecret } from "firebase-functions/params";
 import { AppError } from "../core/errors.js";
 import { isEmulator } from "../core/callable.js";
+import { PAYMENTS_ARE_LIVE } from "./mode.js";
 
 /**
  * On this computer they come from functions/.secret.local, written by
@@ -16,16 +17,19 @@ export interface Keys {
   secret: string;
 }
 
-/**
- * Module M18 works with test money only. A test payment on the live project
- * would give away plans, and a live key here would take real money. Module M19
- * opens the live mode, after refunds and reconciliation exist.
- */
-export function checkKeys(id: string, secret: string, isLocal: boolean): Keys {
-  if (!isLocal || !/^rzp_test_[A-Za-z0-9]{6,}$/.test(id) || !/^[A-Za-z0-9]{10,}$/.test(secret)) {
+export type Mode = "local" | "live" | "off";
+
+const mode: Mode = isEmulator ? "local" : PAYMENTS_ARE_LIVE ? "live" : "off";
+
+/** Test money never reaches the live project, and real money never this computer. */
+export function checkKeys(id: string, secret: string, isFor: Mode): Keys {
+  const known = { local: /^rzp_test_[A-Za-z0-9]{6,}$/, live: /^rzp_live_[A-Za-z0-9]{6,}$/ }[isFor as "local" | "live"];
+  if (!known?.test(id) || !/^[A-Za-z0-9]{10,}$/.test(secret)) {
     throw new AppError("not-allowed-now", { fields: ["razorpayKeys"] });
   }
   return { id, secret };
 }
 
-export const readKeys = (): Keys => checkKeys(razorpayKeyId.value(), razorpayKeySecret.value(), isEmulator);
+export const isTestKey = (id: string): boolean => !id.startsWith("rzp_live_");
+
+export const readKeys = (): Keys => checkKeys(razorpayKeyId.value(), razorpayKeySecret.value(), mode);

@@ -8,6 +8,7 @@ import { toMillis } from "../workers/worker_record.js";
 import { keySecrets, paymentServices } from "./buy_plan.js";
 import { razorpayWebhookSecret } from "./keys.js";
 import type { PaymentServices } from "./purchase.js";
+import { checkRefunds } from "./refunds.js";
 import { checkPayment } from "./settle_payment.js";
 import { isWebhookSignature } from "./signatures.js";
 
@@ -15,8 +16,20 @@ type Data = Record<string, unknown>;
 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-/** The others are accepted and ignored. Refunds and disputes follow in M19. */
-const USED = ["order.paid", "payment.authorized", "payment.captured", "payment.failed"];
+/** The others are accepted and ignored. */
+const USED = [
+  "order.paid",
+  "payment.authorized",
+  "payment.captured",
+  "payment.failed",
+  "refund.created",
+  "refund.processed",
+  "refund.failed",
+  "payment.dispute.created",
+  "payment.dispute.won",
+  "payment.dispute.lost",
+  "payment.dispute.closed",
+];
 
 /**
  * Checks a message from Razorpay and saves it once. The work happens later in
@@ -37,12 +50,13 @@ export async function receiveEvent(
   }
   const event = JSON.parse(body.toString("utf8")) as {
     event?: string;
-    payload?: { payment?: { entity?: Data }; order?: { entity?: Data } };
+    payload?: { payment?: { entity?: Data }; order?: { entity?: Data }; dispute?: { entity?: Data } };
   };
   if (!event.event || !USED.includes(event.event)) {
     return 200;
   }
   const payment = event.payload?.payment?.entity;
+  const respondBy = event.payload?.dispute?.entity?.["respond_by"];
   const ref = db.doc(`payment_events/${eventId}`);
   await db.runTransaction(async (tx) => {
     if ((await tx.get(ref)).data()) {
@@ -53,7 +67,7 @@ export async function receiveEvent(
       razorpayOrderId: payment?.["order_id"] ?? event.payload?.order?.entity?.["id"] ?? null,
       razorpayPaymentId: payment?.["id"] ?? null,
       // Nothing about the person who paid.
-      payload: { amount: payment?.["amount"] ?? null, status: payment?.["status"] ?? null },
+      payload: { amount: payment?.["amount"] ?? null, status: payment?.["status"] ?? null, respondBy: respondBy ?? null },
       receivedAt: now,
       processedAt: null,
       attempts: 0,
@@ -63,6 +77,32 @@ export async function receiveEvent(
     });
   });
   return 200;
+}
+
+async function react(
+  services: { db: Firestore } & Pick<PaymentServices, "razorpay">,
+  paymentId: string,
+  { eventType, payload }: Data,
+  now: Date,
+): Promise<string> {
+  const type = String(eventType);
+  if (type.startsWith("payment.dispute.")) {
+    // The plan stays until there is a decision. Somebody must answer in time.
+    const respondBy = Number((payload as Data)["respondBy"]);
+    await services.db.doc(`payments/${paymentId}`).update({
+      needsReview: true,
+      reviewReason: "dispute",
+      dispute: { state: type.split(".")[2], respondBy: respondBy > 0 ? new Date(respondBy * 1000) : null },
+      updatedAt: now,
+    });
+    logger.error("Payment dispute", { paymentId, type });
+    return type;
+  }
+  const { state } = await checkPayment(services, paymentId, now);
+  if (type.startsWith("refund.")) {
+    await checkRefunds(services, paymentId, now);
+  }
+  return state;
 }
 
 /** The event only says "look now". What is true comes from Razorpay itself. */
@@ -83,7 +123,7 @@ export async function handleEvent(
       .where("razorpayOrderId", "==", String(event["razorpayOrderId"]))
       .limit(1)
       .get();
-    const result = docs[0] ? (await checkPayment({ db, razorpay }, docs[0].id, now)).state : "unknown_order";
+    const result = docs[0] ? await react({ db, razorpay }, docs[0].id, event, now) : "unknown_order";
     await ref.update({ processedAt: now, attempts, result });
   } catch (error) {
     const isLast = attempts >= MAX_ATTEMPTS;
@@ -128,6 +168,22 @@ export async function checkOpenPayments(
   return paid;
 }
 
+/** Refunds without a final answer. */
+export async function checkOpenRefunds(
+  { db, razorpay }: { db: Firestore } & Pick<PaymentServices, "razorpay">,
+  now: Date,
+): Promise<number> {
+  const { docs } = await db.collection("payments").where("refundStatus", "==", "pending").limit(100).get();
+  for (const { id } of docs) {
+    try {
+      await checkRefunds({ db, razorpay }, id, now);
+    } catch (error) {
+      logger.error("Refund could not be checked", { id, error: String(error) });
+    }
+  }
+  return docs.length;
+}
+
 export const razorpayWebhook = onRequest(
   { secrets: [razorpayWebhookSecret], cors: false },
   async (request, response) => {
@@ -159,7 +215,9 @@ export const processPaymentEvent = onDocumentCreated(
 export const reconcileOpenPayments = onSchedule(
   { schedule: "35 * * * *", timeZone: "Asia/Kolkata", maxInstances: 1, ...keySecrets, timeoutSeconds: 540 },
   async () => {
-    const paid = await checkOpenPayments({ db: firestore(), razorpay: paymentServices.razorpay }, new Date());
-    logger.info("Open payments checked", { paid });
+    const services = { db: firestore(), razorpay: paymentServices.razorpay };
+    const paid = await checkOpenPayments(services, new Date());
+    const refunds = await checkOpenRefunds(services, new Date());
+    logger.info("Open payments checked", { paid, refunds });
   },
 );

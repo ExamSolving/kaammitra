@@ -1,5 +1,6 @@
 import { setGlobalOptions } from "firebase-functions/v2";
 import { isEmulator } from "./core/callable.js";
+import { PAYMENTS_ARE_LIVE } from "./payments/mode.js";
 
 // maxInstances also limits the bill if something goes wrong.
 setGlobalOptions({
@@ -84,8 +85,11 @@ export { switchPlans } from "./plans/switch_plans.js";
 export { grantPlan } from "./plans/grant_plan.js";
 export { runSubscriptionLifecycle } from "./plans/plan_jobs.js";
 
-if (isEmulator) {
-  // M18: payments with test money, see payments/index.ts
+// M18 and M19: payments. Only on this computer until payments/mode.ts is changed.
+if (isEmulator || PAYMENTS_ARE_LIVE) {
   Object.assign(exports, require("./payments/index.js"));
+}
+
+if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));
 }

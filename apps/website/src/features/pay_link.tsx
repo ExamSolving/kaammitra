@@ -7,14 +7,14 @@ import { callBackend } from "@/lib/backend";
 import { useText } from "@/text/text";
 import { useLoaded } from "./account";
 import { PayPanel } from "./pay_panel";
-import { linkPayer, paymentInAddress, putPaymentInAddress, type PaymentResult } from "./payment";
+import { linkPayer, paymentInAddress, putPaymentInAddress, type PaymentResult, type Quote } from "./payment";
 import { Result } from "./result";
 
 export interface OpenLink {
   name: string;
   plan: { name: { hi: string; en: string }; durationDays: number };
   amountPaise: number;
-  endsAt: string;
+  quote: Quote;
   linkExpiresAt: string;
 }
 
@@ -61,7 +61,7 @@ export function PayLink() {
       </Narrow>
     );
   }
-  const { name, plan, amountPaise, endsAt, linkExpiresAt } = link.data;
+  const { name, plan, amountPaise, quote, linkExpiresAt } = link.data;
   return (
     <Narrow>
       <header>
@@ -76,7 +76,7 @@ export function PayLink() {
         phone={null}
         plan={plan}
         amountPaise={amountPaise}
-        timing={text.paidText(date(new Date(endsAt)))}
+        quote={quote}
         onResult={(id, first) => {
           putPaymentInAddress(id);
           setPaid({ id, first });

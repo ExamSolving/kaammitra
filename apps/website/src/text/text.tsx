@@ -72,10 +72,28 @@ export const TEXTS = {
     "इस नंबर पर कामगार की मंज़ूर प्रोफ़ाइल नहीं है। पहले ऐप में प्रोफ़ाइल बनाएँ और मंज़ूरी का इंतज़ार करें।",
     "This number has no approved worker profile. Create your profile in the app first and wait for the approval.",
   ),
-  otherPlan: t(
-    "आपका एक और प्लान चल रहा है। उसके ख़त्म होने पर आप इसे ले सकते हैं।",
-    "You have another paid plan. You can choose this one when it ends.",
+  laterPlan: t(
+    "आप एक छोटा प्लान पहले ही ले चुके हैं, जो बाद में शुरू होगा।",
+    "You have already booked a smaller plan that starts later.",
   ),
+  upgrade: t("बड़ा प्लान लें", "Change to this plan"),
+  takeLater: t("इसके बाद के लिए लें", "Book for afterwards"),
+  nextPlan: t("अगला प्लान", "Next plan"),
+  fromDate: t((date: string) => `${date} से`, (date: string) => `from ${date}`),
+  refundOpen: t("पैसा वापस आ रहा है", "Your money is on its way back"),
+  refundDone: t((amount: string) => `${amount} वापस किए गए`, (amount: string) => `${amount} returned`),
+  showReceipt: t("रसीद देखें", "Open receipt"),
+  receiptTitle: t("पेमेंट की रसीद", "Payment receipt"),
+  receiptNote: t(
+    "यह पेमेंट की रसीद है, टैक्स इनवॉइस नहीं।",
+    "This is a receipt for a payment, not a tax invoice.",
+  ),
+  receiptMissing: t("यह रसीद आपके खाते में नहीं है।", "This receipt is not in your account."),
+  receiptTest: t("जाँच का पेमेंट: असली पैसा नहीं दिया गया", "Test payment: no real money was paid"),
+  paidOn: t("तारीख़", "Date"),
+  method: t("तरीक़ा", "Paid by"),
+  reference: t("Razorpay नंबर", "Razorpay number"),
+  print: t("प्रिंट या PDF", "Print or PDF"),
   receipts: t("पिछले पेमेंट", "Earlier payments"),
   receipt: t("रसीद", "Receipt"),
 
@@ -83,6 +101,21 @@ export const TEXTS = {
   for: t("किसके लिए", "For"),
   plan: t("प्लान", "Plan"),
   total: t("कुल", "Total"),
+  starts: t("शुरू", "Starts"),
+  atOnce: t("पेमेंट मिलते ही", "As soon as it is paid"),
+  ends: t("आख़िरी दिन", "Runs until"),
+  replaces: t(
+    "आपका अभी का प्लान इसी में बदल जाएगा।",
+    "It takes the place of your plan now.",
+  ),
+  credit: t(
+    (days: number) => `पुराने प्लान के बचे पैसे के बदले ${days} दिन ज़्यादा।`,
+    (days: number) => `${days} ${days === 1 ? "day" : "days"} more for the unused money of your old plan.`,
+  ),
+  startsLater: t(
+    "अभी का बड़ा प्लान अपने आख़िरी दिन तक चलेगा। उसके बाद यह अपने आप शुरू होगा।",
+    "Your larger plan runs to its last day. Then this one starts by itself.",
+  ),
   addedAtEnd: t(
     "ये दिन आपके अभी के प्लान के बाद जुड़ेंगे।",
     "These days are added at the end of your plan.",
@@ -111,6 +144,11 @@ export const TEXTS = {
 
   paidTitle: t("प्लान शुरू हो गया", "Your plan is active"),
   paidText: t((date: string) => `आपका प्लान ${date} तक चलेगा।`, (date: string) => `Your plan runs until ${date}.`),
+  laterTitle: t("अगला प्लान तय हो गया", "Your next plan is booked"),
+  laterText: t(
+    (from: string, until: string) => `${from} से ${until} तक।`,
+    (from: string, until: string) => `From ${from} until ${until}.`,
+  ),
   openApp: t("ऐप खोलें: “और” → “मेरा प्लान”।", "Open the app: “More” → “My plan”."),
   pendingTitle: t("पेमेंट की जाँच हो रही है", "Payment is being checked"),
   pendingText: t(
@@ -179,7 +217,7 @@ const ERRORS: Record<ErrorCode, Both<string>> = {
 const REFUSALS: Record<string, Both<string>> = {
   linkUsed: TEXTS.linkUsed,
   notApproved: TEXTS.noProfile,
-  otherPlan: TEXTS.otherPlan,
+  laterPlan: TEXTS.laterPlan,
   plans: TEXTS.plansOff,
   razorpayKeys: t(
     "ऑनलाइन पेमेंट अभी चालू नहीं है।",

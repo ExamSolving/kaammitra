@@ -134,3 +134,20 @@ No open critical or high fault. Critical: safety, private data, or nobody can us
 - [ ] 60 workers are checked, at least 5 in each service
 - [ ] Google approved the app
 - [ ] Soft launch in one part of the town (`PILOT.md` section 1)
+
+## 7. Real payments, separate from the launch
+
+The app can start without this. Payments work only on the owner's computer until every line is done.
+
+- [ ] Two weeks of test payments with the "Daily check" on every day and no unexplained difference (`TEST_PAYMENTS.md`)
+- [ ] Razorpay has verified the business and the bank account
+- [ ] Decided with an accountant: GST, whether prices include it, and what the receipt must show
+- [ ] A lawyer checked the terms and the refund page. The word "Draft" is gone from both, and there is a contact page
+- [ ] One person is responsible for refunds, disputes and the weekly comparison with the bank
+- [ ] The website has its own address in Firebase Hosting, with security headers like the portal
+- [ ] Live keys and a new webhook secret are in Secret Manager, typed in by the owner: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
+- [ ] `PAYMENTS_ARE_LIVE` in `functions/src/payments/mode.ts` is true, `websiteUrl` in the portal has the address, and the functions are deployed
+- [ ] Razorpay dashboard: webhook to `razorpayWebhook` with the events `order.paid`, `payment.authorized`, `payment.captured`, `payment.failed`, `refund.created`, `refund.processed`, `refund.failed` and all of `payment.dispute`
+- [ ] Capture is set to automatic in the Razorpay dashboard
+- [ ] One real payment of a small amount and its refund worked, and the bank received both
+- [ ] The next morning, "Daily check" ran by itself without a difference

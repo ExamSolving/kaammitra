@@ -10,10 +10,12 @@ import { useAuditLog } from "@/features/audit/api";
 import { AuditTable } from "@/features/audit/audit_table";
 import { useJobsOf } from "@/features/jobs/api";
 import { JobTable } from "@/features/jobs/job_table";
+import { PlanHistory } from "@/features/plans/plan_history";
 import { WorkerPlan } from "@/features/plans/worker_plan";
 import { useStaff } from "@/features/staff_auth/session";
 import { errorMessage } from "@/lib/error_message";
 import { formatDateTime, formatRupees } from "@/lib/format";
+import { can } from "@/lib/permissions";
 import { seesWholeAuditLog } from "@/lib/permissions";
 import { en } from "@/text/en";
 import { useWorker } from "./api";
@@ -204,6 +206,7 @@ function Content({ worker }: { worker: Worker }) {
         />
       </section>
 
+      {can(me.role, "payments.view") && <PlanHistory uid={worker.uid} />}
       <section className="flex flex-col gap-3">
         <h3 className="text-xl text-navy">{text.history}</h3>
         <AuditTable entries={log.data} error={log.error} onRetry={() => void log.refetch()} />

@@ -3,6 +3,7 @@ import { logger } from "firebase-functions/v2";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { firestore } from "../core/callable.js";
 import { notificationDocument, notificationPath, type NotificationInput } from "../core/notifications.js";
+import { remindWorkers, startScheduled } from "../subscriptions/lifecycle.js";
 import { loadPlaces, syncAllWorkers, syncWorker } from "../workers/worker_listing.js";
 import { toMillis } from "../workers/worker_record.js";
 import { configRef, entitlementRef } from "./rights.js";
@@ -67,10 +68,22 @@ export async function endPlans(db: Firestore, now: Date): Promise<{ plans: numbe
   return { plans, trial };
 }
 
-/** Module M19 adds reminders, payments and changes of a plan. */
+const inIndia = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" });
+
+/** Nobody gets a reminder at night. The next hour in the morning sends it. */
+export const isDaytime = (now: Date): boolean => {
+  const hour = Number(inIndia.format(now));
+  return hour >= 9 && hour < 20;
+};
+
 export const runSubscriptionLifecycle = onSchedule(
   { schedule: "5 * * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540, maxInstances: 1 },
   async () => {
-    logger.info("Plans checked", await endPlans(firestore(), new Date()));
+    const [db, now] = [firestore(), new Date()];
+    // First the plans that follow, so nobody falls back to the free plan between.
+    const started = await startScheduled(db, now);
+    const ended = await endPlans(db, now);
+    const reminders = isDaytime(now) ? await remindWorkers(db, now) : 0;
+    logger.info("Plans checked", { started, ...ended, reminders });
   },
 );

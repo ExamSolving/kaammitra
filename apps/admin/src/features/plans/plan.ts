@@ -38,6 +38,18 @@ export interface Entitlement {
   source: string;
 }
 
+/** One period of a worker's plans. */
+export interface PlanPeriod {
+  id: string;
+  tier: string;
+  kind: string;
+  source: string;
+  status: string;
+  creditDays: number;
+  startsAt: Date | null;
+  endsAt: Date | null;
+}
+
 export const versionOf = (planId: string): number => Number(planId.slice(planId.lastIndexOf("_v") + 2));
 
 /** On sale first inside each plan, then the newest version. */

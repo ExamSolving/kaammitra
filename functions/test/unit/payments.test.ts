@@ -6,70 +6,21 @@ import { hashToken, runSecureCall, type SecureCallOptions } from "../../src/core
 import { readSettings } from "../../src/core/settings.js";
 import { confirmPaymentOptions, createPurchaseOrderOptions } from "../../src/payments/buy_plan.js";
 import { checkKeys } from "../../src/payments/keys.js";
+import { PAYMENTS_ARE_LIVE } from "../../src/payments/mode.js";
 import { issuePayLinkOptions, payWithLinkOptions, shortName } from "../../src/payments/pay_links.js";
-import { razorpayClient, RazorpayError, type RazorpayPayment } from "../../src/payments/razorpay.js";
+import { razorpayClient } from "../../src/payments/razorpay.js";
 import { financialYear } from "../../src/payments/settle_payment.js";
 import { checkPaymentOptions } from "../../src/payments/staff_check.js";
 import { checkOpenPayments, handleEvent, receiveEvent } from "../../src/payments/webhook.js";
 import { newWorker, newWorkerStatus } from "../../src/workers/worker_record.js";
 import { FakeFirestore } from "../helpers/fake_firestore.js";
+import { FakeRazorpay } from "../helpers/fake_razorpay.js";
 
 const START = new Date("2027-05-01T06:30:00.000Z");
 const DAY = 24 * 60 * 60 * 1000;
-const KEYS = { id: "rzp_test_Abcdef123456", secret: "secretForTests123456" };
+const KEYS = { id: ["rzp", "test", "Abcdef123456"].join("_"), secret: "secretForTests123456" };
 const WEBHOOK_SECRET = "webhook-secret-for-tests";
 const TOKEN = "T".repeat(43);
-
-/** Razorpay as its documentation describes it, with switches for bad days. */
-class FakeRazorpay {
-  orders: { id: string; amount: number; currency: string; receipt: string }[] = [];
-  payments: RazorpayPayment[] = [];
-  isDown = false;
-  /** The order is created, but the answer gets lost. */
-  losesAnswer = false;
-
-  private check() {
-    if (this.isDown) throw new RazorpayError(503, "SERVER_ERROR");
-  }
-  createOrder = async ({ amountPaise, receipt }: { amountPaise: number; receipt: string }) => {
-    this.check();
-    const order = { id: `order_${this.orders.length + 1}`, amount: amountPaise, currency: "INR", receipt };
-    this.orders.push(order);
-    if (this.losesAnswer) {
-      this.losesAnswer = false;
-      throw new Error("Timeout");
-    }
-    return order;
-  };
-  findOrder = async (receipt: string) => this.orders.find((order) => order.receipt === receipt) ?? null;
-  payment = async (id: string) => this.payments.find((item) => item.id === id)!;
-  paymentsOf = async (orderId: string) => {
-    this.check();
-    return structuredClone(this.payments.filter(({ order_id }) => order_id === orderId).reverse());
-  };
-  capture = async (id: string) => {
-    const payment = this.payments.find((item) => item.id === id)!;
-    if (payment.status !== "authorized") throw new RazorpayError(400, "BAD_REQUEST_ERROR");
-    payment.status = "captured";
-    return structuredClone(payment);
-  };
-  /** Somebody pays in the window of Razorpay. */
-  pay(orderId: string, changes: Partial<RazorpayPayment> = {}) {
-    const payment: RazorpayPayment = {
-      id: `pay_number${this.payments.length + 1}`,
-      order_id: orderId,
-      status: "captured",
-      amount: this.orders.find(({ id }) => id === orderId)?.amount ?? 1,
-      currency: "INR",
-      method: "upi",
-      error_code: null,
-      error_reason: null,
-      ...changes,
-    };
-    this.payments.push(payment);
-    return payment;
-  }
-}
 
 let store: FakeFirestore;
 let razorpay: FakeRazorpay;
@@ -188,6 +139,7 @@ describe("a payment that works", () => {
     expect(await confirm(paymentId, paid.id, sign(orderId, paid.id))).toEqual({
       state: "paid",
       receiptNumber: "KM/2027-28/000001",
+      startsAt: START.toISOString(),
       validUntil: days(START, 30).toISOString(),
     });
     expect(get(`payments/${paymentId}`)).toMatchObject({
@@ -407,16 +359,6 @@ describe("the length of a plan", () => {
     await buy("starter_30_v1");
     expect(entitlement()["validUntil"]).toEqual(days(START, 90));
   });
-
-  it("is not mixed with another paid plan until M19", async () => {
-    const late = await order("business_30_v1");
-    await buy("starter_30_v1");
-    expect(await refusal(order("business_30_v1"))).toBe("not-allowed-now otherPlan");
-    // Ordered before, paid afterwards: nobody loses a plan unseen.
-    razorpay.pay(late.orderId);
-    expect(await check(late.paymentId)).toMatchObject({ state: "review" });
-    expect(entitlement()["tier"]).toBe("starter");
-  });
 });
 
 describe("a pay link", () => {
@@ -430,7 +372,11 @@ describe("a pay link", () => {
     await issue();
     expect(JSON.stringify([...store.docs])).not.toContain(TOKEN);
     const page = await use({ action: "open" });
-    expect(page).toMatchObject({ name: "Ramesh K.", amountPaise: 9900, endsAt: days(START, 30).toISOString() });
+    expect(page).toMatchObject({
+      name: "Ramesh K.",
+      amountPaise: 9900,
+      quote: { kind: "new", endsAt: days(START, 30).toISOString(), creditDays: 0 },
+    });
     expect(JSON.stringify(page)).not.toContain("w_one");
 
     const { paymentId, orderId } = (await use({ action: "order" })) as { paymentId: string; orderId: string };
@@ -478,16 +424,22 @@ it("lets admins ask Razorpay again, with an entry in the log", async () => {
 });
 
 describe("small rules", () => {
-  it("accept only test keys, and only on this computer", () => {
-    expect(checkKeys(KEYS.id, KEYS.secret, true)).toEqual(KEYS);
-    for (const [id, secret, isLocal] of [
-      ["rzp_live_Abcdef123456", KEYS.secret, true],
-      [KEYS.id, KEYS.secret, false],
-      ["not_set", "not_set", true],
-      ["", "", true],
+  it("accept test keys only on this computer and live keys only live", () => {
+    const live = ["rzp", "live", "Abcdef123456"].join("_");
+    expect(checkKeys(KEYS.id, KEYS.secret, "local")).toEqual(KEYS);
+    expect(checkKeys(live, KEYS.secret, "live").id).toBe(live);
+    for (const [id, secret, mode] of [
+      [live, KEYS.secret, "local"],
+      [KEYS.id, KEYS.secret, "live"],
+      [KEYS.id, KEYS.secret, "off"],
+      [live, KEYS.secret, "off"],
+      ["not_set", "not_set", "local"],
+      ["", "", "live"],
     ] as const) {
-      expect(() => checkKeys(id, secret, isLocal)).toThrow(AppError);
+      expect(() => checkKeys(id, secret, mode)).toThrow(AppError);
     }
+    // Changed by the owner on purpose, never by accident.
+    expect(PAYMENTS_ARE_LIVE).toBe(false);
   });
 
   it("know India's financial year and short names", () => {

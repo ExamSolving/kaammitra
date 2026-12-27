@@ -30,7 +30,7 @@ const anek = localFont({
 export const metadata: Metadata = {
   title: { default: "KaamMitra · कामगारों के प्लान", template: "%s · KaamMitra" },
   description: "KaamMitra के कामगारों के लिए प्लान और सुरक्षित पेमेंट",
-  // Opens for search engines together with real payments (M19).
+  // Opens for search engines together with real payments.
   robots: { index: false, follow: false },
 };
 export const viewport: Viewport = { themeColor: "#022366" };

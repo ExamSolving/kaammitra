@@ -56,7 +56,7 @@ export const grantPlanOptions: StaffCallOptions<typeof grantInput> = {
         throw new AppError("not-allowed-now", { fields: ["planId"] });
       }
       if (saved["source"] !== "staff_grant") {
-        // Ending a paid plan needs a refund, see module M19.
+        // Ending a paid plan needs a refund, see payments/refunds.ts.
         throw new AppError("not-allowed-now", { fields: ["source"] });
       }
       tx.update(ref, { validUntil: now, graceUntil: now, updatedAt: now });
@@ -90,7 +90,7 @@ export const grantPlanOptions: StaffCallOptions<typeof grantInput> = {
       throw new AppError("not-found");
     }
     if (isRunning && saved?.["source"] !== "staff_grant") {
-      // Paid days must never get lost. Module M19 knows how to combine them.
+      // Paid days must never get lost. A gift cannot be combined with them.
       throw new AppError("not-allowed-now", { fields: ["source"] });
     }
     // More days of the same plan are added at the end.

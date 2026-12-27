@@ -703,20 +703,27 @@ describe("payments", () => {
   it("are read by the worker who paid and by admins, and written by nobody", async () => {
     await env.withSecurityRulesDisabled(async (context) => {
       await setDoc(doc(context.firestore(), "payments/one"), { workerId: "ramesh", status: "created" });
-      await setDoc(doc(context.firestore(), "payment_events/one"), { result: "paid" });
+      for (const path of ["payment_events/one", "payments/one/refunds/one", "reconciliation_runs/one"]) {
+        await setDoc(doc(context.firestore(), path), { result: "paid" });
+      }
     });
     await assertSucceeds(getDoc(doc(as("ramesh"), "payments/one")));
     await assertSucceeds(getDocs(query(collection(as("ramesh"), "payments"), where("workerId", "==", "ramesh"))));
     for (const db of [guest(), as("anita"), asStaff("moderator")]) {
       await assertFails(getDoc(doc(db, "payments/one")));
       await assertFails(getDoc(doc(db, "payment_events/one")));
+      await assertFails(getDoc(doc(db, "payments/one/refunds/one")));
+      await assertFails(getDoc(doc(db, "reconciliation_runs/one")));
       await assertFails(getDocs(collection(db, "payments")));
     }
     await assertFails(getDoc(doc(as("ramesh"), "payment_events/one")));
     await assertSucceeds(getDocs(collection(asStaff("admin"), "payments")));
-    await assertSucceeds(getDoc(doc(asStaff("admin"), "payment_events/one")));
+    await assertFails(getDoc(doc(as("ramesh"), "payments/one/refunds/one")));
+    for (const path of ["payment_events/one", "payments/one/refunds/one", "reconciliation_runs/one"]) {
+      await assertSucceeds(getDoc(doc(asStaff("admin"), path)));
+    }
     for (const db of [as("ramesh"), asStaff("admin"), asStaff("super_admin")]) {
-      for (const path of ["payments/one", "payment_events/one"]) {
+      for (const path of ["payments/one", "payments/one/refunds/one", "payment_events/one", "reconciliation_runs/one"]) {
         await assertFails(setDoc(doc(db, path), { workerId: "ramesh", status: "captured" }));
         await assertFails(deleteDoc(doc(db, path)));
       }

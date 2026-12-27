@@ -2,15 +2,12 @@ import type { Firestore } from "firebase-admin/firestore";
 import { auditDocument } from "../core/audit.js";
 import { notificationDocument, notificationPath, type NotificationInput } from "../core/notifications.js";
 import { indiaDate } from "../jobs/job_time.js";
-import { PLAN_RULES } from "../plans/plan_rules.js";
 import { configRef, entitlementRef } from "../plans/rights.js";
+import { entitlementOf, graceEnd, moveScheduled, quotePurchase, readPeriods } from "../subscriptions/periods.js";
 import { loadPlaces, syncWorker } from "../workers/worker_listing.js";
-import { toMillis } from "../workers/worker_record.js";
 import { RazorpayError, type Razorpay, type RazorpayPayment } from "./razorpay.js";
 
 type Data = Record<string, unknown>;
-
-const DAY = 24 * 60 * 60 * 1000;
 
 /** What a page may say. `pending` is never shown as a failure. */
 export type PaymentState = "paid" | "pending" | "failed" | "review";
@@ -30,31 +27,6 @@ export function financialYear(time: Date): string {
   const first = month >= 4 ? year : year - 1;
   return `${first}-${String((first + 1) % 100).padStart(2, "0")}`;
 }
-
-/**
- * When a period that is bought now ends. Days are never lost: a running period
- * of the same plan and the trial of the pilot are counted first.
- */
-export function periodEnd(
-  { plans, entitlement, tier, days }: { plans: Data | undefined; entitlement: Data | undefined; tier: unknown; days: number },
-  now: Date,
-  /** Workers from before the switch have a trial. */
-  createdAt: unknown,
-): Date {
-  const isRunning = toMillis(entitlement?.["graceUntil"]) > now.getTime();
-  // A renewal in the days of grace counts from the original end.
-  const running = isRunning && entitlement?.["tier"] === tier ? toMillis(entitlement?.["validUntil"]) : 0;
-  const trial =
-    plans?.["isOn"] === true && toMillis(createdAt) < toMillis(plans["startedAt"]) ? toMillis(plans["trialUntil"]) : 0;
-  const from = running > 0 ? Math.max(running, trial) : Math.max(now.getTime(), trial);
-  return new Date(from + days * DAY);
-}
-
-/** A running paid plan of another kind. Module M19 combines them. */
-export const isOtherPaidPlan = (entitlement: Data | undefined, tier: unknown, now: Date): boolean =>
-  toMillis(entitlement?.["graceUntil"]) > now.getTime() &&
-  entitlement?.["source"] === "payment" &&
-  entitlement["tier"] !== tier;
 
 /**
  * Writes one payment, as Razorpay itself reports it, into our records. The
@@ -104,12 +76,13 @@ export async function settlePayment(
       return stateOf({ ...payment, ...changes });
     }
     if (reported.status !== "captured") {
+      // Also when the money went straight back, for example because it was late.
       return stateOf({ ...payment, status: "created" });
     }
 
     const paid = { status: "needs_review", isOpen: false, razorpayPaymentId: reported.id, method: reported.method };
     if (reported.amount !== payment["amountPaise"] || reported.currency !== payment["currency"]) {
-      return review("wrong_amount", paid);
+      return review("wrong_amount", { ...paid, capturedPaise: reported.amount });
     }
     const uid = String(payment["workerId"]);
     const { planId } = payment["productRef"] as { planId: string };
@@ -117,20 +90,21 @@ export async function settlePayment(
     const worker = (await tx.get(db.doc(`workers/${uid}`))).data();
     const user = (await tx.get(db.doc(`users/${uid}`))).data();
     const plans = (await tx.get(configRef(db))).data()?.["plans"] as Data | undefined;
-    const entitlement = (await tx.get(entitlementRef(db, uid))).data();
+    const periods = await readPeriods({ db, tx }, uid, now);
     const year = financialYear(now);
     const counterRef = db.doc(`counters/receipt_${year.replace("-", "_")}`);
     const receipt = Number((await tx.get(counterRef)).data()?.["value"] ?? 0) + 1;
     if (!worker || !user) {
       return review("no_worker", paid);
     }
-    if (isOtherPaidPlan(entitlement, plan.tier, now)) {
+    const pricePaise = Number(payment["amountPaise"]);
+    const quote = quotePurchase(periods, { ...plan, pricePaise }, { plans, createdAt: worker["createdAt"] }, now);
+    if (!quote) {
       return review("other_plan", paid);
     }
 
     const subscriptionId = `sub_${paymentId}`;
-    const endsAt = periodEnd({ plans, entitlement, tier: plan.tier, days: plan.durationDays }, now, worker["createdAt"]);
-    const graceEndsAt = new Date(endsAt.getTime() + PLAN_RULES.graceDays * DAY);
+    const isLater = quote.kind === "later";
     const receiptNumber = `KM/${year}/${String(receipt).padStart(6, "0")}`;
     tx.update(ref, {
       ...paid,
@@ -142,50 +116,42 @@ export async function settlePayment(
       updatedAt: now,
     });
     tx.set(counterRef, { value: receipt });
-    if (toMillis(entitlement?.["graceUntil"]) > now.getTime()) {
-      tx.update(db.doc(`subscriptions/${String(entitlement?.["subscriptionId"])}`), {
-        status: "replaced",
-        replacedBy: subscriptionId,
-        updatedAt: now,
-      });
-    }
-    tx.create(db.doc(`subscriptions/${subscriptionId}`), {
+    const period = {
       workerId: uid,
       planId,
       tier: plan.tier,
+      name: plan.name,
       limitsSnapshot: plan.limits,
-      status: "active",
-      startsAt: now,
-      endsAt,
-      graceEndsAt,
+      status: isLater ? "scheduled" : "active",
+      ...quote,
+      graceEndsAt: graceEnd(quote.endsAt),
       paymentId,
       source: "payment",
-      creditDays: 0,
       replacedBy: null,
       pausedAt: null,
       remindersSent: [],
       createdAt: now,
       updatedAt: now,
       schemaVersion: 1,
-    });
-    tx.set(entitlementRef(db, uid), {
-      planId,
-      subscriptionId,
-      tier: plan.tier,
-      name: plan.name,
-      limits: plan.limits,
-      validUntil: endsAt,
-      graceUntil: graceEndsAt,
-      source: "payment",
-      updatedAt: now,
-      schemaVersion: 1,
-    });
+    };
+    tx.create(db.doc(`subscriptions/${subscriptionId}`), period);
+    if (!isLater) {
+      if (periods.current) {
+        tx.update(db.doc(`subscriptions/${periods.current.id}`), {
+          status: "replaced",
+          replacedBy: subscriptionId,
+          updatedAt: now,
+        });
+      }
+      tx.set(entitlementRef(db, uid), entitlementOf(subscriptionId, period, plan.name, now));
+      moveScheduled({ db, tx }, periods.scheduled, quote.endsAt, now);
+    }
     if (payment["linkId"]) {
       tx.update(db.doc(`pay_links/${String(payment["linkId"])}`), { usedAt: now });
     }
     const message: NotificationInput = {
       uid,
-      type: "plan_started",
+      type: isLater ? "plan_next" : "plan_started",
       target: { kind: "own_plan", id: uid },
       state: paymentId,
     };
@@ -197,7 +163,7 @@ export async function settlePayment(
           targetType: "payments",
           targetId: paymentId,
           reason: receiptNumber,
-          after: { workerId: uid, planId, amountPaise: payment["amountPaise"] },
+          after: { workerId: uid, planId, amountPaise: pricePaise, kind: quote.kind },
         },
         { uid: "system", displayName: "KaamMitra", role: "super_admin", status: "active", zoneIds: [] },
         paymentId,
@@ -205,7 +171,7 @@ export async function settlePayment(
       ),
       actorRole: "system",
     });
-    activated = uid;
+    activated = isLater ? null : uid;
     return "paid";
   });
 

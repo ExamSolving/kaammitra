@@ -8,7 +8,7 @@ import { toAppError } from "@/lib/backend";
 import { pay } from "@/lib/checkout";
 import { formatRupees } from "@/lib/format";
 import { useText } from "@/text/text";
-import type { Payer, PaymentResult } from "./payment";
+import type { Payer, PaymentResult, Quote } from "./payment";
 
 interface PayPanelProps {
   payer: Payer;
@@ -17,14 +17,13 @@ interface PayPanelProps {
   phone: string | null;
   plan: { name: { hi: string; en: string }; durationDays: number };
   amountPaise: number;
-  /** When the days begin or end, in words. */
-  timing: string;
+  quote: Quote;
   onResult: (paymentId: string, result: PaymentResult | null) => void;
   onBack?: () => void;
 }
 
-export function PayPanel({ payer, name, phone, plan, amountPaise, timing, onResult, onBack }: PayPanelProps) {
-  const { text, language, explain } = useText();
+export function PayPanel({ payer, name, phone, plan, amountPaise, quote, onResult, onBack }: PayPanelProps) {
+  const { text, language, date, explain } = useText();
   const [isBusy, setIsBusy] = useState(false);
   const [note, setNote] = useState<{ kind: "error" | "warning"; text: string } | null>(null);
   /** An order whose window was closed. */
@@ -61,9 +60,16 @@ export function PayPanel({ payer, name, phone, plan, amountPaise, timing, onResu
       onResult(order.paymentId, await payer.confirm(order.paymentId, proof).catch(() => null));
     });
 
+  const endsAt = date(new Date(quote.endsAt));
   const rows = [
     [text.for, name],
     [text.plan, planName],
+    [text.starts, quote.kind === "later" ? date(new Date(quote.startsAt)) : text.atOnce],
+    [text.ends, endsAt],
+  ];
+  const timing = [
+    { new: text.startsNow, renewal: text.addedAtEnd, upgrade: text.replaces, later: text.startsLater }[quote.kind],
+    ...(quote.creditDays > 0 ? [text.credit(quote.creditDays)] : []),
   ];
   return (
     <Card className="flex flex-col gap-5">
@@ -81,7 +87,7 @@ export function PayPanel({ payer, name, phone, plan, amountPaise, timing, onResu
         </div>
       </dl>
       <ul className="flex flex-col gap-2 text-ink-muted">
-        {[timing, text.once].map((line) => (
+        {[...timing, text.once].map((line) => (
           <li key={line} className="flex gap-2">
             <Icon name="check" className="mt-0.5 size-5 text-success" />
             {line}

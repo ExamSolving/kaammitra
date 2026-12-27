@@ -65,8 +65,9 @@ export function Result({
     };
   }, [isWaiting, looks, paymentId]);
 
+  const isLater = state === "paid" && !!result?.startsAt && new Date(result.startsAt) > new Date();
   const { icon, style } = LOOKS[state];
-  const title = { paid: text.paidTitle, pending: text.pendingTitle, review: text.reviewTitle, failed: text.failedTitle }[state];
+  const title = { paid: isLater ? text.laterTitle : text.paidTitle, pending: text.pendingTitle, review: text.reviewTitle, failed: text.failedTitle }[state];
   return (
     <Card className="flex flex-col items-center gap-5 text-center">
       <span className={`grid size-20 place-items-center rounded-full ${style}`}>
@@ -74,7 +75,13 @@ export function Result({
       </span>
       <div role="status" className="flex flex-col gap-3">
         <h1 className="text-2xl text-navy">{title}</h1>
-        {state === "paid" && result?.validUntil && <p className="text-lg">{text.paidText(date(new Date(result.validUntil)))}</p>}
+        {state === "paid" && result?.validUntil && (
+          <p className="text-lg">
+            {isLater
+              ? text.laterText(date(new Date(result.startsAt!)), date(new Date(result.validUntil)))
+              : text.paidText(date(new Date(result.validUntil)))}
+          </p>
+        )}
         {state === "pending" && <p className="text-ink-muted">{text.pendingText}</p>}
         {state === "failed" && <p className="text-ink-muted">{text.declined}</p>}
         {state === "review" && (

@@ -1,6 +1,7 @@
 "use client";
 
 import type { User } from "firebase/auth";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { Narrow } from "@/components/frame";
@@ -11,7 +12,7 @@ import { formatRupees } from "@/lib/format";
 import { useText } from "@/text/text";
 import { loadAccount, loadOffer, useLoaded, useUser, type Account, type Offer, type Plan } from "./account";
 import { PayPanel } from "./pay_panel";
-import { paymentInAddress, putPaymentInAddress, signedInPayer, type PaymentResult } from "./payment";
+import { loadQuote, paymentInAddress, putPaymentInAddress, signedInPayer, type PaymentResult } from "./payment";
 import { PlanList } from "./plan_list";
 import { Result } from "./result";
 import { SignIn } from "./sign_in";
@@ -61,6 +62,44 @@ interface Loaded<Value> {
   data: Value | null;
   error: AppError | null;
   reload: () => Promise<void>;
+}
+
+/** Asks first what this purchase would do: when it starts and what is credited. */
+function ChosenPlan({
+  account,
+  plan,
+  ...rest
+}: {
+  account: Account;
+  plan: Plan;
+  onBack: () => void;
+  onResult: (paymentId: string, result: PaymentResult | null) => void;
+}) {
+  const { text } = useText();
+  const load = useCallback(() => loadQuote(plan.id), [plan.id]);
+  const quote = useLoaded(load);
+  return (
+    <>
+      <OfferPart offer={quote}>
+        {(data) => (
+          <PayPanel
+            payer={signedInPayer(plan.id)}
+            name={account.name}
+            phone={account.phone}
+            plan={plan}
+            amountPaise={plan.pricePaise}
+            quote={data}
+            {...rest}
+          />
+        )}
+      </OfferPart>
+      {!quote.data && (
+        <Button kind="quiet" onClick={rest.onBack}>
+          {text.back}
+        </Button>
+      )}
+    </>
+  );
 }
 
 function OfferPart<Value>({ offer, children }: { offer: Loaded<Value>; children: (data: Value) => React.ReactNode }) {
@@ -125,13 +164,9 @@ export function Plans({ account, offer, onPaid }: { account: Account; offer: Loa
   if (plan) {
     return (
       <Narrow>
-        <PayPanel
-          payer={signedInPayer(plan.id)}
-          name={account.name}
-          phone={account.phone}
+        <ChosenPlan
+          account={account}
           plan={plan}
-          amountPaise={plan.pricePaise}
-          timing={current?.tier === plan.tier ? text.addedAtEnd : text.startsNow}
           onBack={() => setPlan(null)}
           onResult={(id, first) => {
             putPaymentInAddress(id);
@@ -152,6 +187,11 @@ export function Plans({ account, offer, onPaid }: { account: Account; offer: Loa
               {text.currentPlan}: <strong className="text-white">{current?.name[language] ?? text.freePlan}</strong>
               {current &&
                 ` · ${isInGrace ? text.graceUntil(date(current.graceUntil)) : text.validUntil(date(current.validUntil))}`}
+            </p>
+          )}
+          {account.next && (
+            <p className="mt-1 text-on-navy-muted">
+              {text.nextPlan}: <strong className="text-white">{account.next.name[language]}</strong> · {text.fromDate(date(account.next.startsAt))}
             </p>
           )}
         </div>
@@ -179,8 +219,17 @@ export function Plans({ account, offer, onPaid }: { account: Account; offer: Loa
                   <span className="block text-sm text-ink-muted">
                     {text.receipt} {item.receiptNumber}
                   </span>
+                  {item.isRefundOpen && <span className="block text-sm text-warning-text">{text.refundOpen}</span>}
+                  {item.refundedPaise > 0 && (
+                    <span className="block text-sm text-success">{text.refundDone(formatRupees(item.refundedPaise))}</span>
+                  )}
                 </span>
-                <strong className="text-lg">{formatRupees(item.amountPaise)}</strong>
+                <span className="flex items-center gap-5">
+                  <strong className="text-lg">{formatRupees(item.amountPaise)}</strong>
+                  <Link href={`/receipt?id=${item.id}`} className="font-semibold text-primary underline">
+                    {text.showReceipt}
+                  </Link>
+                </span>
               </li>
             ))}
           </ul>

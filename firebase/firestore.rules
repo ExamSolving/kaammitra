@@ -189,7 +189,13 @@ service cloud.firestore {
     match /payments/{paymentId} {
       allow read: if isOwner(resource.data.workerId) || isStaff(['admin', 'super_admin']);
     }
+    match /payments/{paymentId}/refunds/{refundId} {
+      allow read: if isStaff(['admin', 'super_admin']);
+    }
     match /payment_events/{eventId} {
+      allow read: if isStaff(['admin', 'super_admin']);
+    }
+    match /reconciliation_runs/{runId} {
       allow read: if isStaff(['admin', 'super_admin']);
     }
 

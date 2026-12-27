@@ -6,6 +6,7 @@ import { requireZone } from "../workers/staff_worker.js";
 import { toMillis } from "../workers/worker_record.js";
 import { keySecrets, paymentServices } from "./buy_plan.js";
 import {
+  describeQuote,
   finishCheck,
   finishOrder,
   paymentIdInput,
@@ -121,13 +122,13 @@ export const payWithLinkOptions = (services: PaymentServices): LinkCallOptions<t
     if (input.action === "order") {
       return { ...(await prepareOrder(context, planId, link)), action: "order" };
     }
-    const { worker, plan, pricePaise, endsAt } = await readPurchase(context, planId);
+    const { worker, plan, pricePaise, quote } = await readPurchase(context, planId);
     return {
       action: "open",
       name: shortName(worker["displayName"]),
       plan: { ...plan, planId },
       amountPaise: pricePaise,
-      endsAt: endsAt.toISOString(),
+      quote: describeQuote(quote),
       linkExpiresAt: new Date(toMillis(link.data["expiresAt"])).toISOString(),
     };
   },

@@ -1,0 +1,7 @@
+{
+  "adminMaxPaise": 50000,
+  "minPaise": 100,
+  "changeOfMindHours": 48,
+  "reasons": ["change_of_mind", "duplicate", "fault", "goodwill"],
+  "reminderDays": [7, 3, 1, 0]
+}
