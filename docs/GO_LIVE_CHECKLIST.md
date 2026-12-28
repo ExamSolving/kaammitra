@@ -28,6 +28,7 @@ The emulator runs the same functions and database rules as the live project. Sec
 
 - [ ] Plan **Blaze**, with a budget and warnings to two people (`OPERATIONS.md` section 3)
 - [ ] Storage: Firebase console > Storage > Get started, location **asia-south1 (Mumbai)**. The location cannot be changed later
+- [ ] Database: `npx firebase-tools@15.40.0 firestore:databases:get "(default)"` shows **asia-south1**. In another place, delete it and publish again while it is still empty
 - [ ] Phone login allows India only, with a test number for Google's reviewers (`store/GOOGLE_PLAY.md` section 7)
 - [ ] App Check: the Android app is registered with Play Integrity
 
