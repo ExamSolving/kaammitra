@@ -1,6 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,7 +49,7 @@ class _SearchFieldState extends State<SearchField> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.input),
-          boxShadow: AppEffects.card,
+          boxShadow: context.palette.cardShadow,
         ),
         child: TextField(
           controller: _text,
@@ -62,9 +61,11 @@ class _SearchFieldState extends State<SearchField> {
           },
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surface,
+            fillColor: context.palette.surface,
             hintText: widget.hint ?? widget.label,
-            hintStyle: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+            hintStyle: text.bodyLarge?.copyWith(
+              color: context.palette.inkMuted,
+            ),
             prefixIcon: Icon(Icons.search, color: colors.primary),
             suffixIcon: _text.text.isEmpty
                 ? null
@@ -77,7 +78,7 @@ class _SearchFieldState extends State<SearchField> {
               horizontal: AppSpacing.screen,
               vertical: 14,
             ),
-            enabledBorder: border(AppColors.border, 1),
+            enabledBorder: border(context.palette.border, 1),
             focusedBorder: border(colors.primary, 1.8),
           ),
         ),

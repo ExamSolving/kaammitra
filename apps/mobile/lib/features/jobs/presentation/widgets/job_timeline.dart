@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/utils/money.dart';
@@ -49,7 +49,10 @@ class JobTimeline extends StatelessWidget {
                       IconBadge(icon: step.$3, size: 32),
                       if (index < done.length - 1)
                         Expanded(
-                          child: Container(width: 2, color: AppColors.border),
+                          child: Container(
+                            width: 2,
+                            color: context.palette.border,
+                          ),
                         ),
                     ],
                   ),
@@ -69,7 +72,7 @@ class JobTimeline extends StatelessWidget {
                           Text(
                             momentText(context, step.$2!),
                             style: text.bodyMedium?.copyWith(
-                              color: AppColors.inkMuted,
+                              color: context.palette.inkMuted,
                             ),
                           ),
                         ],
@@ -88,7 +91,7 @@ class JobTimeline extends StatelessWidget {
             ),
             Text(
               l10n.jobAmountPrivate,
-              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
             ),
           ],
         ],

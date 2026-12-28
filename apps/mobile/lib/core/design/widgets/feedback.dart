@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,7 +107,7 @@ Future<T?> showOptionSheet<T>(
                 ),
                 IconButton(
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.canvas,
+                    backgroundColor: context.palette.canvas,
                   ),
                   icon: const Icon(Icons.close, size: 20),
                   tooltip: AppLocalizations.of(context).actionClose,
@@ -153,11 +153,11 @@ class _OptionRow<T> extends StatelessWidget {
         button: true,
         selected: isSelected,
         child: Material(
-          color: isSelected ? colors.primaryContainer : AppColors.surface,
+          color: isSelected ? colors.primaryContainer : context.palette.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.input),
             side: BorderSide(
-              color: isSelected ? colors.primary : AppColors.border,
+              color: isSelected ? colors.primary : context.palette.border,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -192,7 +192,7 @@ class _OptionRow<T> extends StatelessWidget {
                             Text(
                               body,
                               style: text.bodyMedium?.copyWith(
-                                color: AppColors.inkMuted,
+                                color: context.palette.inkMuted,
                               ),
                             ),
                         ],
@@ -203,7 +203,7 @@ class _OptionRow<T> extends StatelessWidget {
                       size: 22,
                       color: isSelected
                           ? colors.primary
-                          : AppColors.inputBorder,
+                          : context.palette.inputBorder,
                     ),
                   ],
                 ),

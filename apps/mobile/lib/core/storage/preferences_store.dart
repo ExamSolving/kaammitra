@@ -10,6 +10,7 @@ abstract interface class PreferencesStore {
 abstract final class PreferenceKeys {
   static const String languageCode = 'language_code';
   static const String appMode = 'app_mode';
+  static const String themeMode = 'theme_mode';
   static const String startCompleted = 'start_completed';
   static const String areaId = 'area_id';
   static const String servicesVersion = 'services_version';
@@ -25,6 +26,7 @@ abstract final class PreferenceKeys {
   static const Set<String> all = <String>{
     languageCode,
     appMode,
+    themeMode,
     startCompleted,
     areaId,
     servicesVersion,

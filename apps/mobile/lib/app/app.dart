@@ -14,6 +14,7 @@ class KaamMitraApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPreferences preferences = ref.watch(appPreferencesProvider);
+    final bool isWorker = preferences.mode == AppMode.worker;
     ref.watch(preferenceSyncProvider);
     ref.watch(areaSyncProvider);
     ref.watch(notificationSyncProvider);
@@ -22,7 +23,9 @@ class KaamMitraApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (BuildContext context) =>
           AppLocalizations.of(context).appName,
-      theme: AppTheme.light(isWorkerMode: preferences.mode == AppMode.worker),
+      theme: AppTheme.light(isWorkerMode: isWorker),
+      darkTheme: AppTheme.dark(isWorkerMode: isWorker),
+      themeMode: preferences.themeMode,
       // Null follows the phone until the person chooses a language.
       locale: preferences.languageCode == null
           ? null

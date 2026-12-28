@@ -1,4 +1,4 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/worker_labels.dart';
@@ -35,9 +35,9 @@ class SectionList extends StatelessWidget {
               icon: section.icon,
               label: section.title(l10n),
               body: l10n.workerMissing,
-              trailing: const Icon(
+              trailing: Icon(
                 Icons.error_outline,
-                color: AppColors.warningText,
+                color: context.palette.warningText,
               ),
               onTap: () => onOpen(section),
             ),

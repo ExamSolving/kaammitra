@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +41,7 @@ class ChoiceCard extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           side: BorderSide(
-            color: isSelected ? accent : AppColors.border,
+            color: isSelected ? accent : context.palette.border,
             width: isSelected ? 1.8 : 1,
           ),
         ),
@@ -81,7 +81,7 @@ class ChoiceCard extends StatelessWidget {
                           Text(
                             body!,
                             style: text.bodyMedium?.copyWith(
-                              color: AppColors.inkMuted,
+                              color: context.palette.inkMuted,
                             ),
                           ),
                       ],
@@ -90,7 +90,7 @@ class ChoiceCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Icon(
                     isSelected ? Icons.check_circle : Icons.circle_outlined,
-                    color: isSelected ? accent : AppColors.inputBorder,
+                    color: isSelected ? accent : context.palette.inputBorder,
                   ),
                 ],
               ),

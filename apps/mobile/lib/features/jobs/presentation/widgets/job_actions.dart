@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
@@ -230,7 +230,7 @@ class _JobActionsState extends ConsumerState<JobActions> {
       margin: const EdgeInsets.only(top: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.warningSoft,
+        color: context.palette.warningSoft,
         borderRadius: BorderRadius.circular(AppRadius.input),
       ),
       child: Column(

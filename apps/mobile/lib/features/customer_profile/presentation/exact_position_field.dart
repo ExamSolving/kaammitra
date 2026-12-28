@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
@@ -83,7 +83,7 @@ class _ExactPositionFieldState extends ConsumerState<ExactPositionField> {
     if (widget.position != null) {
       return Row(
         children: <Widget>[
-          const Icon(Icons.check_circle, color: AppColors.success),
+          Icon(Icons.check_circle, color: context.palette.success),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(l10n.addressPositionSaved, style: text.bodyLarge),
@@ -111,7 +111,9 @@ class _ExactPositionFieldState extends ConsumerState<ExactPositionField> {
         Text(
           message ?? l10n.addressPositionNote,
           style: text.bodyMedium?.copyWith(
-            color: message == null ? AppColors.inkMuted : AppColors.warningText,
+            color: message == null
+                ? context.palette.inkMuted
+                : context.palette.warningText,
           ),
         ),
       ],

@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A message below something that is not a text field.
@@ -16,9 +16,13 @@ class FieldError extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 2),
-            child: Icon(Icons.error_outline, size: 18, color: AppColors.error),
+            child: Icon(
+              Icons.error_outline,
+              size: 18,
+              color: context.palette.error,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -26,7 +30,7 @@ class FieldError extends StatelessWidget {
               message,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+              ).textTheme.bodyMedium?.copyWith(color: context.palette.error),
             ),
           ),
         ],
@@ -54,7 +58,7 @@ class SectionLabel extends StatelessWidget {
           if (note != null)
             Text(
               note,
-              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
             ),
         ],
       ),

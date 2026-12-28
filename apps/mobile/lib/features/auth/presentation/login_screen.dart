@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/backend_target.dart';
 import 'package:kaammitra_mobile/core/config/test_login.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -115,11 +116,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         appBar: BrandAppBar(onBack: _back),
         body: PageScroll(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          children: request != null
-              ? _codeStep(l10n, state, request, error, testLogin)
-              : testLogin != null
-              ? _accountStep(l10n, state, error, testLogin)
-              : _phoneStep(l10n, state, error),
+          children: <Widget>[
+            if (request != null)
+              ..._codeStep(l10n, state, request, error, testLogin)
+            else if (testLogin != null)
+              ..._accountStep(l10n, state, error, testLogin)
+            else
+              ..._phoneStep(l10n, state, error),
+            // Never in a version for people.
+            if (kDebugMode)
+              const Padding(
+                padding: EdgeInsets.only(top: AppSpacing.xl),
+                child: Text(
+                  isLiveBackend
+                      ? '[debug: LIVE Firebase]'
+                      : '[debug: local backend]',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -173,8 +188,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         '+91${isWorker ? login.worker : login.customer}',
       ),
       icon: isWorker ? Icons.handyman_outlined : Icons.home_outlined,
-      accent: isWorker ? AppColors.orangeDeep : null,
-      accentSoft: isWorker ? AppColors.orangeSoft : null,
+      accent: isWorker ? context.palette.orangeDeep : null,
+      accentSoft: isWorker ? context.palette.orangeSoft : null,
       isSelected: false,
       onTap: () {
         if (!state.isBusy) {
@@ -201,7 +216,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           error,
           style: Theme.of(
             context,
-          ).textTheme.bodyLarge?.copyWith(color: AppColors.error),
+          ).textTheme.bodyLarge?.copyWith(color: context.palette.error),
         ),
       ],
     ];
@@ -290,7 +305,7 @@ class _Heading extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             body,
-            style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+            style: text.bodyLarge?.copyWith(color: context.palette.inkMuted),
           ),
         ],
       ),

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -116,7 +116,7 @@ class AddressListScreen extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            ).textTheme.bodyMedium?.copyWith(color: context.palette.inkMuted),
           )
         else
           AppButton(
@@ -171,8 +171,8 @@ class _AddressCard extends ConsumerWidget {
                         if (isMain)
                           StatusPill(
                             label: l10n.addressMain,
-                            color: AppColors.success,
-                            background: AppColors.successSoft,
+                            color: context.palette.success,
+                            background: context.palette.successSoft,
                           ),
                       ],
                     ),
@@ -187,14 +187,14 @@ class _AddressCard extends ConsumerWidget {
                         address.pincode,
                       ].join(' · '),
                       style: text.bodyMedium?.copyWith(
-                        color: AppColors.inkMuted,
+                        color: context.palette.inkMuted,
                       ),
                     ),
                     if (address.position != null)
                       Text(
                         l10n.addressPositionSaved,
                         style: text.bodyMedium?.copyWith(
-                          color: AppColors.inkMuted,
+                          color: context.palette.inkMuted,
                         ),
                       ),
                   ],

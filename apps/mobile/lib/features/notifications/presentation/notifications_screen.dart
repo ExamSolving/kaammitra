@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
@@ -135,7 +135,7 @@ class _NotificationCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       borderColor: item.isRead
-          ? AppColors.border
+          ? context.palette.border
           : colors.primary.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(14),
       child: Row(
@@ -153,8 +153,8 @@ class _NotificationCard extends StatelessWidget {
               _ => Icons.notifications_outlined,
             },
             size: 44,
-            color: item.isRead ? AppColors.inkMuted : null,
-            background: item.isRead ? AppColors.canvas : null,
+            color: item.isRead ? context.palette.inkMuted : null,
+            background: item.isRead ? context.palette.canvas : null,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -170,12 +170,16 @@ class _NotificationCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   item.body.resolve(language),
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodyMedium?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   _time(context, item.createdAt.toLocal()),
-                  style: text.labelMedium?.copyWith(color: AppColors.inkMuted),
+                  style: text.labelMedium?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
               ],
             ),

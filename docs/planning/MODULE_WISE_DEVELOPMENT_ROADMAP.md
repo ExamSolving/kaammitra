@@ -455,7 +455,7 @@ Paths without a prefix are inside `apps/mobile/lib/`. Paths marked *admin* are i
 |---|---|
 | Purpose | Hold later ideas until evidence supports them. |
 | Screens | To be designed for each item |
-| Features | More towns, request to several workers, auto-renewal, lead charges, chat, voice, dark mode, languages, team accounts, iOS, separate worker app |
+| Features | More towns, request to several workers, auto-renewal, lead charges, chat, voice, languages, team accounts, iOS, separate worker app |
 | App files and folders | To be planned per item |
 | Firebase collections | To be planned per item |
 | Cloud Functions | To be planned per item |

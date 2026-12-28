@@ -57,7 +57,7 @@ Plans and entitlements, Razorpay on the website, renewals and grace periods, ref
 
 ### Later
 
-Auto-renewal, one enquiry to several workers, lead charges, in-app chat, more languages, more districts, dark mode, iOS, separate worker app.
+Auto-renewal, one enquiry to several workers, lead charges, in-app chat, more languages, more districts, iOS, separate worker app.
 
 ### Out of scope
 

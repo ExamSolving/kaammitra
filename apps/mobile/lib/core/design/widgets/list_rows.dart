@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +27,7 @@ class RowGroup extends StatelessWidget {
               title,
               style: Theme.of(
                 context,
-              ).textTheme.labelLarge?.copyWith(color: AppColors.inkMuted),
+              ).textTheme.labelLarge?.copyWith(color: context.palette.inkMuted),
             ),
           ),
         AppCard(
@@ -91,23 +91,23 @@ class AppRow extends StatelessWidget {
         label,
         style: text.bodyLarge?.copyWith(
           fontWeight: FontWeight.w500,
-          color: color ?? AppColors.ink,
+          color: color ?? context.palette.ink,
         ),
       ),
       subtitle: body == null
           ? null
           : Text(
               body,
-              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+              style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
             ),
       trailing:
           trailing ??
           (onTap == null
               ? null
-              : const Icon(
+              : Icon(
                   Icons.chevron_right,
                   size: 22,
-                  color: AppColors.borderStrong,
+                  color: context.palette.borderStrong,
                 )),
       onTap: onTap,
     );
@@ -137,7 +137,7 @@ class InfoRow extends StatelessWidget {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(icon, size: 20, color: AppColors.borderStrong),
+            child: Icon(icon, size: 20, color: context.palette.borderStrong),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -146,7 +146,9 @@ class InfoRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   label,
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodyMedium?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
                 Text(
                   value,

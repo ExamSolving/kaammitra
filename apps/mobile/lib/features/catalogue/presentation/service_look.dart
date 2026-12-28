@@ -1,4 +1,5 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Symbol and colours of a service, the same on every page.
@@ -8,47 +9,47 @@ class ServiceLook {
     this.color,
     this.background, {
     required this.sign,
-    this.onSign = AppColors.surface,
+    this.onSign = AppColors.onBrand,
   });
 
   /// [key] is the `iconKey` of the service.
-  factory ServiceLook.of(String key) => switch (key) {
-    'electrician' => const ServiceLook._(
+  factory ServiceLook.of(String key, AppPalette palette) => switch (key) {
+    'electrician' => ServiceLook._(
       Icons.bolt,
-      AppColors.warningText,
-      AppColors.warningSoft,
-      sign: <Color>[Color(0xFFFFC44D), AppColors.amber],
-      onSign: AppColors.ink,
+      palette.warningText,
+      palette.warningSoft,
+      sign: const <Color>[Color(0xFFFFC44D), AppColors.amber],
+      onSign: AppColors.onAmber,
     ),
-    'plumber' => const ServiceLook._(
+    'plumber' => ServiceLook._(
       Icons.plumbing,
-      AppColors.primary,
-      AppColors.primarySoft,
-      sign: <Color>[Color(0xFF3B7BEA), AppColors.primary],
+      palette.primary,
+      palette.primarySoft,
+      sign: const <Color>[Color(0xFF3B7BEA), AppColors.blue],
     ),
-    'appliance_repair' => const ServiceLook._(
+    'appliance_repair' => ServiceLook._(
       Icons.ac_unit,
-      AppColors.teal,
-      AppColors.tealSoft,
-      sign: <Color>[Color(0xFF1E97A0), AppColors.teal],
+      palette.teal,
+      palette.tealSoft,
+      sign: const <Color>[Color(0xFF1E97A0), Color(0xFF0B6E75)],
     ),
-    'two_wheeler_mechanic' => const ServiceLook._(
+    'two_wheeler_mechanic' => ServiceLook._(
       Icons.two_wheeler,
-      AppColors.violet,
-      AppColors.violetSoft,
-      sign: <Color>[Color(0xFF8266DB), AppColors.violet],
+      palette.violet,
+      palette.violetSoft,
+      sign: const <Color>[Color(0xFF8266DB), Color(0xFF5B3FB5)],
     ),
-    'mason_painter' => const ServiceLook._(
+    'mason_painter' => ServiceLook._(
       Icons.format_paint,
-      AppColors.orangeDeep,
-      AppColors.orangeSoft,
-      sign: <Color>[Color(0xFFE5631C), AppColors.orangeDeep],
+      palette.orangeDeep,
+      palette.orangeSoft,
+      sign: const <Color>[Color(0xFFE5631C), AppColors.orangeDeep],
     ),
-    _ => const ServiceLook._(
+    _ => ServiceLook._(
       Icons.handyman,
-      AppColors.primary,
-      AppColors.primarySoft,
-      sign: <Color>[Color(0xFF3B7BEA), AppColors.primary],
+      palette.primary,
+      palette.primarySoft,
+      sign: const <Color>[Color(0xFF3B7BEA), AppColors.blue],
     ),
   };
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
@@ -218,7 +219,7 @@ class _KeyFigures extends StatelessWidget {
               Text(
                 label,
                 style: text.labelMedium?.copyWith(
-                  color: AppColors.inkMuted,
+                  color: context.palette.inkMuted,
                   fontWeight: FontWeight.w500,
                 ),
                 textAlign: TextAlign.center,
@@ -244,7 +245,7 @@ class _KeyFigures extends StatelessWidget {
               const VerticalDivider(width: AppSpacing.lg),
               figure(
                 Icons.workspace_premium_outlined,
-                AppColors.primary,
+                context.palette.primary,
                 l10n.workerExperience(years),
                 l10n.findExperience,
               ),
@@ -268,7 +269,7 @@ class _Header extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle? muted = text.bodyMedium?.copyWith(
-      color: AppColors.inkMuted,
+      color: context.palette.inkMuted,
     );
     final String language = Localizations.localeOf(context).languageCode;
     final String? distance = distanceText(
@@ -346,7 +347,7 @@ class _Prices extends StatelessWidget {
         children: <Widget>[
           Text(
             label,
-            style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
           ),
           const SizedBox(height: 2),
           Text(value, style: text.titleMedium),

@@ -119,7 +119,6 @@ void _announceNewMessages(Ref ref) {
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.ink,
           content: _Announcement(
             item: newest,
             onOpen: () {
@@ -152,7 +151,7 @@ class _Announcement extends StatelessWidget {
         Expanded(
           child: Text(
             item.title.resolve(language),
-            style: text.bodyMedium?.copyWith(color: AppColors.surface),
+            style: text.bodyMedium?.copyWith(color: AppColors.onBrand),
           ),
         ),
         TextButton(

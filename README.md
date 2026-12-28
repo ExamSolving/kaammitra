@@ -33,7 +33,7 @@ bash scripts/test_backend.sh          # check everything on this computer
 bash scripts/test_backend.sh --serve  # run a local backend with sample data
 ```
 
-This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use it in the app, run `bash scripts/run_app.sh`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. The Run button in VS Code works too. Every development build uses the local backend; only `--dart-define=EMULATOR_HOST=` (empty) connects one to the live project.
+This needs Node.js 22 or newer and Java 21, which comes with Android Studio. It uses a local demo project and cannot change live data. To use it in the app, run `bash scripts/run_app.sh`. Codes for login appear in the Terminal and at http://127.0.0.1:4000/auth. In VS Code, choose "KaamMitra local". **Started in any other way, the app uses the live project.** The login page of a development version shows which one it is.
 
 ## Everyday work (free, nothing is live)
 
@@ -98,6 +98,7 @@ Follow `docs/GO_LIVE_CHECKLIST.md` from top to bottom.
 bash scripts/test_app.sh                # test the real app with the local backend
 bash scripts/fill_flow.sh               # people to sign in with and jobs in every state, local only
 bash scripts/fill_sample.sh             # 300 invented workers, local only
+bash scripts/run_app.sh --live          # with the live Firebase project
 bash scripts/run_app.sh --speed         # as fast as in the store, for a real phone
 bash scripts/create_upload_key.sh       # once, before the first upload
 bash scripts/build_release.sh           # check everything and build the file for Google Play

@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
@@ -220,9 +220,12 @@ class _PhotoRow extends StatelessWidget {
                       const LinearProgressIndicator(),
                     ],
                   )
-                : const Align(
+                : Align(
                     alignment: Alignment.centerLeft,
-                    child: Icon(Icons.check_circle, color: AppColors.success),
+                    child: Icon(
+                      Icons.check_circle,
+                      color: context.palette.success,
+                    ),
                   ),
           ),
           IconButton(

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark theme, for phones in night mode. -->
+<resources>
+    <color name="splash_background">#0A1224</color>
+    <color name="app_background">#0A1224</color>
+</resources>

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/features/reviews/application/review_providers.dart';
@@ -92,7 +92,7 @@ class _OwnReview extends ConsumerWidget {
                     Text(
                       note,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.warningText,
+                        color: context.palette.warningText,
                       ),
                     ),
                   if (canEdit)

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -50,7 +50,7 @@ class _DeletionCardState extends ConsumerState<DeletionCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
-        borderColor: AppColors.error,
+        borderColor: context.palette.error,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -60,7 +60,7 @@ class _DeletionCardState extends ConsumerState<DeletionCard> {
                   context,
                 ).formatMediumDate(deletion.scheduledFor.toLocal()),
               ),
-              style: text.titleMedium?.copyWith(color: AppColors.error),
+              style: text.titleMedium?.copyWith(color: context.palette.error),
             ),
             if (deletion.waitsForJobs) ...<Widget>[
               const SizedBox(height: AppSpacing.xs),

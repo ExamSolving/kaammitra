@@ -1,6 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A page with its main action always in reach: the content scrolls, and
@@ -67,9 +66,9 @@ class BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: AppColors.surface,
-      boxShadow: AppEffects.bar,
+    decoration: BoxDecoration(
+      color: context.palette.surface,
+      boxShadow: context.palette.barShadow,
     ),
     child: SafeArea(
       top: false,
@@ -147,7 +146,9 @@ class SectionHeader extends StatelessWidget {
                 if (note != null)
                   Text(
                     note,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                    style: text.bodyMedium?.copyWith(
+                      color: context.palette.inkMuted,
+                    ),
                   ),
               ],
             ),
@@ -194,10 +195,10 @@ class FormSection extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.screen),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppEffects.card,
+        border: Border.all(color: context.palette.border),
+        boxShadow: context.palette.cardShadow,
       ),
       // Rows and switches inside need something to paint their ripples on.
       child: Material(
@@ -218,7 +219,9 @@ class FormSection extends StatelessWidget {
               if (note != null)
                 Text(
                   note,
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodyMedium?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
               const SizedBox(height: AppSpacing.md),
             ],

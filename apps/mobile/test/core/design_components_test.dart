@@ -13,16 +13,19 @@ import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  Widget wrap(Widget child, {String language = 'en'}) => MaterialApp(
-    theme: AppTheme.light(isWorkerMode: false),
-    locale: Locale(language),
-    supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: <LocalizationsDelegate<dynamic>>[
-      AppLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    home: Scaffold(body: SingleChildScrollView(child: child)),
-  );
+  Widget wrap(Widget child, {String language = 'en', bool isDark = false}) =>
+      MaterialApp(
+        theme: isDark
+            ? AppTheme.dark(isWorkerMode: false)
+            : AppTheme.light(isWorkerMode: false),
+        locale: Locale(language),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        home: Scaffold(body: SingleChildScrollView(child: child)),
+      );
 
   JobSlip slip(JobSlipStatus status, {VoidCallback? onAction}) => JobSlip(
     number: 'KM-1',
@@ -47,6 +50,8 @@ void main() {
       await tester.pumpWidget(
         wrap(
           language: language,
+          // One language in each theme covers both.
+          isDark: language == 'hi',
           Column(
             children: <Widget>[
               for (final JobSlipStatus status in JobSlipStatus.values)

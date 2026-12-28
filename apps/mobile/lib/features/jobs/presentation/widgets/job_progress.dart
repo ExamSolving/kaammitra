@@ -1,4 +1,4 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,8 +53,8 @@ class JobProgress extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: text.labelMedium?.copyWith(
                       color: index <= done
-                          ? AppColors.ink
-                          : AppColors.borderStrong,
+                          ? context.palette.ink
+                          : context.palette.borderStrong,
                     ),
                   ),
                 ],
@@ -78,9 +78,9 @@ class JobProgress extends StatelessWidget {
             ? colors.primary
             : isNow
             ? colors.primaryContainer
-            : AppColors.canvas,
+            : context.palette.canvas,
         border: Border.all(
-          color: isDone || isNow ? colors.primary : AppColors.border,
+          color: isDone || isNow ? colors.primary : context.palette.border,
           width: isNow ? 2 : 1,
         ),
       ),
@@ -88,10 +88,10 @@ class JobProgress extends StatelessWidget {
         isDone ? Icons.check : icon,
         size: 18,
         color: isDone
-            ? AppColors.surface
+            ? colors.onPrimary
             : isNow
             ? colors.primary
-            : AppColors.borderStrong,
+            : context.palette.borderStrong,
       ),
     );
   }
@@ -104,7 +104,7 @@ class JobProgress extends StatelessWidget {
             ? Colors.transparent
             : isOn
             ? Theme.of(context).colorScheme.primary
-            : AppColors.border,
+            : context.palette.border,
       ),
     ),
   );

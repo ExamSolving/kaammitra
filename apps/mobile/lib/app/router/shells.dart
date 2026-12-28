@@ -1,5 +1,5 @@
 import 'package:go_router/go_router.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,7 +97,7 @@ class _ShellScaffold extends StatelessWidget {
       bottomNavigationBar: !isTabPage
           ? null
           : DecoratedBox(
-              decoration: const BoxDecoration(boxShadow: AppEffects.bar),
+              decoration: BoxDecoration(boxShadow: context.palette.barShadow),
               child: NavigationBar(
                 selectedIndex: shell.currentIndex,
                 // Tapping the open tab again returns to its first page.

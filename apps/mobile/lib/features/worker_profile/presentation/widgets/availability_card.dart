@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -120,7 +120,9 @@ class _AvailabilityCardState extends ConsumerState<AvailabilityCard> {
                   l10n.workerOffUntilDate(
                     MaterialLocalizations.of(context).formatMediumDate(from),
                   ),
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodyMedium?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
               ),
           ],
@@ -163,24 +165,24 @@ class _Choices extends StatelessWidget {
                   item,
                   l10n.workerAvailable,
                   Icons.check_circle,
-                  AppColors.success,
-                  AppColors.successSoft,
+                  context.palette.success,
+                  context.palette.successSoft,
                 ),
                 Availability.busy => _choice(
                   context,
                   item,
                   l10n.workerBusy,
                   Icons.timelapse,
-                  AppColors.warningText,
-                  AppColors.warningSoft,
+                  context.palette.warningText,
+                  context.palette.warningSoft,
                 ),
                 Availability.off => _choice(
                   context,
                   item,
                   l10n.workerOff,
                   Icons.event_busy_outlined,
-                  AppColors.error,
-                  AppColors.errorSoft,
+                  context.palette.error,
+                  context.palette.errorSoft,
                 ),
               },
             ),
@@ -202,11 +204,11 @@ class _Choices extends StatelessWidget {
       button: true,
       selected: isOn,
       child: Material(
-        color: isOn ? background : AppColors.surface,
+        color: isOn ? background : context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           side: BorderSide(
-            color: isOn ? color : AppColors.border,
+            color: isOn ? color : context.palette.border,
             width: isOn ? 1.8 : 1,
           ),
         ),
@@ -221,14 +223,14 @@ class _Choices extends StatelessWidget {
                 Icon(
                   icon,
                   size: 22,
-                  color: isOn ? color : AppColors.borderStrong,
+                  color: isOn ? color : context.palette.borderStrong,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   label,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: isOn ? color : AppColors.ink,
+                    color: isOn ? color : context.palette.ink,
                   ),
                 ),
               ],

@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,25 +13,25 @@ class OfflineBanner extends StatelessWidget {
       liveRegion: true,
       child: Container(
         width: double.infinity,
-        color: AppColors.warningSoft,
+        color: context.palette.warningSoft,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.screen,
           vertical: AppSpacing.sm,
         ),
         child: Row(
           children: <Widget>[
-            const Icon(
+            Icon(
               Icons.cloud_off_outlined,
               size: 20,
-              color: AppColors.warningText,
+              color: context.palette.warningText,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 AppLocalizations.of(context).offlineBanner,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: AppColors.warningText),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: context.palette.warningText,
+                ),
               ),
             ),
           ],

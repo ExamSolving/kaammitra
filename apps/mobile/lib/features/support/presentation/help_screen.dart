@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -137,7 +137,7 @@ class HelpScreen extends ConsumerWidget {
                       Text(
                         item.$2,
                         style: text.bodyMedium?.copyWith(
-                          color: AppColors.inkMuted,
+                          color: context.palette.inkMuted,
                         ),
                       ),
                     ],
@@ -159,8 +159,8 @@ class HelpScreen extends ConsumerWidget {
                 ),
                 AppRow(
                   icon: Icons.delete_outline,
-                  color: AppColors.error,
-                  background: AppColors.errorSoft,
+                  color: context.palette.error,
+                  background: context.palette.errorSoft,
                   label: l10n.deleteAccount,
                   onTap: onDeleteAccount,
                 ),
@@ -208,17 +208,19 @@ class _Tickets extends ConsumerWidget {
                     ticket.firstText,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                    style: text.bodyMedium?.copyWith(
+                      color: context.palette.inkMuted,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   StatusPill(
                     label: ticketStatusText(l10n, ticket.status),
                     color: ticket.status == SupportStatus.waitingUser
-                        ? AppColors.success
-                        : AppColors.inkMuted,
+                        ? context.palette.success
+                        : context.palette.inkMuted,
                     background: ticket.status == SupportStatus.waitingUser
-                        ? AppColors.successSoft
-                        : AppColors.canvas,
+                        ? context.palette.successSoft
+                        : context.palette.canvas,
                   ),
                 ],
               ),

@@ -4,7 +4,13 @@ import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 AppFailure mapAuthError(Object error) {
   return switch (error) {
     AppFailure() => error,
-    FirebaseAuthException(:final String code) => mapAuthErrorCode(code),
+    FirebaseAuthException(:final String code, :final String? message) =>
+      switch (mapAuthErrorCode(code)) {
+        // Google explains set-up mistakes only in the message. Development
+        // builds show it on the page; people never see it.
+        UnexpectedFailure() => UnexpectedFailure('$code: ${message ?? '-'}'),
+        final AppFailure known => known,
+      },
     _ => UnexpectedFailure(error.runtimeType.toString()),
   };
 }

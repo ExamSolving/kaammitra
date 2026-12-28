@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,17 +45,24 @@ class SelectBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (label != null) ...<Widget>[
-          Text(label, style: text.labelLarge?.copyWith(color: AppColors.ink)),
+          Text(
+            label,
+            style: text.labelLarge?.copyWith(color: context.palette.ink),
+          ),
           const SizedBox(height: 6),
         ],
         Semantics(
           button: true,
           child: Material(
-            color: onTap == null ? AppColors.canvas : AppColors.surface,
+            color: onTap == null
+                ? context.palette.canvas
+                : context.palette.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.input),
               side: BorderSide(
-                color: error == null ? AppColors.inputBorder : colors.error,
+                color: error == null
+                    ? context.palette.inputBorder
+                    : colors.error,
               ),
             ),
             clipBehavior: Clip.antiAlias,
@@ -87,7 +94,7 @@ class SelectBox extends StatelessWidget {
                               Text(
                                 caption,
                                 style: text.labelMedium?.copyWith(
-                                  color: AppColors.inkMuted,
+                                  color: context.palette.inkMuted,
                                 ),
                               ),
                             Text(
@@ -97,17 +104,17 @@ class SelectBox extends StatelessWidget {
                                     ? FontWeight.w400
                                     : FontWeight.w500,
                                 color: value == null
-                                    ? AppColors.inkMuted
-                                    : AppColors.ink,
+                                    ? context.palette.inkMuted
+                                    : context.palette.ink,
                               ),
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      const Icon(
+                      Icon(
                         Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.inkMuted,
+                        color: context.palette.inkMuted,
                       ),
                     ],
                   ),
@@ -121,7 +128,7 @@ class SelectBox extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               error,
-              style: text.bodyMedium?.copyWith(color: AppColors.error),
+              style: text.bodyMedium?.copyWith(color: context.palette.error),
             ),
           ),
       ],

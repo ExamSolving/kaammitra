@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
@@ -98,7 +99,10 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: ChoiceCard(
-                        icon: ServiceLook.of(service.iconKey).icon,
+                        icon: ServiceLook.of(
+                          service.iconKey,
+                          context.palette,
+                        ).icon,
                         title: service.name.resolve(language),
                         body: _chosen.firstOrNull == service.id
                             ? l10n.workerMainService

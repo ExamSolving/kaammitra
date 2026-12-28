@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
@@ -31,8 +31,10 @@ class _StartScreenState extends ConsumerState<StartScreen> {
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Dark status bar icons on the light background.
-      value: SystemUiOverlayStyle.dark,
+      // Status bar icons that stand out from the background.
+      value: context.palette.isDark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: SafeArea(
           child: PageScroll(
@@ -78,8 +80,8 @@ class _StartScreenState extends ConsumerState<StartScreen> {
                 icon: Icons.handyman_outlined,
                 title: l10n.modeWorkerTitle,
                 body: l10n.modeWorkerBody,
-                accent: AppColors.orangeDeep,
-                accentSoft: AppColors.orangeSoft,
+                accent: context.palette.orangeDeep,
+                accentSoft: context.palette.orangeSoft,
                 isSelected: _mode == AppMode.worker,
                 onTap: () => setState(() => _mode = AppMode.worker),
               ),

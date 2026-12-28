@@ -19,8 +19,14 @@ Future<void> _openLogin(WidgetTester tester) async {
 }
 
 void main() {
+  test('a debug version on the live project offers the two accounts', () {
+    final TestLogin? login = TestLogin.fromBuild();
+    expect(login?.customer, '6306937005');
+    expect(login?.worker, '6301995727');
+    expect(login?.code, '123456');
+  });
+
   testWidgets('a normal version asks for the own number', (tester) async {
-    expect(TestLogin.fromBuild(), isNull);
     await pumpApp(tester, store: returning());
     await _openLogin(tester);
     expect(find.byType(TextField), findsOneWidget);

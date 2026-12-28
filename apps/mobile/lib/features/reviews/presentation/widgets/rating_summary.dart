@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/stars.dart';
@@ -32,7 +33,9 @@ class RatingSummary extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.reviewCount(totals.count),
-                style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                style: text.bodyMedium?.copyWith(
+                  color: context.palette.inkMuted,
+                ),
               ),
             ],
           ),
@@ -80,7 +83,7 @@ class _Bar extends StatelessWidget {
                 value: all == 0 ? 0 : count / all,
                 minHeight: 7,
                 color: AppColors.amber,
-                backgroundColor: AppColors.border,
+                backgroundColor: context.palette.border,
               ),
             ),
           ),

@@ -8,12 +8,14 @@ import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/icon_choice.dart';
 import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
@@ -83,6 +85,7 @@ class AccountScreen extends ConsumerWidget {
     final Session session = ref.watch(sessionProvider);
     final bool isWorker =
         ref.watch(appPreferencesProvider).mode == AppMode.worker;
+    final ThemeMode themeMode = ref.watch(appPreferencesProvider).themeMode;
     final AppPreferencesController preferences = ref.read(
       appPreferencesProvider.notifier,
     );
@@ -124,10 +127,12 @@ class AccountScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: AppRow(
               icon: Icons.swap_horiz,
-              color: isWorker ? AppColors.primary : AppColors.orangeDeep,
+              color: isWorker
+                  ? context.palette.primary
+                  : context.palette.orangeDeep,
               background: isWorker
-                  ? AppColors.primarySoft
-                  : AppColors.orangeSoft,
+                  ? context.palette.primarySoft
+                  : context.palette.orangeSoft,
               label: isWorker
                   ? l10n.actionSwitchToCustomer
                   : l10n.actionSwitchToWorker,
@@ -200,6 +205,42 @@ class AccountScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.accountTheme,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    IconChoice<ThemeMode>(
+                      selected: themeMode,
+                      onChanged: preferences.setThemeMode,
+                      options: <(ThemeMode, IconData, String)>[
+                        (
+                          ThemeMode.light,
+                          Icons.light_mode_outlined,
+                          l10n.themeLight,
+                        ),
+                        (
+                          ThemeMode.dark,
+                          Icons.dark_mode_outlined,
+                          l10n.themeDark,
+                        ),
+                        (
+                          ThemeMode.system,
+                          Icons.phone_android,
+                          l10n.themeSystem,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
               if (profile != null)
                 SwitchListTile(
                   title: Text(
@@ -210,7 +251,9 @@ class AccountScreen extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     l10n.profileMarketingBody,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                    style: text.bodyMedium?.copyWith(
+                      color: context.palette.inkMuted,
+                    ),
                   ),
                   value: profile.marketingOptIn,
                   onChanged: (bool value) => unawaited(
@@ -246,8 +289,8 @@ class AccountScreen extends ConsumerWidget {
               padding: EdgeInsets.zero,
               child: AppRow(
                 icon: Icons.logout,
-                color: AppColors.error,
-                background: AppColors.errorSoft,
+                color: context.palette.error,
+                background: context.palette.errorSoft,
                 label: l10n.accountSignOut,
                 trailing: const SizedBox.shrink(),
                 onTap: () => unawaited(_signOut(context, ref)),
@@ -258,7 +301,7 @@ class AccountScreen extends ConsumerWidget {
           Text(
             l10n.accountVersion(appVersion),
             textAlign: TextAlign.center,
-            style: text.labelMedium?.copyWith(color: AppColors.inkMuted),
+            style: text.labelMedium?.copyWith(color: context.palette.inkMuted),
           ),
         ],
       ),
@@ -311,7 +354,7 @@ class _SessionCard extends StatelessWidget {
                     Text(
                       title,
                       style: text.titleLarge?.copyWith(
-                        color: AppColors.surface,
+                        color: AppColors.onBrand,
                       ),
                     ),
                     if (body.isNotEmpty)
@@ -319,7 +362,7 @@ class _SessionCard extends StatelessWidget {
                         body,
                         style: text.bodyMedium?.copyWith(
                           color: isWorker
-                              ? AppColors.orangeSoft
+                              ? AppColors.onOrangeMuted
                               : AppColors.onNavyMuted,
                         ),
                       ),

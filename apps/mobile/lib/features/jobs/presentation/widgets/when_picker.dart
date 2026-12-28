@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/form_texts.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
@@ -161,26 +161,26 @@ class _Tile extends StatelessWidget {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final String? body = this.body;
     final Color color = onTap == null
-        ? AppColors.inputBorder
+        ? context.palette.inputBorder
         : isSelected
         ? colors.primary
-        : AppColors.ink;
+        : context.palette.ink;
     return Semantics(
       button: true,
       selected: isSelected,
       enabled: onTap != null,
       child: Material(
         color: onTap == null
-            ? AppColors.canvas
+            ? context.palette.canvas
             : isSelected
             ? colors.primaryContainer
-            : AppColors.surface,
+            : context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           side: BorderSide(
             color: isSelected && onTap != null
                 ? colors.primary
-                : AppColors.border,
+                : context.palette.border,
             width: isSelected && onTap != null ? 1.8 : 1,
           ),
         ),
@@ -199,7 +199,7 @@ class _Tile extends StatelessWidget {
                   size: 22,
                   color: isSelected || onTap == null
                       ? color
-                      : AppColors.inkMuted,
+                      : context.palette.inkMuted,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -212,7 +212,7 @@ class _Tile extends StatelessWidget {
                     body,
                     textAlign: TextAlign.center,
                     style: text.labelMedium?.copyWith(
-                      color: AppColors.inkMuted,
+                      color: context.palette.inkMuted,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

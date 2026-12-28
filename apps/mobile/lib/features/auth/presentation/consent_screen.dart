@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -80,7 +80,7 @@ class _ConsentScreenState extends ConsumerState<ConsentScreen> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.consentBody,
-              style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+              style: text.bodyLarge?.copyWith(color: context.palette.inkMuted),
             ),
             const SizedBox(height: AppSpacing.xl),
             NoticeLinks(onOpenNotice: widget.onOpenNotice),

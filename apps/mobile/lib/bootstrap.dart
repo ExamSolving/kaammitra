@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/config/backend_target.dart';
 import 'package:kaammitra_mobile/core/errors/crashlytics_error_reporter.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
@@ -53,13 +54,6 @@ import 'package:kaammitra_mobile/features/worker_plan/data/repositories/firestor
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/data/repositories/worker_repository_impl.dart';
 
-/// Debug and profile builds use the local backend, however they are started.
-/// Only `--dart-define=EMULATOR_HOST=` (empty) connects one to the live
-/// project. Builds for the store always use the live project.
-const String _emulatorHost = kReleaseMode
-    ? ''
-    : String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
-
 /// Sends one invented problem at the start, to see that crash reports and
 /// alerts arrive: `flutter run --release --dart-define=TEST_REPORT=true`.
 const bool _sendsTestReport = bool.fromEnvironment('TEST_REPORT');
@@ -96,7 +90,7 @@ Future<void> bootstrap() async {
         preferencesStoreProvider.overrideWithValue(preferences),
         // Created on first use, so the app opens even if Firebase failed.
         backendClientProvider.overrideWith(
-          (ref) => FirebaseBackendClient.connect(emulatorHost: _emulatorHost),
+          (ref) => FirebaseBackendClient.connect(emulatorHost: emulatorHost),
         ),
         appConfigSourceProvider.overrideWith(
           (ref) => FirestoreAppConfigSource(FirebaseFirestore.instance),
@@ -115,7 +109,7 @@ Future<void> bootstrap() async {
           (String path) => storagePhotoUrl(
             path,
             bucket: Firebase.app().options.storageBucket ?? '',
-            host: _emulatorHost,
+            host: emulatorHost,
           ),
         ),
         workerRepositoryProvider.overrideWith(
@@ -218,15 +212,20 @@ Future<ErrorReporter> _connectFirebase() async {
 /// Uses the local emulators when asked to. Otherwise it proves to the backend
 /// that this is the genuine app (App Check).
 Future<void> _protectOrRedirect() async {
-  if (_emulatorHost.isNotEmpty) {
+  debugPrint(
+    isLiveBackend
+        ? 'KaamMitra uses the LIVE Firebase project.'
+        : 'KaamMitra uses the local backend at $emulatorHost.',
+  );
+  if (!isLiveBackend) {
     // Without mapping, the address also works on a real phone.
     FirebaseFirestore.instance.useFirestoreEmulator(
-      _emulatorHost,
+      emulatorHost,
       8080,
       automaticHostMapping: false,
     );
     await FirebaseAuth.instance.useAuthEmulator(
-      _emulatorHost,
+      emulatorHost,
       9099,
       automaticHostMapping: false,
     );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
@@ -181,7 +182,7 @@ class _Overview extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle? soft = text.labelMedium?.copyWith(
-      color: AppColors.orangeSoft,
+      color: AppColors.onOrangeMuted,
       fontWeight: FontWeight.w500,
     );
     Widget figure(String value, String label) => Expanded(
@@ -193,7 +194,7 @@ class _Overview extends StatelessWidget {
             style: text.headlineMedium?.copyWith(
               fontSize: 26,
               height: 32 / 26,
-              color: AppColors.surface,
+              color: AppColors.onBrand,
             ),
           ),
           Text(label, style: soft),
@@ -216,7 +217,7 @@ class _Overview extends StatelessWidget {
               Expanded(
                 child: Text(
                   profile.displayName,
-                  style: text.titleLarge?.copyWith(color: AppColors.surface),
+                  style: text.titleLarge?.copyWith(color: AppColors.onBrand),
                 ),
               ),
               const SizedBox(width: 48),
@@ -313,15 +314,15 @@ class _Tip extends ConsumerWidget {
     }
     final TextTheme text = Theme.of(context).textTheme;
     return AppCard(
-      color: AppColors.orangeSoft,
-      borderColor: AppColors.orangeSoft,
+      color: context.palette.orangeSoft,
+      borderColor: context.palette.orangeSoft,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const IconBadge(
+          IconBadge(
             icon: Icons.tips_and_updates_outlined,
             size: 46,
-            background: AppColors.surface,
+            background: context.palette.surface,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

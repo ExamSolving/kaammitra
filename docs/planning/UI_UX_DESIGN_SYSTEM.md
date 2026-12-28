@@ -21,9 +21,9 @@ A *mitra* is a friend. In a small town, a good worker is found through someone y
 **Logo:** supplied by the owner on 23 December 2026 and stored in `design/brand`. The mark joins a K, a home and a handshake.
 
 - Full logo on the first screen and splash. Mark and wordmark in the top bar. Mark alone for the app icon.
-- Light backgrounds only. Do not recolour, stretch, outline or add effects to it.
+- Do not recolour, stretch, outline or add effects to it. Its dark blue needs a light background, so in the dark theme the full logo and the mark stand on white. Only the name in the top bar has a dark version, where "Kaam" is white.
 - The orange curve may be used once on a screen, as on the home panel.
-- Ask the designer for a vector file (SVG) and a version for dark backgrounds before printing or adding dark mode.
+- Ask the designer for a vector file (SVG) before printing.
 
 ## 2. Colour
 
@@ -61,9 +61,43 @@ A *mitra* is a friend. In a small town, a good worker is found through someone y
 - Amber is an accent, never a large background.
 - Colour never carries meaning alone. Add an icon or a word.
 
-### Dark theme (Later)
+### Dark theme
 
-Build with named tokens from M01 so that dark mode needs no screen changes. Starting values: background `#0E1626`, text `#E8EDF7` (15.4), secondary text `#A9B5CB` (8.8), blue `#9DBDFF` with dark text (9.6).
+A person chooses Light, Dark or Same as phone under Profile (workers: More) → Settings. Same as phone is the start value. Widgets take every changing colour from `context.palette` (`AppPalette`), so new pages work in both themes without extra code. Never write a fixed colour in a page. Colours that stay the same (brand panel, stars, words on photos) are in `AppColors`.
+
+| Token | Light | Dark |
+|---|---|---|
+| `primary` | `#0B4FC4` | `#8FB6FF` |
+| `primarySoft` | `#EAF1FE` | `#182D57` |
+| `orangeDeep` | `#B83F00` | `#FF9D66` |
+| `orangeSoft` | `#FFF1E8` | `#3D2418` |
+| `ink` | `#0B1B3F` | `#EAF0FC` |
+| `inkMuted` | `#52607A` | `#A7B5D1` |
+| `canvas` | `#F5F7FB` | `#0A1224` |
+| `surface` | `#FFFFFF` | `#131E36` |
+| `border` | `#E4E9F1` | `#243250` |
+| `borderStrong` | `#7C8AA3` | `#7384A6` |
+| `success` | `#1B7F4B` | `#5FD39A` |
+| `successSoft` | `#EFF9F3` | `#12342C` |
+| `error` | `#C2183C` | `#FF8FA3` |
+| `errorSoft` | `#FDEDF0` | `#40192A` |
+| `warningText` | `#8A5200` | `#FFC766` |
+| `warningSoft` | `#FFF4DE` | `#3A2C14` |
+| `inputBorder` | `#B9C3D3` | `#3A4B6E` |
+| `teal` | `#0B6E75` | `#5CCBD2` |
+| `tealSoft` | `#E6F5F5` | `#10343B` |
+| `violet` | `#5B3FB5` | `#BBA8FF` |
+| `violetSoft` | `#F0ECFB` | `#2B2553` |
+| `primaryFill` | `#0B4FC4` | `#2A66DC` |
+| `orangeFill` | `#B83F00` | `#C44A08` |
+| `errorFill` | `#C2183C` | `#CF2A4C` |
+| `onAccent` | `#FFFFFF` | `#0A1224` |
+| `sheet` | `#FFFFFF` | `#18243F` |
+| `notice` | `#0B1B3F` | `#2A3A5E` |
+| `shadow` | `#022366` | `#000000` |
+
+- `primary`, `orangeDeep` and `error` are for words, icons and lines. Filled buttons use `primaryFill`, `orangeFill` and `errorFill` with white words.
+- A test checks a contrast of at least 4.5 for words in both themes.
 
 ### Status colours
 
@@ -104,7 +138,7 @@ Devanagari needs room above and below the letters. The line heights allow for th
 | Spacing | 4, 8, 12, 16, 20, 24, 32, 40, 48 |
 | Screen margin | 16 on phones, 24 on wide screens |
 | Radius | 10 small signs, 14 inputs and buttons, 18 cards, 26 sheets, full for chips |
-| Elevation | Soft navy shadow on cards (`AppEffects.card`), stronger for sheets and dialogs |
+| Elevation | Soft navy shadow on cards (`cardShadow` of the palette), stronger for sheets and dialogs |
 | Touch area | At least 48 × 48 |
 
 ## 5. Motion

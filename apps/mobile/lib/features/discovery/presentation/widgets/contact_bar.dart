@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
@@ -93,7 +93,7 @@ class _ContactBarState extends ConsumerState<ContactBar> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextStyle? note = Theme.of(
       context,
-    ).textTheme.labelMedium?.copyWith(color: AppColors.inkMuted);
+    ).textTheme.labelMedium?.copyWith(color: context.palette.inkMuted);
     final bool isOwn = ref.watch(
       currentProfileProvider.select(
         (UserProfile? profile) => profile?.uid == widget.worker.id,

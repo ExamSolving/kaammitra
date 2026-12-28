@@ -2,12 +2,21 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "KaamMitra",
+      "name": "KaamMitra LIVE (test accounts)",
+      "request": "launch",
+      "type": "dart",
+      "cwd": "apps/mobile",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=test_login.json"]
+    },
+    {
+      "name": "KaamMitra local",
       "request": "launch",
       "type": "dart",
       "preLaunchTask": "Connect to the local backend",
       "cwd": "apps/mobile",
-      "program": "lib/main.dart"
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define=EMULATOR_HOST=127.0.0.1"]
     }
   ]
 }

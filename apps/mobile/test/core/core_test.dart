@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 import 'package:kaammitra_mobile/core/utils/money.dart';
 
@@ -32,15 +33,71 @@ void main() {
 
   test('colours match design/tokens.json', () {
     final Map<String, Object?> tokens =
-        _readJson('../../design/tokens.json')['color']! as Map<String, Object?>;
-    expect(AppColors.all.keys.toSet(), tokens.keys.toSet());
-    for (final MapEntry<String, Color> entry in AppColors.all.entries) {
-      final String hex = (tokens[entry.key]! as String).substring(1);
+        _readJson('../../design/tokens.json')['app']! as Map<String, Object?>;
+    for (final (String name, Map<String, Color> colors)
+        in <(String, Map<String, Color>)>[
+          ('fixed', AppColors.all),
+          ('light', AppPalette.light.all),
+          ('dark', AppPalette.dark.all),
+        ]) {
       expect(
-        entry.value.toARGB32(),
-        int.parse('FF$hex', radix: 16),
-        reason: entry.key,
+        tokens[name],
+        colors.map(
+          (String key, Color color) => MapEntry<String, String>(
+            key,
+            '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+          ),
+        ),
+        reason: name,
       );
+    }
+  });
+
+  test('words are readable in the light and in the dark theme', () {
+    double contrast(Color one, Color two) {
+      final double a = one.computeLuminance();
+      final double b = two.computeLuminance();
+      return a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
+    }
+
+    for (final AppPalette p in <AppPalette>[
+      AppPalette.light,
+      AppPalette.dark,
+    ]) {
+      final List<(Color, Color)> pairs = <(Color, Color)>[
+        for (final Color page in <Color>[p.canvas, p.surface, p.sheet])
+          for (final Color word in <Color>[
+            p.ink,
+            p.inkMuted,
+            p.primary,
+            p.orangeDeep,
+            p.error,
+          ])
+            (word, page),
+        (p.primary, p.primarySoft),
+        (p.orangeDeep, p.orangeSoft),
+        (p.success, p.successSoft),
+        (p.error, p.errorSoft),
+        (p.warningText, p.warningSoft),
+        (p.teal, p.tealSoft),
+        (p.violet, p.violetSoft),
+        (p.onAccent, p.primary),
+        (p.onAccent, p.orangeDeep),
+        for (final Color fill in <Color>[
+          p.primaryFill,
+          p.orangeFill,
+          p.errorFill,
+          p.notice,
+        ])
+          (AppColors.onBrand, fill),
+      ];
+      for (final (Color word, Color behind) in pairs) {
+        expect(
+          contrast(word, behind),
+          greaterThanOrEqualTo(4.5),
+          reason: '${p.isDark ? 'dark' : 'light'}: $word on $behind',
+        );
+      }
     }
   });
 

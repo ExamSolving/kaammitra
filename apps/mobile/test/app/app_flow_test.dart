@@ -26,6 +26,31 @@ void main() {
     expect(store.values[PreferenceKeys.languageCode], 'hi');
   });
 
+  testWidgets('the theme follows the phone until somebody chooses one', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    Brightness shown() =>
+        Theme.of(tester.element(find.byType(Scaffold).last)).brightness;
+    final FakePreferencesStore store = returning();
+    await pumpApp(tester, store: store);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(shown(), Brightness.dark);
+
+    await tester.ensureVisible(find.text('Light'));
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(shown(), Brightness.light);
+    expect(store.values[PreferenceKeys.themeMode], 'light');
+
+    await tester.tap(find.text('Same as phone'));
+    await tester.pumpAndSettle();
+    expect(shown(), Brightness.dark);
+    expect(store.values[PreferenceKeys.themeMode], 'system');
+  });
+
   testWidgets('customer finishes the start screen and sees services', (
     tester,
   ) async {

@@ -1,11 +1,12 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The full logo with its tagline. Use it on light backgrounds only, and do not
-/// recolour or stretch it.
+/// The full logo with its tagline. Its dark blue needs a light background, so in
+/// the dark theme it stands on a white card. Do not recolour or stretch it.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({this.width = 220, super.key});
 
@@ -13,11 +14,21 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final Widget logo = Image.asset(
       'assets/brand/logo.png',
       width: width,
       semanticLabel: AppLocalizations.of(context).appName,
     );
+    return context.palette.isDark
+        ? Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              color: AppColors.onBrand,
+              borderRadius: BorderRadius.circular(AppRadius.sheet),
+            ),
+            child: logo,
+          )
+        : logo;
   }
 }
 
@@ -51,8 +62,8 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
               child: BackButton(
                 onPressed: onBack,
                 style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.border),
+                  backgroundColor: context.palette.surface,
+                  side: BorderSide(color: context.palette.border),
                   minimumSize: const Size.square(42),
                 ),
               ),
@@ -79,24 +90,43 @@ class BrandMark extends StatelessWidget {
   const BrandMark({super.key});
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      Image.asset(
-        'assets/brand/mark.png',
-        height: 34,
-        excludeFromSemantics: true,
-      ),
-      const SizedBox(width: AppSpacing.sm),
-      Flexible(
-        child: Image.asset(
-          'assets/brand/wordmark.png',
-          height: 22,
-          semanticLabel: AppLocalizations.of(context).appName,
+  Widget build(BuildContext context) {
+    final bool isDark = context.palette.isDark;
+    final Widget mark = Image.asset(
+      'assets/brand/mark.png',
+      height: isDark ? 26 : 34,
+      excludeFromSemantics: true,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (isDark)
+          // The mark keeps its own colours, as on the app icon.
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.onBrand,
+              borderRadius: BorderRadius.circular(AppRadius.small),
+            ),
+            child: mark,
+          )
+        else
+          mark,
+        SizedBox(width: isDark ? 10 : AppSpacing.sm),
+        Flexible(
+          child: Image.asset(
+            isDark
+                ? 'assets/brand/wordmark_dark.png'
+                : 'assets/brand/wordmark.png',
+            height: 22,
+            semanticLabel: AppLocalizations.of(context).appName,
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// Small rounded label, for example "Worker mode" in the top bar.
@@ -165,7 +195,7 @@ class BrandHero extends StatelessWidget {
               style: text.headlineMedium?.copyWith(
                 fontSize: 24,
                 height: 32 / 24,
-                color: AppColors.surface,
+                color: AppColors.onBrand,
               ),
             ),
           ),
@@ -207,7 +237,7 @@ class BrandPanel extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: isWorker ? AppEffects.worker : AppEffects.brand,
       borderRadius: BorderRadius.circular(AppRadius.sheet),
-      boxShadow: AppEffects.raised,
+      boxShadow: context.palette.raisedShadow,
     ),
     child: CustomPaint(
       painter: _SwooshPainter(isWorker: isWorker),
@@ -231,7 +261,7 @@ class _SwooshPainter extends CustomPainter {
     final Paint ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 18
-      ..color = AppColors.surface.withValues(alpha: 0.05);
+      ..color = AppColors.onBrand.withValues(alpha: 0.05);
     canvas
       ..drawCircle(Offset(w - 30, 16), 74, ring)
       ..drawCircle(Offset(w - 30, 16), 122, ring);

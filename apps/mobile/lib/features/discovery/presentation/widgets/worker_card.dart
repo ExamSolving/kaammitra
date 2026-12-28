@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
@@ -25,7 +25,7 @@ class WorkerCard extends ConsumerWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle? muted = text.bodyMedium?.copyWith(
-      color: AppColors.inkMuted,
+      color: context.palette.inkMuted,
     );
     final String language = Localizations.localeOf(context).languageCode;
     final List<ServiceCategory> services =
@@ -75,7 +75,7 @@ class WorkerCard extends ConsumerWidget {
                                 child: Icon(
                                   Icons.verified,
                                   size: 18,
-                                  color: AppColors.primary,
+                                  color: context.palette.primary,
                                   semanticLabel: l10n.verifiedBadge,
                                 ),
                               ),
@@ -102,10 +102,10 @@ class WorkerCard extends ConsumerWidget {
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  const Icon(
+                                  Icon(
                                     Icons.location_on_outlined,
                                     size: 16,
-                                    color: AppColors.inkMuted,
+                                    color: context.palette.inkMuted,
                                   ),
                                   const SizedBox(width: 3),
                                   Flexible(child: Text(distance, style: muted)),
@@ -158,8 +158,12 @@ class AvailabilityPill extends StatelessWidget {
     return StatusPill(
       label: availabilityText(context, worker),
       icon: isAvailable ? Icons.check_circle : Icons.schedule,
-      color: isAvailable ? AppColors.success : AppColors.warningText,
-      background: isAvailable ? AppColors.successSoft : AppColors.warningSoft,
+      color: isAvailable
+          ? context.palette.success
+          : context.palette.warningText,
+      background: isAvailable
+          ? context.palette.successSoft
+          : context.palette.warningSoft,
     );
   }
 }

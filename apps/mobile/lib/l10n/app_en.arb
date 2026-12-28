@@ -81,6 +81,10 @@
   "accountSignOutTitle": "Sign out of KaamMitra?",
   "accountSignOutBody": "You will need a new code to sign in again.",
   "accountLanguage": "Language",
+  "accountTheme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "Same as phone",
   "accountVersion": "Version {version}",
   "@accountVersion": {
     "placeholders": {

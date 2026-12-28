@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,9 +12,9 @@ class VerifiedBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return _IconLabel(
       icon: Icons.verified,
-      iconColor: AppColors.primary,
+      iconColor: context.palette.primary,
       label: AppLocalizations.of(context).verifiedBadge,
-      textColor: AppColors.primary,
+      textColor: context.palette.primary,
     );
   }
 }
@@ -26,9 +27,9 @@ class SponsoredLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return _IconLabel(
       icon: Icons.campaign_outlined,
-      iconColor: AppColors.inkMuted,
+      iconColor: context.palette.inkMuted,
       label: AppLocalizations.of(context).sponsoredLabel,
-      textColor: AppColors.inkMuted,
+      textColor: context.palette.inkMuted,
     );
   }
 }
@@ -50,7 +51,7 @@ class RatingLabel extends StatelessWidget {
         icon: count == 0 ? Icons.star_border_rounded : Icons.star_rounded,
         iconColor: AppColors.amber,
         label: count == 0 ? l10n.ratingNone : '$value ($count)',
-        textColor: AppColors.ink,
+        textColor: context.palette.ink,
       ),
     );
   }

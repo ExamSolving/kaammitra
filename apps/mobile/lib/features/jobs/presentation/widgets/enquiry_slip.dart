@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
 import 'package:kaammitra_mobile/core/localization/former_user.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/catalogue_providers.dart';
@@ -46,6 +47,7 @@ class EnquirySlip extends ConsumerWidget {
               .firstOrNull
               ?.iconKey ??
           '',
+      context.palette,
     );
     return JobSlip(
       icon: look.icon,

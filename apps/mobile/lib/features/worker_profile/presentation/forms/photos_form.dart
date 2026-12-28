@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_photo.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -446,11 +446,11 @@ class _WorkPhotoTile extends StatelessWidget {
           ),
           if (photo.isHidden)
             ColoredBox(
-              color: AppColors.surface.withValues(alpha: 0.72),
-              child: const Center(
+              color: context.palette.surface.withValues(alpha: 0.72),
+              child: Center(
                 child: Icon(
                   Icons.visibility_off_outlined,
-                  color: AppColors.inkMuted,
+                  color: context.palette.inkMuted,
                 ),
               ),
             ),
@@ -458,8 +458,8 @@ class _WorkPhotoTile extends StatelessWidget {
             alignment: Alignment.topRight,
             child: IconButton(
               style: IconButton.styleFrom(
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.error,
+                backgroundColor: context.palette.surface,
+                foregroundColor: context.palette.error,
               ),
               icon: const Icon(Icons.delete_outline),
               tooltip: l10n.photoDelete,

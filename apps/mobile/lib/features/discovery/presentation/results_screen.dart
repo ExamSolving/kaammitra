@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -268,7 +268,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           failureMessage(l10n, failure),
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.error),
+          ).textTheme.bodyMedium?.copyWith(color: context.palette.error),
         ),
       if (results.hasMore)
         AppButton(
@@ -284,7 +284,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
+          ).textTheme.bodyMedium?.copyWith(color: context.palette.inkMuted),
         ),
     ];
   }

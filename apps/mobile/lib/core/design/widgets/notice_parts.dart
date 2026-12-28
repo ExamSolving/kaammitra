@@ -1,18 +1,29 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum NoticeTone {
-  info(AppColors.primary, AppColors.primarySoft),
-  success(AppColors.success, AppColors.successSoft),
-  warning(AppColors.warningText, AppColors.warningSoft),
-  error(AppColors.error, AppColors.errorSoft),
-  neutral(AppColors.inkMuted, AppColors.canvas);
+  info,
+  success,
+  warning,
+  error,
+  neutral;
 
-  const NoticeTone(this.color, this.background);
+  Color color(AppPalette palette) => switch (this) {
+    info => palette.primary,
+    success => palette.success,
+    warning => palette.warningText,
+    error => palette.error,
+    neutral => palette.inkMuted,
+  };
 
-  final Color color;
-  final Color background;
+  Color background(AppPalette palette) => switch (this) {
+    info => palette.primarySoft,
+    success => palette.successSoft,
+    warning => palette.warningSoft,
+    error => palette.errorSoft,
+    neutral => palette.canvas,
+  };
 }
 
 /// What is going on, or what to know, in a quiet coloured box.
@@ -38,16 +49,16 @@ class NoticeBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: tone.background,
+        color: tone.background(context.palette),
         borderRadius: BorderRadius.circular(AppRadius.input),
         border: tone == NoticeTone.neutral
-            ? Border.all(color: AppColors.border)
+            ? Border.all(color: context.palette.border)
             : null,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 22, color: tone.color),
+          Icon(icon, size: 22, color: tone.color(context.palette)),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -58,7 +69,7 @@ class NoticeBox extends StatelessWidget {
                     title,
                     style: text.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: tone.color,
+                      color: tone.color(context.palette),
                     ),
                   ),
                 Text(message, style: text.bodyMedium),
@@ -160,7 +171,7 @@ class StepBar extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: index <= step
                             ? colors.primary
-                            : AppColors.border,
+                            : context.palette.border,
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),

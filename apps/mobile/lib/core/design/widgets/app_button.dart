@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,28 +32,35 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = kind == AppButtonKind.destructive
-        ? AppColors.error
-        : Theme.of(context).colorScheme.primary;
+    final AppPalette palette = context.palette;
+    final Color accent = Theme.of(context).colorScheme.primary;
+    // White words need a deeper colour behind them than coloured words use.
+    final Color fill = kind == AppButtonKind.destructive
+        ? palette.errorFill
+        : accent == palette.orangeDeep
+        ? palette.orangeFill
+        : palette.primaryFill;
     final bool isFilled =
         kind == AppButtonKind.primary || kind == AppButtonKind.destructive;
-    final Color foreground = isFilled ? AppColors.surface : accent;
+    final Color foreground = isFilled ? AppColors.onBrand : accent;
 
     final ButtonStyle style = FilledButton.styleFrom(
       textStyle: Theme.of(
         context,
       ).textTheme.labelLarge?.copyWith(fontSize: 16, height: 24 / 16),
       backgroundColor: isFilled
-          ? accent
+          ? fill
           : kind == AppButtonKind.secondary
-          ? AppColors.surface
+          ? context.palette.surface
           : Colors.transparent,
       foregroundColor: foreground,
       // While loading the button keeps its normal colours.
       disabledBackgroundColor: isFilled
-          ? (isLoading ? accent : AppColors.border)
+          ? (isLoading ? fill : context.palette.border)
           : Colors.transparent,
-      disabledForegroundColor: isLoading ? foreground : AppColors.inkMuted,
+      disabledForegroundColor: isLoading
+          ? foreground
+          : context.palette.inkMuted,
       minimumSize: Size(
         isExpanded ? double.infinity : 48,
         kind == AppButtonKind.text ? AppSizes.minTouch : AppSizes.button,
@@ -66,7 +74,7 @@ class AppButton extends StatelessWidget {
         side: kind == AppButtonKind.secondary
             ? BorderSide(
                 color: onPressed == null && !isLoading
-                    ? AppColors.border
+                    ? context.palette.border
                     : accent.withValues(alpha: 0.45),
                 width: 1.2,
               )

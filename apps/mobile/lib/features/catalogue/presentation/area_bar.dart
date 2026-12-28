@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/select_field.dart';
 import 'package:kaammitra_mobile/features/catalogue/application/selected_area_controller.dart';
@@ -39,11 +39,11 @@ class AreaLine extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: Row(
             children: <Widget>[
-              const IconBadge(
+              IconBadge(
                 icon: Icons.location_on,
                 size: 40,
-                color: AppColors.orangeDeep,
-                background: AppColors.orangeSoft,
+                color: context.palette.orangeDeep,
+                background: context.palette.orangeSoft,
               ),
               const SizedBox(width: AppSpacing.md),
               Flexible(
@@ -54,7 +54,7 @@ class AreaLine extends ConsumerWidget {
                       Text(
                         l10n.areaCurrent,
                         style: text.labelMedium?.copyWith(
-                          color: AppColors.inkMuted,
+                          color: context.palette.inkMuted,
                         ),
                       ),
                     Text(
@@ -68,9 +68,9 @@ class AreaLine extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              const Icon(
+              Icon(
                 Icons.keyboard_arrow_down_rounded,
-                color: AppColors.inkMuted,
+                color: context.palette.inkMuted,
               ),
             ],
           ),
@@ -98,7 +98,7 @@ class AreaField extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return SelectBox(
       icon: Icons.location_on,
-      iconColor: AppColors.orangeDeep,
+      iconColor: context.palette.orangeDeep,
       caption: l10n.areaCurrent,
       value: area?.name.resolve(Localizations.localeOf(context).languageCode),
       hint: l10n.areaChoose,

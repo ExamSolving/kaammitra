@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
@@ -89,7 +89,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               children: <Widget>[
                 Text(
                   body,
-                  style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+                  style: text.bodyLarge?.copyWith(
+                    color: context.palette.inkMuted,
+                  ),
                 ),
               ],
             ),

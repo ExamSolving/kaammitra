@@ -1,6 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Plain white surface as wide as the page. Jobs use JobSlip instead.
@@ -9,16 +8,18 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(AppSpacing.screen),
-    this.color = AppColors.surface,
-    this.borderColor = AppColors.border,
+    this.color,
+    this.borderColor,
     super.key,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
-  final Color color;
-  final Color borderColor;
+
+  /// White, or its dark counterpart, when nothing else is given.
+  final Color? color;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -26,13 +27,13 @@ class AppCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: AppEffects.card,
+        boxShadow: context.palette.cardShadow,
       ),
       child: Material(
-        color: color,
+        color: color ?? context.palette.surface,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: borderColor),
+          side: BorderSide(color: borderColor ?? context.palette.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

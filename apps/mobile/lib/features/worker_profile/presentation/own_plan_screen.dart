@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -119,12 +120,12 @@ class _Content extends StatelessWidget {
             children: <Widget>[
               Text(
                 planName(context, rights),
-                style: text.headlineMedium?.copyWith(color: AppColors.surface),
+                style: text.headlineMedium?.copyWith(color: AppColors.onBrand),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 planUntil(context, rights),
-                style: text.bodyLarge?.copyWith(color: AppColors.orangeSoft),
+                style: text.bodyLarge?.copyWith(color: AppColors.onOrangeMuted),
               ),
             ],
           ),
@@ -187,7 +188,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: AppSpacing.xl),
         Text(
           l10n.planManaged,
-          style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+          style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
         ),
         const SizedBox(height: AppSpacing.md),
         AppButton(
@@ -242,8 +243,8 @@ class _Usage extends StatelessWidget {
                     l10n.planUsed(used, limit),
                     style: text.bodyMedium?.copyWith(
                       color: isOver
-                          ? AppColors.warningText
-                          : AppColors.inkMuted,
+                          ? context.palette.warningText
+                          : context.palette.inkMuted,
                     ),
                   ),
                 ],
@@ -256,7 +257,7 @@ class _Usage extends StatelessWidget {
                     minHeight: 8,
                     value: limit == 0 ? 1 : (used / limit).clamp(0, 1),
                     color: isOver ? AppColors.amber : AppColors.orange,
-                    backgroundColor: AppColors.orangeSoft,
+                    backgroundColor: context.palette.orangeSoft,
                   ),
                 ),
               ),

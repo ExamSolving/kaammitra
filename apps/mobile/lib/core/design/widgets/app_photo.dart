@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +41,7 @@ class AppPhoto extends ConsumerWidget {
           (BuildContext context, Widget child, ImageChunkEvent? progress) =>
               progress == null
               ? child
-              : const ColoredBox(color: AppColors.canvas),
+              : ColoredBox(color: context.palette.canvas),
     );
   }
 }

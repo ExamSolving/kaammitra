@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_effects.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
@@ -10,55 +10,43 @@ import 'package:material_ui/material_ui.dart';
 
 /// What a slip shows. Enquiry and booking states are mapped to these.
 enum JobSlipStatus {
-  waiting(
-    Icons.schedule,
-    AppColors.amber,
-    AppColors.warningText,
-    AppColors.warningSoft,
-  ),
-  accepted(
-    Icons.check,
-    AppColors.primary,
-    AppColors.primary,
-    AppColors.primarySoft,
-  ),
-  inProgress(
-    Icons.handyman,
-    AppColors.orange,
-    AppColors.orangeDeep,
-    AppColors.orangeSoft,
-  ),
-  needsConfirmation(
-    Icons.help_outline,
-    AppColors.amber,
-    AppColors.warningText,
-    AppColors.warningSoft,
-  ),
-  completed(
-    Icons.done_all,
-    AppColors.success,
-    AppColors.success,
-    AppColors.successSoft,
-  ),
-  closed(
-    Icons.close,
-    AppColors.borderStrong,
-    AppColors.inkMuted,
-    AppColors.canvas,
-  ),
-  disputed(
-    Icons.error_outline,
-    AppColors.error,
-    AppColors.error,
-    AppColors.errorSoft,
-  );
+  waiting(Icons.schedule),
+  accepted(Icons.check),
+  inProgress(Icons.handyman),
+  needsConfirmation(Icons.help_outline),
+  completed(Icons.done_all),
+  closed(Icons.close),
+  disputed(Icons.error_outline);
 
-  const JobSlipStatus(this.icon, this.strip, this.foreground, this.background);
+  const JobSlipStatus(this.icon);
 
   final IconData icon;
-  final Color strip;
-  final Color foreground;
-  final Color background;
+
+  /// The coloured edge on the left.
+  Color strip(AppPalette palette) => switch (this) {
+    waiting || needsConfirmation => AppColors.amber,
+    inProgress => AppColors.orange,
+    closed => palette.borderStrong,
+    accepted || completed || disputed => foreground(palette),
+  };
+
+  Color foreground(AppPalette palette) => switch (this) {
+    waiting || needsConfirmation => palette.warningText,
+    accepted => palette.primary,
+    inProgress => palette.orangeDeep,
+    completed => palette.success,
+    closed => palette.inkMuted,
+    disputed => palette.error,
+  };
+
+  Color background(AppPalette palette) => switch (this) {
+    waiting || needsConfirmation => palette.warningSoft,
+    accepted => palette.primarySoft,
+    inProgress => palette.orangeSoft,
+    completed => palette.successSoft,
+    closed => palette.canvas,
+    disputed => palette.errorSoft,
+  };
 
   String label(AppLocalizations l10n) => switch (this) {
     waiting => l10n.slipWaiting,
@@ -132,26 +120,26 @@ class _JobSlipState extends State<JobSlip> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          boxShadow: AppEffects.card,
+          boxShadow: context.palette.cardShadow,
         ),
         child: Material(
-          color: AppColors.surface,
+          color: context.palette.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.card),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: context.palette.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: widget.onTap,
             child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: widget.status.strip),
+              tween: ColorTween(end: widget.status.strip(context.palette)),
               duration: isStill ? Duration.zero : AppDurations.screen,
               builder: (BuildContext context, Color? strip, Widget? child) =>
                   DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border(
                         left: BorderSide(
-                          color: strip ?? widget.status.strip,
+                          color: strip ?? widget.status.strip(context.palette),
                           width: 4,
                         ),
                       ),
@@ -223,15 +211,15 @@ class _JobSlipState extends State<JobSlip> {
                 child: StatusPill(
                   key: ValueKey<JobSlipStatus>(widget.status),
                   icon: widget.status.icon,
-                  color: widget.status.foreground,
-                  background: widget.status.background,
+                  color: widget.status.foreground(context.palette),
+                  background: widget.status.background(context.palette),
                   label: widget.statusLabel ?? widget.status.label(l10n),
                 ),
               ),
               Text(
                 l10n.slipNumber(widget.number),
                 style: text.labelMedium?.copyWith(
-                  color: AppColors.inkMuted,
+                  color: context.palette.inkMuted,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -255,13 +243,15 @@ class _JobSlipState extends State<JobSlip> {
                   Text(widget.service, style: text.titleMedium),
                   Text(
                     widget.person,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                    style: text.bodyMedium?.copyWith(
+                      color: context.palette.inkMuted,
+                    ),
                   ),
                 ],
               ),
             ),
             if (widget.onTap != null)
-              const Icon(Icons.chevron_right, color: AppColors.borderStrong),
+              Icon(Icons.chevron_right, color: context.palette.borderStrong),
           ],
         ),
       ],
@@ -274,10 +264,10 @@ class _JobSlipState extends State<JobSlip> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Icon(
+            Icon(
               Icons.calendar_today_outlined,
               size: 16,
-              color: AppColors.inkMuted,
+              color: context.palette.inkMuted,
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
@@ -302,15 +292,17 @@ class _Perforation extends StatelessWidget {
   const _Perforation();
 
   @override
-  Widget build(BuildContext context) => const SizedBox(
+  Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     height: 16,
-    child: CustomPaint(painter: _PerforationPainter()),
+    child: CustomPaint(painter: _PerforationPainter(context.palette)),
   );
 }
 
 class _PerforationPainter extends CustomPainter {
-  const _PerforationPainter();
+  const _PerforationPainter(this.palette);
+
+  final AppPalette palette;
 
   static const double _bite = 8;
 
@@ -318,7 +310,7 @@ class _PerforationPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double y = size.height / 2;
     final Paint line = Paint()
-      ..color = AppColors.inputBorder
+      ..color = palette.inputBorder
       ..strokeWidth = 1.2;
     for (double x = _bite + 8; x < size.width - _bite - 8; x += 8) {
       canvas.drawLine(Offset(x, y), Offset(x + 4, y), line);
@@ -326,17 +318,18 @@ class _PerforationPainter extends CustomPainter {
     // The left bite also cuts into the coloured edge.
     for (final double x in <double>[-4, size.width]) {
       canvas
-        ..drawCircle(Offset(x, y), _bite, Paint()..color = AppColors.canvas)
+        ..drawCircle(Offset(x, y), _bite, Paint()..color = palette.canvas)
         ..drawCircle(
           Offset(x, y),
           _bite,
           Paint()
-            ..color = AppColors.border
+            ..color = palette.border
             ..style = PaintingStyle.stroke,
         );
     }
   }
 
   @override
-  bool shouldRepaint(_PerforationPainter oldDelegate) => false;
+  bool shouldRepaint(_PerforationPainter oldDelegate) =>
+      oldDelegate.palette != palette;
 }

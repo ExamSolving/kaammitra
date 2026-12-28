@@ -1,5 +1,6 @@
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
@@ -23,11 +24,11 @@ class OwnRatingCard extends StatelessWidget {
             onTap: onOpen,
             child: Row(
               children: <Widget>[
-                const IconBadge(
+                IconBadge(
                   icon: Icons.star_rounded,
                   size: 46,
                   color: AppColors.amber,
-                  background: AppColors.warningSoft,
+                  background: context.palette.warningSoft,
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -42,7 +43,7 @@ class OwnRatingCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+                Icon(Icons.chevron_right, color: context.palette.inkMuted),
               ],
             ),
           ),

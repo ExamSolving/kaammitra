@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
@@ -135,8 +135,8 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
           alignment: Alignment.centerLeft,
           child: StatusPill(
             label: ticketStatusText(l10n, ticket.status),
-            color: AppColors.primary,
-            background: AppColors.primarySoft,
+            color: context.palette.primary,
+            background: context.palette.primarySoft,
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -202,7 +202,7 @@ class _Bubble extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: message.isFromTeam
-              ? AppColors.surface
+              ? context.palette.surface
               : Theme.of(context).colorScheme.primaryContainer,
           // The corner towards the speaker is sharp.
           borderRadius: BorderRadius.only(
@@ -215,7 +215,7 @@ class _Bubble extends StatelessWidget {
               message.isFromTeam ? AppRadius.card : 4,
             ),
           ),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.palette.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,7 +224,9 @@ class _Bubble extends StatelessWidget {
               '${message.isFromTeam ? l10n.supportTeam : l10n.supportYou} · '
               '${MaterialLocalizations.of(context).formatShortMonthDay(at)}, '
               '${TimeOfDay.fromDateTime(at).format(context)}',
-              style: text.labelMedium?.copyWith(color: AppColors.inkMuted),
+              style: text.labelMedium?.copyWith(
+                color: context.palette.inkMuted,
+              ),
             ),
             Text(message.text, style: text.bodyLarge),
           ],

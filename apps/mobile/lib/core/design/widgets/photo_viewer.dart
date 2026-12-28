@@ -47,7 +47,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String counter = l10n.photoCounter(_current + 1, widget.paths.length);
     return ColoredBox(
-      color: AppColors.ink,
+      color: AppColors.onAmber,
       child: SafeArea(
         child: Stack(
           children: <Widget>[
@@ -69,7 +69,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
             Align(
               alignment: Alignment.topRight,
               child: IconButton(
-                color: AppColors.surface,
+                color: AppColors.onBrand,
                 icon: const Icon(Icons.close),
                 tooltip: l10n.actionClose,
                 onPressed: () => Navigator.of(context).pop(),
@@ -83,7 +83,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                   counter,
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyLarge?.copyWith(color: AppColors.surface),
+                  ).textTheme.bodyLarge?.copyWith(color: AppColors.onBrand),
                 ),
               ),
             ),

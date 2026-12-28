@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/catalogue/presentation/service_look.dart';
@@ -29,13 +29,13 @@ class ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String language = Localizations.localeOf(context).languageCode;
-    final ServiceLook look = ServiceLook.of(service.iconKey);
+    final ServiceLook look = ServiceLook.of(service.iconKey, context.palette);
     final Widget name = Text(
       service.name.resolve(language),
       textAlign: TextAlign.center,
       style: Theme.of(
         context,
-      ).textTheme.titleMedium?.copyWith(color: AppColors.ink),
+      ).textTheme.titleMedium?.copyWith(color: context.palette.ink),
     );
     return Semantics(
       button: true,
@@ -48,7 +48,7 @@ class ServiceTile extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[look.background, AppColors.surface],
+              colors: <Color>[look.background, context.palette.surface],
             ),
           ),
           child: Stack(

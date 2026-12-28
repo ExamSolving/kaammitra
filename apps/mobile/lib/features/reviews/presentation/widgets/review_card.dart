@@ -1,5 +1,5 @@
-import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
+import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
@@ -27,7 +27,7 @@ class ReviewCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle? muted = text.bodyMedium?.copyWith(
-      color: AppColors.inkMuted,
+      color: context.palette.inkMuted,
     );
     final String name = nameOrFormer(l10n, review.customerName);
     final String? reply = review.reply;
@@ -74,11 +74,11 @@ class ReviewCard extends StatelessWidget {
                   StatusPill(
                     label: tagText(l10n, tag),
                     color: tag.isGood
-                        ? AppColors.success
-                        : AppColors.warningText,
+                        ? context.palette.success
+                        : context.palette.warningText,
                     background: tag.isGood
-                        ? AppColors.successSoft
-                        : AppColors.warningSoft,
+                        ? context.palette.successSoft
+                        : context.palette.warningSoft,
                   ),
               ],
             ),
@@ -93,7 +93,7 @@ class ReviewCard extends StatelessWidget {
               margin: const EdgeInsets.only(top: AppSpacing.md),
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
-                color: AppColors.canvas,
+                color: context.palette.canvas,
                 borderRadius: BorderRadius.circular(AppRadius.input),
               ),
               child: Column(

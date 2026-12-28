@@ -2,6 +2,6 @@
 <resources>
     <color name="launcher_background">#FFFFFF</color>
     <color name="splash_background">#FFFFFF</color>
-    <color name="app_background">#F6F8FC</color>
+    <color name="app_background">#F5F7FB</color>
     <color name="brand_blue">#0B4FC4</color>
 </resources>
