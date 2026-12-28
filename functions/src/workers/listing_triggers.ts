@@ -1,6 +1,5 @@
 import { logger } from "firebase-functions/v2";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { firestore } from "../core/callable.js";
 import { loadPlaces, needsSync, syncAllWorkers, syncWorker } from "./worker_listing.js";
 
@@ -22,13 +21,5 @@ export const syncAfterAreaChange = onDocumentWritten(
     if (relevant(data?.before.data()) !== relevant(data?.after.data())) {
       logger.info("Places changed", { workers: await syncAllWorkers(firestore(), new Date()) });
     }
-  },
-);
-
-/** The ranking also depends on the time since the last activity. */
-export const refreshRankScores = onSchedule(
-  { schedule: "10 3 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540 },
-  async () => {
-    logger.info("Ranking refreshed", { workers: await syncAllWorkers(firestore(), new Date()) });
   },
 );

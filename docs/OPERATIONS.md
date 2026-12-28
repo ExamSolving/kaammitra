@@ -60,13 +60,17 @@ flutter run --release --dart-define=TEST_REPORT=true
 
 What runs at night, in Indian time:
 
-| Time | Work | Sign that it ran |
-|---|---|---|
-| 0:20 | `aggregateDailyStats` | Portal > Statistics shows yesterday |
-| 2:50 | `checkRatings` | Log "Ratings checked" |
-| 3:10 | `refreshRankScores` | Log "Ranking refreshed" |
-| 3:40 | `deleteOldEnquiryPhotos` | Log |
-| 4:20 | `processAccountDeletions` | Portal > Support > Accounts to delete is not "Interrupted" |
+One timer, `everyNight`, starts at 0:20 and does this one after another. A step that fails is reported ("Scheduled work failed") and does not stop the others.
+
+| Step | Sign that it ran |
+|---|---|
+| Days counted | Portal > Statistics shows yesterday |
+| Ratings checked | Log "Ratings checked" |
+| Ranking refreshed | Log "Ranking refreshed" |
+| Old enquiry photos deleted | Log |
+| Accounts erased | Portal > Support > Accounts to delete is not "Interrupted" |
+
+The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHour` at half past (completes work, ends blocks, plans and reminders; at 9:30 also open work of yesterday).
 
 "Ratings were wrong and are repaired" means a mistake in the program. Tell the developer the day and the worker's ID.
 

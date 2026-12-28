@@ -528,6 +528,9 @@ List<RouteBase> _accountRoutes(Ref ref) {
         onCancel: () => context.go(
           AppRoutes.afterCancelledLogin(state.uri.queryParameters['from']),
         ),
+        onTestAccount: (bool isWorker) => ref
+            .read(appPreferencesProvider.notifier)
+            .setMode(isWorker ? AppMode.worker : AppMode.customer),
       ),
     ),
     GoRoute(

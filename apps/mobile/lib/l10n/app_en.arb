@@ -118,6 +118,11 @@
     }
   },
   "loginChangePhone": "Use a different number",
+  "testLoginTitle": "Choose a test account",
+  "testLoginBody": "This version is only for testing, so it has two shared accounts. Other numbers cannot sign in.",
+  "testLoginCustomer": "Customer: I need a worker",
+  "testLoginWorker": "Worker: I do the work",
+  "testLoginCode": "The code is already filled in. Tap the button to sign in.",
   "errorPhone": "Enter a 10-digit Indian mobile number.",
   "errorWrongCode": "This code is not correct. Please check the SMS.",
   "errorCodeExpired": "This code has expired. Ask for a new one.",

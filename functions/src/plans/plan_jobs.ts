@@ -1,7 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { firestore } from "../core/callable.js";
 import { notificationDocument, notificationPath, type NotificationInput } from "../core/notifications.js";
 import { remindWorkers, startScheduled } from "../subscriptions/lifecycle.js";
 import { loadPlaces, syncAllWorkers, syncWorker } from "../workers/worker_listing.js";
@@ -76,14 +74,11 @@ export const isDaytime = (now: Date): boolean => {
   return hour >= 9 && hour < 20;
 };
 
-export const runSubscriptionLifecycle = onSchedule(
-  { schedule: "5 * * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540, maxInstances: 1 },
-  async () => {
-    const [db, now] = [firestore(), new Date()];
-    // First the plans that follow, so nobody falls back to the free plan between.
-    const started = await startScheduled(db, now);
-    const ended = await endPlans(db, now);
-    const reminders = isDaytime(now) ? await remindWorkers(db, now) : 0;
-    logger.info("Plans checked", { started, ...ended, reminders });
-  },
-);
+/** Starts, ends and reminds. Runs every hour. */
+export async function runPlanLifecycle(db: Firestore, now: Date): Promise<Record<string, unknown>> {
+  // First the plans that follow, so nobody falls back to the free plan between.
+  const started = await startScheduled(db, now);
+  const ended = await endPlans(db, now);
+  const reminders = isDaytime(now) ? await remindWorkers(db, now) : 0;
+  return { started, ...ended, reminders };
+}

@@ -1,7 +1,5 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { firestore } from "../core/callable.js";
 import type { WorkerData } from "../workers/worker_record.js";
 import { changeTotals, countedStars } from "./rating_totals.js";
 
@@ -65,14 +63,11 @@ function isSame(saved: unknown, right: unknown): boolean {
   return Object.entries(right).every(([key, value]) => group[key] === value);
 }
 
-export const checkRatings = onSchedule(
-  { schedule: "50 2 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540, maxInstances: 1 },
-  async () => {
-    const { checked, repaired } = await repairRatings(firestore(), new Date());
-    logger.info("Ratings checked", { checked });
-    if (repaired.length > 0) {
-      // An error, so that the alert for errors reports it.
-      logger.error("Ratings were wrong and are repaired", { workers: repaired });
-    }
-  },
-);
+export async function checkAllRatings(db: Firestore, now: Date): Promise<number> {
+  const { checked, repaired } = await repairRatings(db, now);
+  if (repaired.length > 0) {
+    // An error, so that the alert for errors reports it.
+    logger.error("Ratings were wrong and are repaired", { workers: repaired });
+  }
+  return checked;
+}

@@ -1,7 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { firestore } from "../core/callable.js";
 import { notificationDocument, notificationPath } from "../core/notifications.js";
 import { toMillis } from "../workers/worker_record.js";
@@ -42,30 +41,21 @@ export async function expireOldEnquiries(db: Firestore, now: Date): Promise<numb
   return count;
 }
 
-export const expireEnquiries = onSchedule(
-  { schedule: "*/15 * * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 300, maxInstances: 1 },
-  async () => {
-    logger.info("Enquiries closed", { count: await expireOldEnquiries(firestore(), new Date()) });
-  },
-);
 
 /** An enquiry ends within three weeks, so this is 90 days after its end. */
 const KEEP_DAYS = 111;
 
 /** Pictures show the inside of homes. Nobody needs them for long. */
-export const deleteOldEnquiryPhotos = onSchedule(
-  { schedule: "40 3 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540, maxInstances: 1 },
-  async () => {
-    // Opens the default app, which the storage library needs too.
-    firestore();
-    const oldest = Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000;
-    const [files] = await getStorage()
-      .bucket(`${process.env["GCLOUD_PROJECT"] ?? ""}.firebasestorage.app`)
-      .getFiles({ prefix: "enquiries/" });
-    const old = files.filter(({ metadata }) => Date.parse(String(metadata.timeCreated)) < oldest);
-    for (const file of old) {
-      await file.delete({ ignoreNotFound: true });
-    }
-    logger.info("Old enquiry photos deleted", { count: old.length });
-  },
-);
+export async function deleteOldPhotos(now: Date): Promise<number> {
+  // Opens the default app, which the storage library needs too.
+  firestore();
+  const oldest = now.getTime() - KEEP_DAYS * 24 * 60 * 60 * 1000;
+  const [files] = await getStorage()
+    .bucket(`${process.env["GCLOUD_PROJECT"] ?? ""}.firebasestorage.app`)
+    .getFiles({ prefix: "enquiries/" });
+  const old = files.filter(({ metadata }) => Date.parse(String(metadata.timeCreated)) < oldest);
+  for (const file of old) {
+    await file.delete({ ignoreNotFound: true });
+  }
+  return old.length;
+}

@@ -4,6 +4,9 @@
 #   bash scripts/build_release.sh 0.2.0    first raise the version to 0.2.0
 #   Add --draft to build although the legal texts are not final. Only for the
 #   internal test track.
+#   Add --test-login for closed testing with two shared accounts: the login page
+#   then offers only the numbers in apps/mobile/test_login.json. Never use such
+#   a version for everybody.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -13,9 +16,11 @@ fail() { printf '\nError: %s\n' "$1" >&2; exit 1; }
 
 NEW=""
 IS_DRAFT=""
+TEST_LOGIN=""
 for argument in "$@"; do
   case "$argument" in
     --draft) IS_DRAFT=1 ;;
+    --test-login) TEST_LOGIN="test_login.json" ;;
     [0-9]*.[0-9]*.[0-9]*) NEW="$argument" ;;
     *) fail "Unknown: $argument" ;;
   esac
@@ -31,6 +36,16 @@ if grep -q '"en": "Draft"' "$APP/assets/legal/notices_v1.json"; then
   echo "Warning: the legal texts are a draft. Do not give this version to the public."
 fi
 bash scripts/check_secrets.sh
+if [[ -n "$TEST_LOGIN" ]]; then
+  [[ -f "$APP/$TEST_LOGIN" ]] || fail "$APP/$TEST_LOGIN is missing. It needs TEST_CUSTOMER, TEST_WORKER and TEST_CODE."
+  node -e '
+    const login = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    const isPhone = (text) => /^[6-9][0-9]{9}$/.test(text);
+    const { TEST_CUSTOMER: customer, TEST_WORKER: worker, TEST_CODE: code } = login;
+    if (!isPhone(customer) || !isPhone(worker) || customer === worker || !/^[0-9]{6}$/.test(code)) process.exit(1);
+  ' "$APP/$TEST_LOGIN" || fail "$APP/$TEST_LOGIN needs two different 10-digit numbers and a 6-digit code."
+  echo "Warning: only the two shared test accounts can sign in. For closed testing only."
+fi
 
 VERSION="$(sed -n 's/^version: //p' "$APP/pubspec.yaml")"
 NAME="${VERSION%%+*}"
@@ -57,7 +72,7 @@ bash scripts/setup_mobile.sh
 
 step "Building $NAME ($CODE)"
 if command -v flutter >/dev/null; then FLUTTER=(flutter); else FLUTTER=(fvm flutter); fi
-(cd "$APP" && "${FLUTTER[@]}" build appbundle --release)
+(cd "$APP" && "${FLUTTER[@]}" build appbundle --release ${TEST_LOGIN:+"--dart-define-from-file=$TEST_LOGIN"})
 BUNDLE="$APP/build/app/outputs/bundle/release/app-release.aab"
 [[ -f "$BUNDLE" ]] || fail "The build left no file at $BUNDLE."
 
@@ -69,6 +84,9 @@ SIGNER="$("$KEYTOOL" -printcert -jarfile "$BUNDLE" | sed -n 's/^Owner: //p' | he
 [[ "$SIGNER" == *KaamMitra* ]] || fail "The file is not signed with the KaamMitra key, but by: $SIGNER"
 
 step "Ready"
+if [[ -n "$TEST_LOGIN" ]]; then
+  echo "CLOSED TESTING ONLY. In the Play Console, never promote this version to production."
+fi
 cat <<TEXT
 File:   $BUNDLE ($(du -h "$BUNDLE" | cut -f1))
 Next:   Upload it in the Play Console. The checklist is docs/GO_LIVE_CHECKLIST.md

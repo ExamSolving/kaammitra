@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/test_login.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
@@ -19,10 +21,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Phone number, then the code from the SMS.
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({required this.onCancel, super.key});
+  const LoginScreen({
+    required this.onCancel,
+    required this.onTestAccount,
+    super.key,
+  });
 
   /// Goes back to where the person came from, still as a guest.
   final VoidCallback onCancel;
+
+  /// Closed testing only: opens the side of the app that fits the account.
+  final ValueChanged<bool> onTestAccount;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -59,6 +68,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     unawaited(_controller.sendCode(_phone.text, languageCode: _language));
   }
 
+  /// Closed testing: the number and the code are filled in.
+  Future<void> _useTestAccount(
+    TestLogin login, {
+    required bool isWorker,
+  }) async {
+    widget.onTestAccount(isWorker);
+    await _controller.sendCode(
+      isWorker ? login.worker : login.customer,
+      languageCode: _language,
+    );
+    if (mounted && ref.read(loginControllerProvider).request != null) {
+      _code.text = login.code;
+    }
+  }
+
   void _verify() => unawaited(_controller.verify(_code.text));
 
   String? _error(AppLocalizations l10n, Object? failure) {
@@ -78,6 +102,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final LoginState state = ref.watch(loginControllerProvider);
     final CodeRequest? request = state.request;
     final String? error = _error(l10n, state.failure);
+    final TestLogin? testLogin = ref.watch(testLoginProvider);
 
     return PopScope(
       canPop: false,
@@ -90,9 +115,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         appBar: BrandAppBar(onBack: _back),
         body: PageScroll(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          children: request == null
-              ? _phoneStep(l10n, state, error)
-              : _codeStep(l10n, state, request, error),
+          children: request != null
+              ? _codeStep(l10n, state, request, error, testLogin)
+              : testLogin != null
+              ? _accountStep(l10n, state, error, testLogin)
+              : _phoneStep(l10n, state, error),
         ),
       ),
     );
@@ -133,17 +160,67 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     ];
   }
 
+  List<Widget> _accountStep(
+    AppLocalizations l10n,
+    LoginState state,
+    String? error,
+    TestLogin login,
+  ) {
+    Widget account({required bool isWorker}) => ChoiceCard(
+      key: ValueKey<String>(isWorker ? 'test_worker' : 'test_customer'),
+      title: isWorker ? l10n.testLoginWorker : l10n.testLoginCustomer,
+      body: IndianPhone.format(
+        '+91${isWorker ? login.worker : login.customer}',
+      ),
+      icon: isWorker ? Icons.handyman_outlined : Icons.home_outlined,
+      accent: isWorker ? AppColors.orangeDeep : null,
+      accentSoft: isWorker ? AppColors.orangeSoft : null,
+      isSelected: false,
+      onTap: () {
+        if (!state.isBusy) {
+          unawaited(_useTestAccount(login, isWorker: isWorker));
+        }
+      },
+    );
+    return <Widget>[
+      _Heading(
+        icon: Icons.science_outlined,
+        title: l10n.testLoginTitle,
+        body: l10n.testLoginBody,
+      ),
+      account(isWorker: false),
+      const SizedBox(height: AppSpacing.md),
+      account(isWorker: true),
+      if (state.isBusy) ...<Widget>[
+        const SizedBox(height: AppSpacing.xl),
+        const Center(child: CircularProgressIndicator()),
+      ],
+      if (error != null) ...<Widget>[
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          error,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: AppColors.error),
+        ),
+      ],
+    ];
+  }
+
   List<Widget> _codeStep(
     AppLocalizations l10n,
     LoginState state,
     CodeRequest request,
     String? error,
+    TestLogin? testLogin,
   ) {
     return <Widget>[
       _Heading(
         icon: Icons.sms_outlined,
         title: l10n.loginCodeTitle,
-        body: l10n.loginCodeBody(IndianPhone.format(request.phone)),
+        body: testLogin == null
+            ? l10n.loginCodeBody(IndianPhone.format(request.phone))
+            : l10n.testLoginCode,
       ),
       AppTextField(
         key: const ValueKey<String>('code'),
@@ -171,16 +248,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         onPressed: _verify,
       ),
       const SizedBox(height: AppSpacing.sm),
-      _ResendButton(
-        // A new message starts a new countdown.
-        key: ValueKey<int>(state.sentCount),
-        wait: state.resendWait,
-        isEnabled: !state.isBusy,
-        onPressed: () {
-          _code.clear();
-          unawaited(_controller.resend(languageCode: _language));
-        },
-      ),
+      // No message is sent to a test number.
+      if (testLogin == null)
+        _ResendButton(
+          // A new message starts a new countdown.
+          key: ValueKey<int>(state.sentCount),
+          wait: state.resendWait,
+          isEnabled: !state.isBusy,
+          onPressed: () {
+            _code.clear();
+            unawaited(_controller.resend(languageCode: _language));
+          },
+        ),
       AppButton(
         label: l10n.loginChangePhone,
         kind: AppButtonKind.text,

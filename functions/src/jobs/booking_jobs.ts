@@ -1,7 +1,5 @@
 import type { Firestore, Transaction } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { firestore } from "../core/callable.js";
 import { notificationDocument, notificationPath, type NotificationInput } from "../core/notifications.js";
 import { toMillis } from "../workers/worker_record.js";
 import { visibleUntil } from "./booking_record.js";
@@ -157,22 +155,3 @@ export async function remindWorkers(db: Firestore, now: Date): Promise<number> {
   }
   return count;
 }
-
-export const autoCompleteBookings = onSchedule(
-  { schedule: "5 * * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 300, maxInstances: 1 },
-  async () => {
-    logger.info("Bookings completed", { count: await completeUnanswered(firestore(), new Date()) });
-  },
-);
-
-export const checkOpenBookings = onSchedule(
-  { schedule: "30 9 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 300, maxInstances: 1 },
-  async () => {
-    const db = firestore();
-    const now = new Date();
-    logger.info("Open bookings checked", {
-      reminded: await remindWorkers(db, now),
-      closed: await closeForgotten(db, now),
-    });
-  },
-);

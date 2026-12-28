@@ -1,8 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { z } from "zod";
-import { firestore, secureCallable } from "../core/callable.js";
+import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { coversZone } from "../core/staff.js";
@@ -167,10 +165,3 @@ export const exportReportOptions: StaffCallOptions<typeof exportInput> = {
 
 export const refreshStats = secureCallable(refreshStatsOptions, { timeoutSeconds: 300 });
 export const exportReport = secureCallable(exportReportOptions);
-export const aggregateDailyStats = onSchedule(
-  { schedule: "20 0 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 540, maxInstances: 1 },
-  async () => {
-    await countRecentDays(firestore(), new Date());
-    logger.info("Days counted");
-  },
-);

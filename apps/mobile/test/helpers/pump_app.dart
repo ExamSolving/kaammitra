@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/config/test_login.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
@@ -49,6 +50,7 @@ Future<void> pumpApp(
   FakeNotificationRepository? notifications,
   FakePlanRepository plan = const FakePlanRepository(),
   LocationService location = const FakeLocationService(),
+  TestLogin? testLogin,
 }) async {
   // Size of a small, common Android phone.
   tester.view.physicalSize = const Size(360 * 3, 780 * 3);
@@ -61,6 +63,7 @@ Future<void> pumpApp(
       retry: (int count, Object error) => null,
       overrides: [
         preferencesStoreProvider.overrideWithValue(store),
+        testLoginProvider.overrideWithValue(testLogin),
         appConfigSourceProvider.overrideWithValue(FakeAppConfigSource(config)),
         authRepositoryProvider.overrideWithValue(auth ?? FakeAuthRepository()),
         profileRepositoryProvider.overrideWithValue(

@@ -6,3 +6,5 @@ coverage/
 *.iml
 .idea/
 lib/l10n/generated/
+# Shared accounts for closed testing, see scripts/build_release.sh
+test_login.json

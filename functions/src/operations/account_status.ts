@@ -1,8 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
-import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { z } from "zod";
-import { firestore, secureCallable } from "../core/callable.js";
+import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { coversZone, STAFF_ROLES, type StaffRole } from "../core/staff.js";
@@ -118,9 +116,3 @@ export async function liftEndedBlocks(db: Firestore, now: Date): Promise<number>
 }
 
 export const setUserAccountStatus = secureCallable(setUserAccountStatusOptions);
-export const liftBlocks = onSchedule(
-  { schedule: "25 * * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 300, maxInstances: 1 },
-  async () => {
-    logger.info("Blocks ended", { count: await liftEndedBlocks(firestore(), new Date()) });
-  },
-);

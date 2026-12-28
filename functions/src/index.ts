@@ -35,7 +35,6 @@ export { claimAssistedDraft, createAssistedDraft } from "./workers/assisted_draf
 // M09: search and contact
 export { getWorkerContact } from "./workers/get_worker_contact.js";
 export {
-  refreshRankScores,
   syncAfterAreaChange,
   syncWorkerListing,
 } from "./workers/listing_triggers.js";
@@ -47,11 +46,9 @@ export { sendPush } from "./core/push_trigger.js";
 export { createEnquiry } from "./jobs/create_enquiry.js";
 export { cancelEnquiry, respondToEnquiry } from "./jobs/answer_enquiry.js";
 export { saveEnquiryPhoto } from "./jobs/enquiry_photos.js";
-export { deleteOldEnquiryPhotos, expireEnquiries } from "./jobs/enquiry_jobs.js";
 
 // M12: bookings
 export { cancelBooking, updateBookingStatus } from "./jobs/change_booking.js";
-export { autoCompleteBookings, checkOpenBookings } from "./jobs/booking_jobs.js";
 
 // M13: reviews
 export { submitReview } from "./reviews/submit_review.js";
@@ -65,25 +62,23 @@ export { blockUser } from "./support/blocks.js";
 export { answerSupportTicket, saveSupportTicket } from "./support/support_tickets.js";
 export {
   finishAccountDeletion,
-  processAccountDeletions,
   requestAccountDeletion,
 } from "./accounts/account_deletion.js";
 
 // M15: daily work of the team
-export { liftBlocks, setUserAccountStatus } from "./operations/account_status.js";
+export { setUserAccountStatus } from "./operations/account_status.js";
 export { resolveBookingDispute } from "./operations/resolve_dispute.js";
 export { noteFollowUp } from "./operations/follow_up.js";
 export { deliverNews, sendBroadcast } from "./operations/broadcasts.js";
-export { aggregateDailyStats, exportReport, refreshStats } from "./operations/daily_stats.js";
-
-// M16: nightly check
-export { checkRatings } from "./reviews/check_ratings.js";
+export { exportReport, refreshStats } from "./operations/daily_stats.js";
 
 // M17: plans and what they allow
 export { upsertPlan } from "./plans/upsert_plan.js";
 export { switchPlans } from "./plans/switch_plans.js";
 export { grantPlan } from "./plans/grant_plan.js";
-export { runSubscriptionLifecycle } from "./plans/plan_jobs.js";
+
+// Everything that runs by itself. Google gives three timers for free.
+export { everyHour, everyNight, everyQuarterHour } from "./timers.js";
 
 // M18 and M19: payments. Only on this computer until payments/mode.ts is changed.
 if (isEmulator || PAYMENTS_ARE_LIVE) {

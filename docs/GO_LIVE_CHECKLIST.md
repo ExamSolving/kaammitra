@@ -60,6 +60,8 @@ bash scripts/build_release.sh 0.2.0        # later, with a new version number
 
 Use the internal test track of the Play Console and real phones.
 
+**Closed testing with two shared accounts:** `bash scripts/build_release.sh --draft --test-login`. The numbers and the code are in `apps/mobile/test_login.json`, which is not in Git, and in Firebase under "Phone numbers for testing". For the public version, build **without** `--test-login`, and change the code of the numbers that stay for Google's reviewers.
+
 | Check | Module | Why the emulator cannot show it |
 |---|---|---|
 | [ ] SMS code arrives on Jio, Airtel, Vi and BSNL | M03 | No SMS is sent locally |
@@ -76,7 +78,7 @@ Use the internal test track of the Play Console and real phones.
 | [ ] The pictures of a suspended worker cannot be opened by an old link, and return after the suspension | M08 | Phones and Google keep copies for a while |
 | [ ] Two real workers were checked in person with the list in the portal, one of them with a prepared profile | M08 | Tests the work, not the program |
 | [ ] Search finds an approved worker within a minute, and a suspended one disappears | M09 | The live project needs the index and the trigger |
-| [ ] `refreshRankScores` ran at night (Firebase console > Functions > Logs) | M09 | Nothing runs on a schedule locally |
+| [ ] "Ranking refreshed" ran at night (Firebase console > Functions > Logs) | M09 | Nothing runs on a schedule locally |
 | [ ] "Call" and "WhatsApp" open the right app on three phone brands, also without WhatsApp | M09 | Needs real phones |
 | [ ] A search takes less than 2 seconds on mobile data in Padrauna | M09 | The local connection is fast |
 | [ ] A push message arrives with the app open, in the background and closed, on three phone brands (at least Xiaomi and one of Vivo, Oppo or Realme) | M10 | Google's servers are not used locally |
@@ -86,19 +88,19 @@ Use the internal test track of the Play Console and real phones.
 | [ ] Two real phones: send an enquiry with photos, accept it, call each other, open the map | M11 | The whole way with real messages |
 | [ ] An enquiry without an answer is closed within 15 minutes after its end, and both people get a message | M11 | Nothing runs on a schedule locally |
 | [ ] The job list opens for customer and worker | M11 | The live project needs the indexes |
-| [ ] `deleteOldEnquiryPhotos` ran at night (Firebase console > Functions > Logs) | M11 | Same |
+| [ ] "Old enquiry photos deleted" ran at night (Firebase console > Functions > Logs) | M11 | Same |
 | [ ] Two real phones: start, finish, confirm; move a job; cancel one; report a problem | M12 | The whole way with real messages |
 | [ ] Work without an answer is completed after 72 hours | M12 | Nothing runs on a schedule locally |
-| [ ] The worker gets a reminder at about 9:30 on the morning after open work (`checkOpenBookings`) | M12 | Same |
+| [ ] The worker gets a reminder at about 9:30 on the morning after open work (timer `everyHour`) | M12 | Same |
 | [ ] Two real phones: review a finished job, change it, reply; the rating in search changes | M13 | The whole way with real messages |
 | [ ] The review lists open, also with a filter by stars, in the app and in the portal | M13 | The live project needs the indexes |
-| [ ] `processAccountDeletions` ran at night, and a test account is gone after 7 days: login, photos, database | M14 | Nothing runs on a schedule locally |
+| [ ] "Accounts erased" ran at night, and a test account is gone after 7 days: login, photos, database | M14 | Nothing runs on a schedule locally |
 | [ ] The lists of reports, questions and accounts to delete open in the portal; the questions open in the app | M14 | The live project needs the indexes |
 | [ ] The public page `/delete-account` sends a real SMS and starts the deletion. Its address is in the Play Console, together with `/privacy` | M14 | Google's check for real people is off locally. The page's domain must be allowed under Authentication > Settings |
 | [ ] The support number in Settings is real, and somebody answers it | M14 | The app shows it to everybody |
 | [ ] Every page of the portal menu opens, with each filter and tab | M15 | The live project needs the indexes |
-| [ ] `aggregateDailyStats` ran at night, and Statistics shows yesterday | M15 | Nothing runs on a schedule locally |
-| [ ] A block of one day ends by itself (`liftBlocks`) | M15 | Same |
+| [ ] "Days counted" ran at night, and Statistics shows yesterday | M15 | Nothing runs on a schedule locally |
+| [ ] A block of one day ends by itself (timer `everyHour`) | M15 | Same |
 | [ ] News: a test arrives on your own phone. Then send real news to one town | M15 | Google's servers are not used locally |
 | [ ] Two staff members work one day with `docs/STAFF_DAILY_CHECKLIST.md` | M15 | Tests the work, not the program |
 | [ ] Staff password email arrives | M05 | No email is sent locally |
@@ -106,7 +108,7 @@ Use the internal test track of the Play Console and real phones.
 | [ ] A disabled staff member is locked out at once | M05 | Repeat with real sessions |
 | [ ] The database indexes are ready; audit log filters work | M05 | The emulator needs no indexes |
 | [ ] Two active Super Admins exist | M05 | – |
-| [ ] `checkRatings` ran at night (log "Ratings checked") | M16 | Nothing runs on a schedule locally |
+| [ ] "Ratings checked" ran at night (log "Ratings checked") | M16 | Nothing runs on a schedule locally |
 | [ ] The login works in the version **from the Play Store**, not only from the USB cable | M16 | Only that one is signed by Google |
 | [ ] An update over the version before keeps the login and the language | M16 | Needs two versions in the store |
 
