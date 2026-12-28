@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
@@ -97,12 +96,6 @@ class AccountScreen extends ConsumerWidget {
       appBar: BrandAppBar(
         title: title(l10n),
         actions: <Widget>[
-          if (kDebugMode)
-            IconButton(
-              icon: const Icon(Icons.palette_outlined),
-              tooltip: 'Component gallery',
-              onPressed: () => context.push<void>(AppRoutes.gallery),
-            ),
           if (isWorker) ModePill(label: l10n.workerModeLabel),
         ],
       ),

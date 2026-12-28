@@ -82,7 +82,7 @@ apps/mobile/lib/
 
 **Adding a feature:** entity and interface in `domain`, implementation in `data`, provider in `application`, connection in `bootstrap.dart`, screen in `presentation`, route in `app/router`, text in both `.arb` files, then tests.
 
-**Component gallery:** in a debug build, open Profile (or More in worker mode) and tap the palette icon. Use these components instead of building new ones.
+**Component gallery:** `apps/mobile/lib/app/presentation/gallery_screen.dart` shows them all. No page of the app links to it; in a debug build its address is `/gallery`. Use these components instead of building new ones.
 
 ## Before the first release
 
