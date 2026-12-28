@@ -74,6 +74,15 @@ The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHou
 
 "Ratings were wrong and are repaired" means a mistake in the program. Tell the developer the day and the worker's ID.
 
+## Announcing a new version
+
+1. Publish the release in the Play Console and **wait until Google Play offers it**. Look on a phone that has the older version.
+2. Portal > Settings > **App update**: enter the new version and what changed, in English and Hindi, one point on each line.
+3. "Everybody must update" stays off for normal releases. People can choose "Later" and are asked again after a day. Turn it on only when the old version is unsafe or no longer works.
+4. Review changes, write a reason, save. Open apps show it within seconds.
+
+The version is the first part of `version:` in `pubspec.yaml`, for example 0.2.0.
+
 ## 4. When something goes wrong
 
 **First protect people, then find the reason.**
@@ -82,7 +91,7 @@ The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHou
 |---|---|
 | Nothing works, or data may be visible to strangers | Portal > Settings > **Maintenance** on. If data may be exposed, also publish the last good rules (below) |
 | A new app version is faulty | Play Console > stop the rollout. Repair it and publish a higher version. Phones cannot go back to an older one |
-| The faulty version must not be used at all | After the repaired one is available: Settings > "Oldest version that still works" |
+| The faulty version must not be used at all | After Google has published the repaired one: Settings > App update > new version and "Everybody must update" |
 | Functions or rules are faulty | Publish the last good version (below) |
 | Data was destroyed | Maintenance on. Restore a copy into a new database, compare, then repair. Never overwrite the real database first |
 | A staff account is in wrong hands | Portal > Staff > disable it. Then look at the audit log |

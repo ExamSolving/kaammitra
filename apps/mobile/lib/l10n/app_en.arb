@@ -29,7 +29,11 @@
   "actionBack": "Go back",
   "actionClose": "Close",
   "loadingLabel": "Loading",
-  "offlineBanner": "No internet. You are seeing saved information.",
+  "offlineTitle": "No internet connection",
+  "offlineBanner": "You are seeing saved information.",
+  "offlineBody": "Check your Wi-Fi or mobile data. This page loads by itself as soon as you are connected.",
+  "onlineTitle": "Back online",
+  "onlineBody": "New information is loading.",
   "verifiedBadge": "Verified",
   "sponsoredLabel": "Sponsored",
   "ratingNone": "New",
@@ -96,7 +100,26 @@
   "legalPrivacy": "Privacy notice",
   "legalTerms": "Terms of use",
   "maintenanceBody": "KaamMitra is being improved right now. Please come back in a little while.",
-  "updateBody": "This version is too old. Please update KaamMitra from Google Play.",
+  "updateTitle": "A new version is ready",
+  "updateBody": "Update KaamMitra to get the latest improvements. It is free and takes only a moment.",
+  "updateNeededTitle": "Please update KaamMitra",
+  "updateNeededBody": "This version no longer works. Update the app in Google Play to go on. Your account and jobs stay safe.",
+  "updateVersion": "Version {version}",
+  "@updateVersion": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updateInstalled": "You have {version}",
+  "@updateInstalled": {
+    "placeholders": {
+      "version": {"type": "String"}
+    }
+  },
+  "updateWhatsNew": "What's new",
+  "updateNow": "Update now",
+  "updateLater": "Later",
+  "updateStoreError": "Google Play did not open. Search there for KaamMitra.",
   "loginPhoneTitle": "Sign in with your phone",
   "loginPhoneBody": "We will send a code by SMS. Your number stays private.",
   "loginPhoneLabel": "Mobile number",

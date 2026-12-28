@@ -255,7 +255,28 @@ describe("updateAppConfig", () => {
     );
   });
 
+  it("announces a new version and never forces one that is not out yet", async () => {
+    store.docs.set("app_config/public", { minVersion: "0.1.0" });
+    const whatsNew = { en: "Dark theme\nFaster search", hi: "डार्क थीम\nतेज़ खोज" };
+    await send(updateAppConfigOptions, {
+      public: { latestVersion: "0.10.0", whatsNew },
+      reason: "New release",
+    });
+    expect(store.docs.get("app_config/public")).toMatchObject({
+      minVersion: "0.1.0",
+      latestVersion: "0.10.0",
+      whatsNew,
+    });
+
+    const force = (minVersion: string) =>
+      send(updateAppConfigOptions, { public: { minVersion }, reason: "Force update" });
+    await force("0.9.0");
+    await force("0.10.0");
+    expect(await refusal(force("0.10.1"))).toBe("invalid-input");
+  });
+
   it.each([
+    ["a changelog in one language", { public: { whatsNew: { en: "Dark theme", hi: "" } } }],
     ["nothing to change", {}],
     ["the catalogue version", { public: { catalogueVersion: 9 } }],
     ["legal versions", { public: { legalVersions: { privacy: 2, terms: 1 } } }],

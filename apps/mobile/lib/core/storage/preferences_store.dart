@@ -16,6 +16,9 @@ abstract final class PreferenceKeys {
   static const String servicesVersion = 'services_version';
   static const String areasVersion = 'areas_version';
 
+  /// Which update somebody put off, and when.
+  static const String updateLater = 'update_later';
+
   /// Which picture was being taken when the phone closed the app.
   static const String photoPurpose = 'photo_purpose';
 
@@ -31,6 +34,7 @@ abstract final class PreferenceKeys {
     areaId,
     servicesVersion,
     areasVersion,
+    updateLater,
     photoPurpose,
     deviceId,
     pushAddressIsOld,

@@ -11,6 +11,9 @@ abstract interface class LinkOpener {
 
   /// Opens the way to a place in the map app.
   Future<bool> directions(GeoPosition place);
+
+  /// Opens the page of this app in Google Play.
+  Future<bool> store();
 }
 
 final linkOpenerProvider = Provider<LinkOpener>(

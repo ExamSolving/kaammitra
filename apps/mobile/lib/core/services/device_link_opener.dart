@@ -6,6 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 class DeviceLinkOpener implements LinkOpener {
   const DeviceLinkOpener();
 
+  static const Map<String, String> _app = <String, String>{
+    'id': 'com.appvora.kaammitra',
+  };
+
   @override
   Future<bool> call(String phone) => _open(Uri(scheme: 'tel', path: phone));
 
@@ -21,6 +25,14 @@ class DeviceLinkOpener implements LinkOpener {
       'destination': '${place.latitude},${place.longitude}',
     }),
   );
+
+  /// The Play Store app, or its web page on phones without it.
+  @override
+  Future<bool> store() async =>
+      await _open(
+        Uri(scheme: 'market', host: 'details', queryParameters: _app),
+      ) ||
+      await _open(Uri.https('play.google.com', '/store/apps/details', _app));
 
   /// The official link. Without WhatsApp it opens a page in the browser.
   static Uri whatsappLink(String phone, String text) => Uri(

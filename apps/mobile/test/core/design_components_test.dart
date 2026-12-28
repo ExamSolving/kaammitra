@@ -6,7 +6,6 @@ import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
-import 'package:kaammitra_mobile/core/design/widgets/offline_banner.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
@@ -67,7 +66,6 @@ void main() {
               const AppCard(child: VerifiedBadge()),
               const RatingLabel(rating: 4.6, count: 14),
               const SponsoredLabel(),
-              const OfflineBanner(),
               const BrandLogo(),
               const BrandHero(title: 'A long title here', body: 'Some text'),
               const ModePill(label: 'Worker mode'),

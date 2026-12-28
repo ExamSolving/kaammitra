@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/widgets/app_avatar.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_card.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/load_error_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
@@ -71,8 +72,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
                     padding: EdgeInsets.all(AppSpacing.screen),
                     child: SkeletonGroup(child: Skeleton(height: 180)),
                   ),
-                  error: (Object error, StackTrace stack) => MessageView(
-                    icon: Icons.cloud_off_outlined,
+                  error: (Object error, StackTrace stack) => LoadErrorView(
                     message: failureMessage(l10n, error),
                     actionLabel: l10n.actionRetry,
                     onAction: () => ref.invalidate(ownWorkerProvider),
@@ -136,8 +136,7 @@ class WorkerDashboardScreen extends ConsumerWidget {
           AvailabilityCard(profile: profile),
         const SizedBox(height: AppSpacing.xl),
         if (state.hasError && !state.hasValue)
-          MessageView(
-            icon: Icons.cloud_off_outlined,
+          LoadErrorView(
             message: failureMessage(l10n, state.error!),
             actionLabel: l10n.actionRetry,
             onAction: () => ref.invalidate(receivedEnquiriesProvider),

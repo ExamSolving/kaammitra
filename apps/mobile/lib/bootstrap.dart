@@ -15,6 +15,8 @@ import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
+import 'package:kaammitra_mobile/core/services/connection_service.dart';
+import 'package:kaammitra_mobile/core/services/device_connection_service.dart';
 import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
 import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
@@ -157,6 +159,9 @@ Future<void> bootstrap() async {
         ),
         beforeSignOutProvider.overrideWith(
           (ref) => ref.watch(deviceRegistrarProvider).remove,
+        ),
+        connectionServiceProvider.overrideWithValue(
+          const DeviceConnectionService(),
         ),
         linkOpenerProvider.overrideWithValue(const DeviceLinkOpener()),
         addressRepositoryProvider.overrideWith(

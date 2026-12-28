@@ -7,7 +7,6 @@ import 'package:kaammitra_mobile/core/design/widgets/app_text_field.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
 import 'package:kaammitra_mobile/core/design/widgets/job_slip.dart';
-import 'package:kaammitra_mobile/core/design/widgets/offline_banner.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/design/widgets/trust_labels.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
@@ -206,11 +205,8 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
             ],
           ),
           const _Section(
-            title: 'Loading and offline',
-            children: <Widget>[
-              SkeletonGroup(child: Skeleton(height: 72)),
-              OfflineBanner(),
-            ],
+            title: 'Loading',
+            children: <Widget>[SkeletonGroup(child: Skeleton(height: 72))],
           ),
           _Section(
             title: 'Backend',

@@ -7,7 +7,7 @@ import { convert } from "@shared/catalogue/localities.mjs";
 import { mergeLists, parsePosition, planImport, splitWords } from "@/features/catalogue/catalogue";
 import { changesOf } from "@/features/audit/changes";
 import { indiaDay } from "@/features/audit/api";
-import { settingsChange, toSettings } from "@/features/config/settings";
+import { forceUpdate, isHigher, settingsChange, toSettings } from "@/features/config/settings";
 import { sessionEnd } from "@/features/staff_auth/session_limits";
 import { AppError, toAppError } from "@/lib/backend";
 import { errorMessage } from "@/lib/error_message";
@@ -119,6 +119,18 @@ describe("settings", () => {
   it("fills missing values with strict defaults", () => {
     expect(saved).toMatchObject({ appCheckMode: "enforce", supportPhone: "9876543210" });
     expect(saved.limits).toMatchObject({ createEnquiry: 7, createReport: limits.createReport.max });
+  });
+
+  it("forces the newest version only when asked", () => {
+    expect(isHigher("0.10.0", "0.9.9")).toBe(true);
+    expect(isHigher("0.1.0", "0.1.0")).toBe(false);
+    const draft = { ...saved, latestVersion: "0.2.0" };
+    expect(settingsChange(saved, draft)).toEqual({ public: { latestVersion: "0.2.0" } });
+    expect(forceUpdate(saved, draft, true)).toBe("0.2.0");
+    expect(forceUpdate(saved, draft, false)).toBe("0.0.0");
+    const forced = { ...draft, minVersion: "0.2.0" };
+    expect(forceUpdate(forced, forced, false)).toBe("0.0.0");
+    expect(forceUpdate({ ...saved, minVersion: "0.1.0" }, draft, false)).toBe("0.1.0");
   });
 
   it("sends only what changed", () => {

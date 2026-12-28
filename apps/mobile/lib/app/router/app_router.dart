@@ -9,6 +9,7 @@ import 'package:kaammitra_mobile/app/presentation/gallery_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/not_found_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/start_screen.dart';
 import 'package:kaammitra_mobile/app/presentation/status_screen.dart';
+import 'package:kaammitra_mobile/app/presentation/update_screen.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/app/router/notification_target.dart';
@@ -516,10 +517,8 @@ List<RouteBase> _accountRoutes(Ref ref) {
     ),
     GoRoute(
       path: AppRoutes.update,
-      builder: (BuildContext context, GoRouterState state) => StatusScreen(
-        icon: Icons.system_update_outlined,
-        message: AppLocalizations.of(context).updateBody,
-      ),
+      builder: (BuildContext context, GoRouterState state) =>
+          const UpdateRequiredScreen(),
     ),
     GoRoute(
       path: AppRoutes.login,

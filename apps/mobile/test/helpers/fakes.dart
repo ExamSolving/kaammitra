@@ -5,6 +5,7 @@ import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/connection_service.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
@@ -730,6 +731,13 @@ class FakeSavedWorkerRepository implements SavedWorkerRepository {
   );
 }
 
+class FakeConnectionService implements ConnectionService {
+  final StreamController<bool> changes = StreamController<bool>.broadcast();
+
+  @override
+  Stream<bool> watch() => changes.stream;
+}
+
 class FakeLinkOpener implements LinkOpener {
   bool canOpen = true;
   final List<String> opened = <String>[];
@@ -749,6 +757,12 @@ class FakeLinkOpener implements LinkOpener {
   @override
   Future<bool> directions(GeoPosition place) async {
     opened.add('directions ${place.latitude}');
+    return canOpen;
+  }
+
+  @override
+  Future<bool> store() async {
+    opened.add('store');
     return canOpen;
   }
 }

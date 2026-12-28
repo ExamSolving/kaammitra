@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/design/widgets/load_error_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
@@ -163,8 +164,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
             ),
           ],
           error: (Object error, StackTrace stack) => <Widget>[
-            MessageView(
-              icon: Icons.cloud_off_outlined,
+            LoadErrorView(
               message: failureMessage(l10n, error),
               actionLabel: l10n.actionRetry,
               onAction: () => ref.invalidate(resultsProvider(query)),

@@ -90,5 +90,6 @@ fi
 cat <<TEXT
 File:   $BUNDLE ($(du -h "$BUNDLE" | cut -f1))
 Next:   Upload it in the Play Console. The checklist is docs/GO_LIVE_CHECKLIST.md
+Later:  When Google Play offers it, announce it: portal > Settings > App update.
 Then:   git commit -am "Release $NAME"; git tag app-$CODE; git push --tags
 TEXT

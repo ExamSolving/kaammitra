@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/config/plan_settings.dart';
+import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 
 class FirestoreAppConfigSource implements AppConfigSource {
   const FirestoreAppConfigSource(this._firestore);
@@ -20,6 +21,8 @@ class FirestoreAppConfigSource implements AppConfigSource {
 AppConfig appConfigFromMap(Map<String, Object?>? data) {
   const AppConfig defaults = AppConfig();
   final Object? minVersion = data?['minVersion'];
+  final Object? latestVersion = data?['latestVersion'];
+  final Object? whatsNew = data?['whatsNew'];
   final Object? legal = data?['legalVersions'];
   final Object? catalogue = data?['catalogueVersion'];
   final Object? phone = data?['supportPhone'];
@@ -30,6 +33,12 @@ AppConfig appConfigFromMap(Map<String, Object?>? data) {
 
   return AppConfig(
     minVersion: minVersion is String ? minVersion : defaults.minVersion,
+    latestVersion: latestVersion is String
+        ? latestVersion
+        : defaults.latestVersion,
+    whatsNew: whatsNew is Map<Object?, Object?>
+        ? LocalizedText.fromMap(whatsNew)
+        : defaults.whatsNew,
     maintenance: data?['maintenance'] == true,
     privacyVersion: version('privacy', defaults.privacyVersion),
     termsVersion: version('terms', defaults.termsVersion),

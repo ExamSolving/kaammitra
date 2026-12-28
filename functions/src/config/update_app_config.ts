@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
+import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { DEFAULT_LIMITS } from "../core/settings.js";
+
+const version = z.string().regex(/^\d{1,3}\.\d{1,3}\.\d{1,3}$/);
+const changes = z.string().trim().max(1000);
 
 /**
  * Legal versions and the catalogue version are missing on purpose. The first
@@ -10,7 +14,14 @@ import { DEFAULT_LIMITS } from "../core/settings.js";
 const configInput = z.strictObject({
   public: z
     .strictObject({
-      minVersion: z.string().regex(/^\d{1,3}\.\d{1,3}\.\d{1,3}$/),
+      /** Older apps stop working until they are updated. */
+      minVersion: version,
+      /** Older apps are offered an update. */
+      latestVersion: version,
+      /** One point on each line. Both languages or none. */
+      whatsNew: z
+        .strictObject({ en: changes, hi: changes })
+        .refine(({ en, hi }) => (en === "") === (hi === "")),
       maintenance: z.boolean(),
       supportPhone: z.string().regex(/^\+91\d{10}$/).nullable(),
     })
@@ -44,6 +55,12 @@ export const updateAppConfigOptions: StaffCallOptions<typeof configInput> = {
       private: (await tx.get(privateRef)).data() ?? {},
     };
 
+    const versions: Data = { ...saved.public, ...input.public };
+    if (isHigher(versions["minVersion"], versions["latestVersion"])) {
+      // Nobody could install the version that everybody needs.
+      throw new AppError("invalid-input", { fields: ["minVersion"] });
+    }
+
     for (const [name, ref] of [["public", publicRef], ["private", privateRef]] as const) {
       const wanted: Data = { ...input[name] };
       if (Object.keys(wanted).length === 0) {
@@ -68,5 +85,15 @@ export const updateAppConfigOptions: StaffCallOptions<typeof configInput> = {
     return { saved: true };
   },
 };
+
+/** Compares as numbers, so 0.10.0 is higher than 0.9.0. */
+function isHigher(one: unknown, other: unknown): boolean {
+  if (typeof one !== "string" || typeof other !== "string") {
+    return false;
+  }
+  const right = other.split(".").map(Number);
+  const difference = one.split(".").map((part, index) => Number(part) - (right[index] ?? 0));
+  return (difference.find((value) => value !== 0) ?? 0) > 0;
+}
 
 export const updateAppConfig = secureCallable(updateAppConfigOptions);

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/plan_settings.dart';
+import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 
 /// Must equal the version in pubspec.yaml; a test checks this.
 const String appVersion = '0.1.0';
@@ -9,6 +10,8 @@ const String appVersion = '0.1.0';
 class AppConfig {
   const AppConfig({
     this.minVersion = '0.0.0',
+    this.latestVersion = '0.0.0',
+    this.whatsNew = const LocalizedText(<String, String>{}),
     this.maintenance = false,
     this.privacyVersion = 1,
     this.termsVersion = 1,
@@ -17,7 +20,14 @@ class AppConfig {
     this.plans = const PlanSettings(),
   });
 
+  /// Older versions are blocked until they are updated.
   final String minVersion;
+
+  /// The newest version in Google Play. Older ones are offered an update.
+  final String latestVersion;
+
+  /// What changed in [latestVersion], one point on each line.
+  final LocalizedText whatsNew;
   final bool maintenance;
   final int privacyVersion;
   final int termsVersion;
@@ -33,6 +43,17 @@ class AppConfig {
 
   bool requiresUpdate(String installed) =>
       compareVersions(installed, minVersion) < 0;
+
+  bool offersUpdate(String installed) =>
+      compareVersions(installed, latestVersion) < 0;
+
+  /// The points of [whatsNew], without signs that staff put before them.
+  List<String> whatsNewPoints(String languageCode) => <String>[
+    for (final String line in whatsNew.resolve(languageCode).split('\n'))
+      if (line.replaceFirst(RegExp(r'^[\s•*–-]+'), '').trim()
+          case final String point when point.isNotEmpty)
+        point,
+  ];
 }
 
 /// Negative when [a] is older than [b]. Unreadable parts count as zero, so a

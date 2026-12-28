@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
+import 'package:kaammitra_mobile/core/design/widgets/load_error_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/message_view.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
@@ -62,8 +63,7 @@ class JobListScreen extends ConsumerWidget {
                     padding: EdgeInsets.all(AppSpacing.screen),
                     child: SkeletonGroup(child: Skeleton(height: 170)),
                   ),
-                  error: (Object error, StackTrace stack) => MessageView(
-                    icon: Icons.cloud_off_outlined,
+                  error: (Object error, StackTrace stack) => LoadErrorView(
                     message: failureMessage(l10n, error),
                     actionLabel: l10n.actionRetry,
                     onAction: () => ref.invalidate(provider),

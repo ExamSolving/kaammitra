@@ -874,13 +874,14 @@ The locality, coordinates and geohash above are placeholders. Field staff must s
 
 - **Purpose:** settings that change without a release.
 - **Document ID:** `public` (apps) and `private` (backend).
-- **Fields in `public`:** `minVersion`, `latestVersion`, `maintenance`, `supportPhone`, `catalogueVersion`, `legalVersions`, `features` (map of switches).
+- **Fields in `public`:** `minVersion`, `latestVersion`, `whatsNew` (what changed, `en` and `hi`), `maintenance`, `supportPhone`, `catalogueVersion`, `legalVersions`, `features` (map of switches).
 - **Fields in `private`:** `limits`, `rankWeights`, `graceDays`, `refundLimitsPaise`, `pilotTier`.
 
 ```json
 {
   "minVersion": "1.0.0",
   "latestVersion": "1.0.2",
+  "whatsNew": {"en": "Dark theme\nFaster search", "hi": "डार्क थीम\nतेज़ खोज"},
   "maintenance": false,
   "supportPhone": "+910000000000",
   "catalogueVersion": 7,

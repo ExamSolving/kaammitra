@@ -54,7 +54,7 @@ async function seed(): Promise<void> {
   const batch = db.batch();
 
   batch.set(db.doc("app_config/public"), {
-    minVersion: "0.1.0",
+    minVersion: "0.0.0",
     latestVersion: "0.1.0",
     maintenance: false,
     supportPhone: "+910000000000",

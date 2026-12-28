@@ -5,7 +5,7 @@ import defaultLimits from "@shared/contracts/default_limits.json";
 import { Button } from "@/components/button";
 import { ChangeForm } from "@/components/change_form";
 import { Dialog } from "@/components/dialog";
-import { CheckField, SelectField, TextField } from "@/components/field";
+import { CheckField, SelectField, TextArea, TextField } from "@/components/field";
 import { Message } from "@/components/message";
 import { Page } from "@/components/page";
 import { useStaff } from "@/features/staff_auth/session";
@@ -13,7 +13,7 @@ import { errorMessage } from "@/lib/error_message";
 import { can } from "@/lib/permissions";
 import { en } from "@/text/en";
 import { useSaveSettings, useSettings } from "./api";
-import { isPhone, isVersion, settingsChange, type Settings } from "./settings";
+import { forceUpdate, isHigher, isPhone, isVersion, settingsChange, type Settings } from "./settings";
 
 const text = en.settings;
 
@@ -51,8 +51,14 @@ function SettingsForm({ saved }: { saved: Settings }) {
 
   const change = settingsChange(saved, draft);
   const hasChanges = Object.keys(change).length > 0;
+  const isMinTooHigh = isHigher(draft.minVersion, draft.latestVersion);
+  const isNewsHalf = (draft.whatsNew.en.trim() === "") !== (draft.whatsNew.hi.trim() === "");
+  const isNewVersion = draft.latestVersion !== saved.latestVersion;
   const isValid =
     isVersion(draft.minVersion) &&
+    isVersion(draft.latestVersion) &&
+    !isMinTooHigh &&
+    !isNewsHalf &&
     isPhone(draft.supportPhone) &&
     Object.values(draft.limits).every((max) => max >= 0 && max <= 1000);
 
@@ -65,23 +71,59 @@ function SettingsForm({ saved }: { saved: Settings }) {
           checked={draft.maintenance}
           onChange={(event) => set({ maintenance: event.target.checked })}
         />
+        <TextField
+          label={text.supportPhone}
+          hint={text.supportPhoneHint}
+          error={isPhone(draft.supportPhone) ? null : text.phoneError}
+          inputMode="tel"
+          value={draft.supportPhone}
+          onChange={(event) => set({ supportPhone: event.target.value.replace(/\D/g, "") })}
+        />
+      </Section>
+
+      <Section title={text.updateTitle}>
+        <p className="text-ink-muted">{text.updateIntro}</p>
         <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            label={text.latestVersion}
+            hint={text.latestVersionHint}
+            error={isVersion(draft.latestVersion) ? null : text.versionError}
+            value={draft.latestVersion}
+            onChange={(event) => set({ latestVersion: event.target.value.trim() })}
+          />
           <TextField
             label={text.minVersion}
             hint={text.minVersionHint}
-            error={isVersion(draft.minVersion) ? null : text.versionError}
+            error={!isVersion(draft.minVersion) ? text.versionError : isMinTooHigh ? text.minTooHigh : null}
             value={draft.minVersion}
             onChange={(event) => set({ minVersion: event.target.value.trim() })}
           />
-          <TextField
-            label={text.supportPhone}
-            hint={text.supportPhoneHint}
-            error={isPhone(draft.supportPhone) ? null : text.phoneError}
-            inputMode="tel"
-            value={draft.supportPhone}
-            onChange={(event) => set({ supportPhone: event.target.value.replace(/\D/g, "") })}
-          />
         </div>
+        <CheckField
+          label={text.force}
+          hint={text.forceHint}
+          disabled={!isVersion(draft.latestVersion)}
+          checked={draft.minVersion === draft.latestVersion}
+          onChange={(event) => set({ minVersion: forceUpdate(saved, draft, event.target.checked) })}
+        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          {(["en", "hi"] as const).map((language) => (
+            <TextArea
+              key={language}
+              label={text.whatsNew[language]}
+              hint={text.whatsNewHint}
+              error={isNewsHalf && draft.whatsNew[language].trim() === "" ? text.whatsNewError : null}
+              lang={language}
+              rows={6}
+              maxLength={1000}
+              value={draft.whatsNew[language]}
+              onChange={(event) => set({ whatsNew: { ...draft.whatsNew, [language]: event.target.value } })}
+            />
+          ))}
+        </div>
+        {isNewVersion && draft.whatsNew.en !== "" && draft.whatsNew.en === saved.whatsNew.en && (
+          <Message kind="warning">{text.oldNews}</Message>
+        )}
       </Section>
 
       <Section title={text.protectionTitle}>
@@ -146,7 +188,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
           <ChangeForm
             onClose={() => setIsReviewing(false)}
             savedNotice={text.saved}
-            isDanger={!saved.maintenance && draft.maintenance}
+            isDanger={(!saved.maintenance && draft.maintenance) || isHigher(draft.minVersion, saved.minVersion)}
             onSave={(reason) => save(change, reason)}
           >
             <Review before={saved} after={draft} />
@@ -160,7 +202,10 @@ function SettingsForm({ saved }: { saved: Settings }) {
 function Review({ before, after }: { before: Settings; after: Settings }) {
   const rows: [string, string, string][] = [
     [text.maintenance, before.maintenance ? text.on : text.off, after.maintenance ? text.on : text.off],
+    [text.latestVersion, before.latestVersion, after.latestVersion],
     [text.minVersion, before.minVersion, after.minVersion],
+    [text.whatsNew.en, before.whatsNew.en || text.none, after.whatsNew.en || text.none],
+    [text.whatsNew.hi, before.whatsNew.hi || text.none, after.whatsNew.hi || text.none],
     [text.supportPhone, before.supportPhone || text.none, after.supportPhone || text.none],
     [text.appCheck, text.appCheckModes[before.appCheckMode], text.appCheckModes[after.appCheckMode]],
     ...Object.keys(before.limits).map((name): [string, string, string] => [
@@ -176,7 +221,7 @@ function Review({ before, after }: { before: Settings; after: Settings }) {
         .map(([label, old, now]) => (
           <li key={label} className="flex flex-wrap justify-between gap-x-4 px-4 py-2">
             <span className="font-medium">{label}</span>
-            <span>
+            <span className="whitespace-pre-line">
               <del className="text-ink-muted">{old}</del> → {now}
             </span>
           </li>

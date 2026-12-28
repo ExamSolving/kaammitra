@@ -3,8 +3,10 @@ import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/providers/area_sync.dart';
 import 'package:kaammitra_mobile/app/providers/notification_sync.dart';
 import 'package:kaammitra_mobile/app/providers/preference_sync.dart';
+import 'package:kaammitra_mobile/app/providers/update_prompt.dart';
 import 'package:kaammitra_mobile/app/router/app_router.dart';
 import 'package:kaammitra_mobile/core/design/theme/app_theme.dart';
+import 'package:kaammitra_mobile/core/design/widgets/connection_frame.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,7 @@ class KaamMitraApp extends ConsumerWidget {
     ref.watch(preferenceSyncProvider);
     ref.watch(areaSyncProvider);
     ref.watch(notificationSyncProvider);
+    ref.watch(updatePromptProvider);
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -35,6 +38,8 @@ class KaamMitraApp extends ConsumerWidget {
         AppLocalizations.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
+      builder: (BuildContext context, Widget? page) =>
+          ConnectionFrame(child: page!),
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       routerConfig: ref.watch(appRouterProvider),
     );
