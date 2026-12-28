@@ -103,9 +103,10 @@ Do not write "best", "number one", "guaranteed" or "100% safe".
 |---|---|
 | Icon, 512 × 512 | `design/brand/play_store_icon_512.png` |
 | Feature graphic, 1024 × 500 | `design/store/feature_graphic_1024x500.png` |
-| Phone screenshots, at least 4 in each language | Take them from the real app, see below |
+| 5 phone screenshots, 1080 × 1920, English | `design/store/en/` |
+| 5 phone screenshots, 1080 × 1920, Hindi | `design/store/hi/` |
 
-Fill the local app with invented workers, open the page you want, and save the picture:
+They show the app with invented workers. Take new ones when a page changes a lot:
 
 ```bash
 bash scripts/fill_sample.sh 60
