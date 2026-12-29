@@ -1,7 +1,7 @@
 name: kaammitra_mobile
 description: KaamMitra Android app for customers and workers.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.12.0
