@@ -57,9 +57,7 @@ if [[ -n "$NEW" ]]; then
   [[ "$HIGHER" == "$NEW" ]] || fail "$NEW is lower than $NAME."
   NAME="$NEW"
   CODE=$((CODE + 1))
-  # The app shows its version itself; a test checks that both are equal.
   perl -pi -e "s/^version: .*/version: $NAME+$CODE/" "$APP/pubspec.yaml"
-  perl -pi -e "s/^const String appVersion = .*/const String appVersion = '$NAME';/" "$APP/lib/core/config/app_config.dart"
   echo "The version is now $NAME, number $CODE."
 fi
 if git rev-parse -q --verify "refs/tags/app-$CODE" >/dev/null; then

@@ -2,9 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
 
-/// Must equal the version in pubspec.yaml; a test checks this.
-const String appVersion = '0.1.0';
-
 /// Public settings that change without a new app version. The defaults apply
 /// until the backend answers, so the app also opens offline.
 class AppConfig {
@@ -42,10 +39,10 @@ class AppConfig {
   final PlanSettings plans;
 
   bool requiresUpdate(String installed) =>
-      compareVersions(installed, minVersion) < 0;
+      installed.isNotEmpty && compareVersions(installed, minVersion) < 0;
 
   bool offersUpdate(String installed) =>
-      compareVersions(installed, latestVersion) < 0;
+      installed.isNotEmpty && compareVersions(installed, latestVersion) < 0;
 
   /// The points of [whatsNew], without signs that staff put before them.
   List<String> whatsNewPoints(String languageCode) => <String>[

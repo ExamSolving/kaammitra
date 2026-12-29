@@ -5,6 +5,7 @@ import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/config/test_login.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/services/connection_service.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
@@ -43,6 +44,7 @@ Future<void> pumpApp(
   FakeSavedWorkerRepository? saved,
   FakeLinkOpener? links,
   FakeConnectionService? connection,
+  String installedVersion = '0.1.0',
   FakeJobRepository? jobs,
   FakeReviewRepository? reviews,
   FakeSupportRepository? support,
@@ -82,6 +84,7 @@ Future<void> pumpApp(
         savedWorkerRepositoryProvider.overrideWithValue(
           saved ?? FakeSavedWorkerRepository(),
         ),
+        installedVersionProvider.overrideWithValue(installedVersion),
         connectionServiceProvider.overrideWithValue(
           connection ?? FakeConnectionService(),
         ),

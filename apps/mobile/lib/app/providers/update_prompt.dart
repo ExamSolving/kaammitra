@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/app/presentation/update_screen.dart';
 import 'package:kaammitra_mobile/app/router/app_router.dart';
 import 'package:kaammitra_mobile/app/router/app_routes.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ const Duration updatePause = Duration(days: 1);
 final updatePromptProvider = Provider<void>((ref) {
   final GoRouter router = ref.read(appRouterProvider);
   final PreferencesStore store = ref.read(preferencesStoreProvider);
+  final String installed = ref.read(installedVersionProvider);
   String? shownVersion;
 
   Future<void> offer() async {
@@ -29,8 +31,8 @@ final updatePromptProvider = Provider<void>((ref) {
         router.routerDelegate.navigatorKey.currentContext;
     if (context == null ||
         shownVersion == version ||
-        !config.offersUpdate(appVersion) ||
-        config.requiresUpdate(appVersion) ||
+        !config.offersUpdate(installed) ||
+        config.requiresUpdate(installed) ||
         (path != AppRoutes.customerHome && path != AppRoutes.workerDashboard) ||
         isUpdatePaused(
           store.getString(PreferenceKeys.updateLater),

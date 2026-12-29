@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/router/app_routes.dart';
-import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_colors.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
@@ -18,6 +17,7 @@ import 'package:kaammitra_mobile/core/design/widgets/icon_choice.dart';
 import 'package:kaammitra_mobile/core/design/widgets/list_rows.dart';
 import 'package:kaammitra_mobile/core/design/widgets/page_parts.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/indian_phone.dart';
@@ -95,9 +95,7 @@ class AccountScreen extends ConsumerWidget {
     return Scaffold(
       appBar: BrandAppBar(
         title: title(l10n),
-        actions: <Widget>[
-          if (isWorker) ModePill(label: l10n.workerModeLabel),
-        ],
+        actions: <Widget>[if (isWorker) ModePill(label: l10n.workerModeLabel)],
       ),
       body: PageScroll(
         padding: const EdgeInsets.fromLTRB(
@@ -292,7 +290,7 @@ class AccountScreen extends ConsumerWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
           Text(
-            l10n.accountVersion(appVersion),
+            l10n.accountVersion(ref.watch(installedVersionProvider)),
             textAlign: TextAlign.center,
             style: text.labelMedium?.copyWith(color: context.palette.inkMuted),
           ),

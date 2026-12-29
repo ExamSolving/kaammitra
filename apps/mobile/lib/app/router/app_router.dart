@@ -16,6 +16,7 @@ import 'package:kaammitra_mobile/app/router/notification_target.dart';
 import 'package:kaammitra_mobile/app/router/route_guard.dart';
 import 'package:kaammitra_mobile/app/router/shells.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/consent_screen.dart';
 import 'package:kaammitra_mobile/features/auth/presentation/login_screen.dart';
@@ -67,6 +68,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.start,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) => resolveRedirect(
+      installedVersion: ref.read(installedVersionProvider),
       uri: state.uri,
       preferences: ref.read(appPreferencesProvider),
       config: ref.read(appConfigProvider),

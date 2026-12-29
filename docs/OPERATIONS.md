@@ -81,7 +81,7 @@ The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHou
 3. "Everybody must update" stays off for normal releases. People can choose "Later" and are asked again after a day. Turn it on only when the old version is unsafe or no longer works.
 4. Review changes, write a reason, save. Open apps show it within seconds.
 
-The version is the first part of `version:` in `pubspec.yaml`, for example 0.2.0.
+The version is the first part of `version:` in `pubspec.yaml`, for example 0.2.0. The installed app asks Android for it, so it is written nowhere else. Versions up to 1.0.1 always called themselves 0.1.0.
 
 ## 4. When something goes wrong
 

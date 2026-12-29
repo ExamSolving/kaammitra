@@ -34,6 +34,23 @@ void main() {
     expect(store.values[PreferenceKeys.updateLater], startsWith('99.0.0 '));
   });
 
+  testWidgets('nothing is offered to somebody who has the newest version', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      store: returning(),
+      config: forced,
+      installedVersion: '99.0.0',
+    );
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Update now'), findsNothing);
+
+    // Nobody is locked out when the phone does not tell the version.
+    expect(offered.offersUpdate(''), isFalse);
+    expect(forced.requiresUpdate(''), isFalse);
+  });
+
   testWidgets('it stays away after "Later"', (tester) async {
     final FakePreferencesStore store = returning();
     store.values[PreferenceKeys.updateLater] =

@@ -14,7 +14,7 @@ String? resolveRedirect({
   required AppPreferences preferences,
   required AppConfig config,
   required Session session,
-  String installedVersion = appVersion,
+  required String installedVersion,
 }) {
   final String location = uri.path;
   final bool isWorker = preferences.mode == AppMode.worker;

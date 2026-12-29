@@ -7,6 +7,7 @@ import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,6 +19,14 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "kaammitra/connection")
             .setStreamHandler(ConnectionStream(applicationContext))
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kaammitra/app")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "version") {
+                    result.success(packageManager.getPackageInfo(packageName, 0).versionName)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     /** People can change the sound of this channel in the phone's settings. */

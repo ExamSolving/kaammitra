@@ -9,6 +9,7 @@ import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
 import 'package:kaammitra_mobile/core/design/widgets/brand.dart';
 import 'package:kaammitra_mobile/core/design/widgets/feedback.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,7 +109,9 @@ class UpdateCard extends ConsumerWidget {
                           ? l10n.updateNeededTitle
                           : l10n.updateTitle,
                       version: l10n.updateVersion(version),
-                      installed: l10n.updateInstalled(appVersion),
+                      installed: l10n.updateInstalled(
+                        ref.watch(installedVersionProvider),
+                      ),
                     ),
                   ),
                   Padding(

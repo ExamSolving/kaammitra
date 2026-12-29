@@ -21,6 +21,7 @@ import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
 import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
 import 'package:kaammitra_mobile/core/services/firebase_push_service.dart';
+import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
@@ -84,11 +85,13 @@ Future<void> bootstrap() async {
   }
 
   final PreferencesStore preferences = await SharedPreferencesStore.open();
+  final String installedVersion = await readInstalledVersion();
 
   runApp(
     ProviderScope(
       overrides: [
         errorReporterProvider.overrideWithValue(reporter),
+        installedVersionProvider.overrideWithValue(installedVersion),
         preferencesStoreProvider.overrideWithValue(preferences),
         // Created on first use, so the app opens even if Firebase failed.
         backendClientProvider.overrideWith(
@@ -152,7 +155,10 @@ Future<void> bootstrap() async {
         ),
         pushServiceProvider.overrideWithValue(const FirebasePushService()),
         deviceRepositoryProvider.overrideWith(
-          (ref) => FirestoreDeviceRepository(FirebaseFirestore.instance),
+          (ref) => FirestoreDeviceRepository(
+            FirebaseFirestore.instance,
+            ref.watch(installedVersionProvider),
+          ),
         ),
         notificationRepositoryProvider.overrideWith(
           (ref) => FirestoreNotificationRepository(FirebaseFirestore.instance),

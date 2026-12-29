@@ -109,11 +109,6 @@ void main() {
     expect(const AppConfig(minVersion: 'x').requiresUpdate('0.1.0'), isFalse);
   });
 
-  test('the version in the code equals pubspec.yaml', () {
-    final String pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('\nversion: $appVersion+'));
-  });
-
   test('missing public settings keep the app open', () {
     final AppConfig config = appConfigFromMap(null);
     expect(config.maintenance, isFalse);
