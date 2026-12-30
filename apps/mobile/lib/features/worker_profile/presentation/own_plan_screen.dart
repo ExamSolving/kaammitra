@@ -15,13 +15,13 @@ import 'package:kaammitra_mobile/features/worker_plan/domain/entities/plan_right
 import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/plan_shop.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/plan_texts.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The plan, its end and how much of it is used. Nothing can be bought here,
-/// and there is no price and no link to a shop: Google Play requires it, see
-/// docs/planning/PRODUCT_REQUIREMENTS.md section 9.1.
+/// The plan, its end, how much of it is used, and the other plans. The version
+/// for Google Play shows no price and sells nothing, see `sellsPlansProvider`.
 class OwnPlanScreen extends ConsumerWidget {
   const OwnPlanScreen({
     required this.onOpenHelp,
@@ -148,6 +148,7 @@ class _Content extends StatelessWidget {
             spacing: AppSpacing.screen,
             children: <Widget>[
               _Usage(
+                isOpen: rights.limits.hasAnyServices,
                 icon: Icons.handyman_outlined,
                 label: l10n.planServices,
                 used: profile.serviceIds.length,
@@ -160,6 +161,7 @@ class _Content extends StatelessWidget {
                 limit: rights.limits.photos,
               ),
               _Usage(
+                isOpen: rights.limits.hasAnyDistance,
                 icon: Icons.map_outlined,
                 label: l10n.planDistance,
                 used: radius,
@@ -185,11 +187,8 @@ class _Content extends StatelessWidget {
               ? '${l10n.planAlways}\n${l10n.planRank}'
               : l10n.planAlways,
         ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          l10n.planManaged,
-          style: text.bodyMedium?.copyWith(color: context.palette.inkMuted),
-        ),
+        const SizedBox(height: AppSpacing.md),
+        PlanShop(profile: profile, rights: rights),
         const SizedBox(height: AppSpacing.md),
         AppButton(
           label: l10n.helpTitle,
@@ -209,12 +208,16 @@ class _Usage extends StatelessWidget {
     required this.label,
     required this.used,
     required this.limit,
+    this.isOpen = false,
   });
 
   final IconData icon;
   final String label;
   final int used;
   final int limit;
+
+  /// The plan sets no limit.
+  final bool isOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -240,7 +243,11 @@ class _Usage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    l10n.planUsed(used, limit),
+                    !isOpen
+                        ? l10n.planUsed(used, limit)
+                        : used >= limit
+                        ? l10n.planOpen
+                        : l10n.planUsedOpen(used),
                     style: text.bodyMedium?.copyWith(
                       color: isOver
                           ? context.palette.warningText

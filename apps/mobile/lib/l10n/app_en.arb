@@ -543,6 +543,47 @@
   "notificationsMarkAll": "Mark all as read",
   "notificationsEmpty": "News about your profile and your jobs appears here.",
   "notificationsGuest": "Sign in to see news about your jobs.",
+  "notificationsAll": "All",
+  "notificationsUnreadFilter": "Unread",
+  "notificationsJobs": "Jobs",
+  "notificationsYesterday": "Yesterday",
+  "notificationsEarlier": "Earlier",
+  "notificationsNow": "Just now",
+  "notificationsMinutes": "{count} min ago",
+  "@notificationsMinutes": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notificationsHours": "{count} h ago",
+  "@notificationsHours": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notificationsUnreadEmpty": "You have read everything.",
+  "notificationsJobsEmpty": "No messages about jobs.",
+  "notificationsSelect": "Select messages",
+  "notificationsSelected": "{count} selected",
+  "@notificationsSelected": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notificationsSelectAll": "Select all",
+  "notificationsSelectNone": "Select none",
+  "notificationsMarkRead": "Mark as read",
+  "notificationsDelete": "Delete",
+  "notificationsDeleted": "Message deleted",
+  "actionUndo": "Undo",
+  "notificationsDeleteTitle": "Delete {count} messages?",
+  "@notificationsDeleteTitle": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "notificationsDeleteOneTitle": "Delete this message?",
+  "notificationsDeleteBody": "They disappear for good. Your jobs and your profile do not change.",
   "pushCardTitle": "Do not miss a message",
   "pushCardBody": "Allow notifications, so that your phone tells you when something happens, even when the app is closed.",
   "pushCardAction": "Turn on notifications",
@@ -1115,5 +1156,70 @@
   "planHiddenItem": "Hidden in your plan",
   "planAlways": "With every plan you receive work requests and accept them.",
   "planRank": "Your plan also moves you up a little in the results.",
-  "planManaged": "Plans are not sold in this app. Our team answers your questions."
+  "planChoose": "Choose your plan",
+  "planChooseNote": "Start free. You can change it at any time.",
+  "planOneService": "1 kind of work",
+  "planManyServices": "{count} kinds of work",
+  "@planManyServices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planAllServices": "As many kinds of work as you like",
+  "planOnePhoto": "1 photo of your work",
+  "planManyPhotos": "{count} photos of your work",
+  "@planManyPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planReach": "Customers up to {count} km away",
+  "@planReach": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planAnyDistance": "No limit on distance",
+  "planHigher": "A little higher in search",
+  "planDays": "{count} days",
+  "@planDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planCurrent": "Your plan now",
+  "planPayLater": "You pay only after our team has approved your profile. Until then, customers see what the free plan allows.",
+  "planNotSold": "Larger plans are not sold in this app. Until yours is active, customers see what the free plan allows.",
+  "planPay": "Pay {price}",
+  "@planPay": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planPayNote": "You pay once. Nothing is taken automatically, and the days of a running plan are not lost.",
+  "planPaid": "Payment received. Your plan is saved.",
+  "planPending": "We are checking your payment. This can take an hour. Please do not pay again.",
+  "planNotPaid": "The payment was not completed. If money was taken, your plan starts within an hour.",
+  "planAfterPaying": "Customers see it once your plan is paid",
+  "planUsedOpen": "{count} · no limit",
+  "@planUsedOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planOpen": "No limit",
+  "workerServicesAny": "Choose your kinds of work",
+  "workerRadiusAny": "I go to every place"
 }

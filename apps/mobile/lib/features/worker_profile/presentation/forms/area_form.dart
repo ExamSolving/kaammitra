@@ -58,6 +58,9 @@ class _AreaFormState extends ConsumerState<AreaForm> {
 
   /// What was saved with a larger plan may stay. Customers then find the
   /// worker only as far as the plan goes.
+  /// The slider ends here. One step more means every place.
+  static const int _lastStep = 60;
+
   int _maxRadius(int limit) => math.max(limit, widget.profile.radiusKm ?? 0);
 
   Future<bool?> _save() async {
@@ -72,7 +75,7 @@ class _AreaFormState extends ConsumerState<AreaForm> {
           areaId: areaId,
           radiusKm: math.min(
             _radiusKm,
-            _maxRadius(ref.read(ownLimitsProvider).radiusKm),
+            _maxRadius(ref.read(entryLimitsProvider).radiusKm),
           ),
         );
     return false;
@@ -84,8 +87,13 @@ class _AreaFormState extends ConsumerState<AreaForm> {
     final String language = Localizations.localeOf(context).languageCode;
     final String? areaId = _areaId(ref.watch(selectedAreaProvider));
     final int limit = ref.watch(ownLimitsProvider).radiusKm;
-    final int max = _maxRadius(limit);
+    final int max = _maxRadius(ref.watch(entryLimitsProvider).radiusKm);
     final int radius = math.min(_radiusKm, max);
+    final bool isAnywhere = radius > _lastStep;
+    final int steps = math.min(max, _lastStep + 1);
+    final String distance = isAnywhere
+        ? l10n.planOpen
+        : l10n.areaDistance(radius);
     final List<ServiceArea> covered = areaId == null
         ? const <ServiceArea>[]
         : ref.watch(
@@ -114,18 +122,20 @@ class _AreaFormState extends ConsumerState<AreaForm> {
           ],
         ),
         FormSection(
-          title: l10n.workerRadius(radius),
+          title: isAnywhere ? l10n.workerRadiusAny : l10n.workerRadius(radius),
           children: <Widget>[
             Slider(
               min: 1,
-              max: max.toDouble(),
-              divisions: max > 1 ? max - 1 : null,
-              value: radius.toDouble(),
-              label: l10n.areaDistance(radius),
-              semanticFormatterCallback: (double value) =>
-                  l10n.areaDistance(value.round()),
+              max: steps.toDouble(),
+              divisions: steps > 1 ? steps - 1 : null,
+              value: math.min(radius, steps).toDouble(),
+              label: distance,
+              semanticFormatterCallback: (_) => distance,
               onChanged: isEnabled
-                  ? (double value) => setState(() => _radiusKm = value.round())
+                  ? (double value) => setState(() {
+                      final int step = value.round();
+                      _radiusKm = step > _lastStep ? max : step;
+                    })
                   : null,
             ),
             if (radius > limit) ...<Widget>[

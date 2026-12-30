@@ -15,12 +15,13 @@ export interface Plan {
   name: Name;
   durationDays: number;
   pricePaise: number;
-  sortOrder: number;
   limits: { services: number; portfolio: number; radiusKm: number; rankBoost: number; featuredDays: number };
 }
 
 export interface Offer {
   isOn: boolean;
+  /** What everybody has without paying. */
+  free: Plan | null;
   plans: Plan[];
 }
 
@@ -84,16 +85,15 @@ export async function loadReceipt(uid: string, id: string): Promise<{ receipt: R
 /** Everybody may see the prices, also without a login. */
 export async function loadOffer(): Promise<Offer> {
   const { db } = firebase();
-  const [config, { docs }] = await Promise.all([
-    getDoc(doc(db, "app_config/public")),
-    getDocs(query(collection(db, "plans"), where("status", "==", "active"))),
-  ]);
+  // One read. The backend keeps the plans on sale here, smallest first.
+  const plans = (await getDoc(doc(db, "app_config/public"))).data()?.["plans"] as
+    | { isOn?: boolean; offer?: Plan[] }
+    | undefined;
+  const offer = plans?.offer ?? [];
   return {
-    isOn: config.data()?.["plans"]?.["isOn"] === true,
-    plans: docs
-      .map((item) => ({ ...(item.data() as Omit<Plan, "id">), id: item.id }))
-      .filter(({ tier }) => tier !== "free")
-      .sort((a, b) => a.sortOrder - b.sortOrder),
+    isOn: plans?.isOn === true,
+    free: offer.find(({ tier }) => tier === "free") ?? null,
+    plans: offer.filter(({ tier }) => tier !== "free"),
   };
 }
 

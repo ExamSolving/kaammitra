@@ -347,7 +347,7 @@ describe("notifications and devices", () => {
     }),
   );
 
-  it("lets the owner read a message and only mark it as read", async () => {
+  it("lets the owner read a message and only mark it as read or delete it", async () => {
     const path = "users/anita/notifications/n1";
     await assertSucceeds(getDocs(collection(as("anita"), "users/anita/notifications")));
     await assertFails(getDoc(doc(as("other"), path)));
@@ -356,7 +356,9 @@ describe("notifications and devices", () => {
     await assertFails(updateDoc(doc(as("anita"), path), { readAt: new Date(0) }));
     await assertSucceeds(updateDoc(doc(as("anita"), path), { readAt: serverTimestamp() }));
     await assertFails(setDoc(doc(as("anita"), "users/anita/notifications/n2"), { type: "x" }));
-    await assertFails(deleteDoc(doc(as("anita"), path)));
+    await assertFails(deleteDoc(doc(as("other"), path)));
+    await assertFails(deleteDoc(doc(asStaff("super_admin"), path)));
+    await assertSucceeds(deleteDoc(doc(as("anita"), path)));
   });
 
   it("lets a phone register itself for its owner, and nobody read the address", async () => {

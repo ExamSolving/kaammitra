@@ -52,6 +52,9 @@ export interface PlanPeriod {
 
 export const versionOf = (planId: string): number => Number(planId.slice(planId.lastIndexOf("_v") + 2));
 
+/** The largest value means that there is no limit. */
+export const isUnlimited = (field: "services" | "radiusKm", value: number): boolean => value >= RULES.maxLimits[field];
+
 /** On sale first inside each plan, then the newest version. */
 export function sortPlans(plans: Plan[]): Plan[] {
   const order = { active: 0, draft: 1, retired: 2 };

@@ -1,5 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
+import type { defineSecret } from "firebase-functions/params";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { eraseDueAccounts } from "./accounts/account_deletion.js";
 import { firebaseAccountServices } from "./accounts/account_services.js";
@@ -11,6 +12,8 @@ import { countRecentDays } from "./operations/daily_stats.js";
 import { runPlanLifecycle } from "./plans/plan_jobs.js";
 import { checkAllRatings } from "./reviews/check_ratings.js";
 import { syncAllWorkers } from "./workers/worker_listing.js";
+
+type SecretParam = ReturnType<typeof defineSecret>;
 
 /** One piece of work. All are safe to repeat. */
 export interface Step {
@@ -59,12 +62,23 @@ export async function runSteps(steps: Step[], db: Firestore, now: Date): Promise
   return failed;
 }
 
-const timer = (schedule: string, steps: Step[], timeoutSeconds: number) =>
-  onSchedule({ schedule, timeZone: "Asia/Kolkata", timeoutSeconds, maxInstances: 1 }, async () => {
-    await runSteps(steps, firestore(), new Date());
-  });
+/** Work that exists only while payments are switched on. */
+export interface ExtraSteps {
+  secrets: (string | SecretParam)[];
+  hour: Step[];
+  night: Step[];
+}
 
-export const everyQuarterHour = timer("*/15 * * * *", QUARTER_HOUR, 300);
-/** At half past, so workers get their reminder at 9:30. */
-export const everyHour = timer("30 * * * *", HOUR, 1800);
-export const everyNight = timer("20 0 * * *", NIGHT, 1800);
+/** The three timers. Google gives three for free, so everything shares them. */
+export function createTimers(extra: ExtraSteps = { secrets: [], hour: [], night: [] }) {
+  const timer = (schedule: string, steps: Step[], timeoutSeconds: number, secrets = extra.secrets) =>
+    onSchedule({ schedule, timeZone: "Asia/Kolkata", timeoutSeconds, maxInstances: 1, secrets }, async () => {
+      await runSteps(steps, firestore(), new Date());
+    });
+  return {
+    everyQuarterHour: timer("*/15 * * * *", QUARTER_HOUR, 300, []),
+    /** At half past, so workers get their reminder at 9:30. */
+    everyHour: timer("30 * * * *", [...HOUR, ...extra.hour], 1800),
+    everyNight: timer("20 0 * * *", [...NIGHT, ...extra.night], 1800),
+  };
+}

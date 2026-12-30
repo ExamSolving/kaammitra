@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_dimensions.dart';
 import 'package:kaammitra_mobile/core/design/tokens/app_palette.dart';
 import 'package:kaammitra_mobile/core/design/widgets/choice_card.dart';
@@ -41,7 +42,7 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
 
   void _toggle(String id) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final int limit = ref.read(ownLimitsProvider).services;
+    final int limit = ref.read(entryLimitsProvider).services;
     setState(() {
       _error = null;
       if (_chosen.contains(id)) {
@@ -68,7 +69,9 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String language = Localizations.localeOf(context).languageCode;
-    final int limit = ref.watch(ownLimitsProvider).services;
+    final PlanLimits limits = ref.watch(entryLimitsProvider);
+    // What customers see now. The rest waits for the payment.
+    final int shown = ref.watch(ownLimitsProvider).services;
     return ref
         .watch(activeServicesProvider)
         .when(
@@ -89,7 +92,9 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
             builder: (BuildContext context, {required bool isEnabled}) =>
                 <Widget>[
                   SectionLabel(
-                    l10n.workerServicesTitle(limit),
+                    limits.hasAnyServices
+                        ? l10n.workerServicesAny
+                        : l10n.workerServicesTitle(limits.services),
                     note: widget.isLocked
                         ? l10n.workerLocked
                         : l10n.workerServicesNote,
@@ -105,8 +110,10 @@ class _ServicesFormState extends ConsumerState<ServicesForm> {
                         title: service.name.resolve(language),
                         body: _chosen.firstOrNull == service.id
                             ? l10n.workerMainService
-                            : _chosen.indexOf(service.id) >= limit
+                            : _chosen.indexOf(service.id) >= limits.services
                             ? l10n.planHiddenItem
+                            : _chosen.indexOf(service.id) >= shown
+                            ? l10n.planAfterPaying
                             : null,
                         isSelected: _chosen.contains(service.id),
                         onTap: () {

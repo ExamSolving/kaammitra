@@ -194,6 +194,8 @@ Option A relies on Google's [consumption-only rule](https://support.google.com/g
 
 ### 9.3 Plans
 
+**Changed on 30 December 2026:** the limits below are replaced by `docs/decisions/0026-plans-in-the-app.md`.
+
 | Entitlement | Free ₹0 | Starter ₹99 | Professional ₹199 | Business ₹399 (held) |
 |---|---|---|---|---|
 | Listing and enquiries | Yes | Yes | Yes | Yes |

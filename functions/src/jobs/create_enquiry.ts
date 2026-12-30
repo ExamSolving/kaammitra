@@ -88,6 +88,7 @@ export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
       throw new AppError("not-allowed-now", { fields: ["areaId"] });
     }
     const zoneId = await zoneOf(context, areaId);
+    const serviceName = (await tx.get(db.doc(`services/${serviceId}`))).data()?.["name"] ?? null;
     await context.takeLimit("createEnquiry", {
       isHalf: now.getTime() - toMillis(user?.["createdAt"]) < DAY,
     });
@@ -103,6 +104,8 @@ export const createEnquiryOptions: UserCallOptions<typeof enquiryInput> = {
       customerFirstName: String(user?.["displayName"]).split(" ")[0],
       workerName: worker["displayName"],
       serviceId,
+      /** For the messages to both people. */
+      serviceName,
       areaId,
       zoneId,
       description: input.description,

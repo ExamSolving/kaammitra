@@ -4,8 +4,8 @@ interface Text {
 }
 
 /**
- * Every message to a person, in both languages. They can appear on a locked
- * phone, so they never hold names, numbers or reasons; the app shows those.
+ * Every message to a person, in both languages, without names or numbers. Most
+ * messages about jobs have a personal form in job_texts.ts.
  */
 export const NOTIFICATION_TEXTS = {
   worker_approved: {

@@ -3,7 +3,8 @@ import { isRestricted } from "../accounts/restricted_phones.js";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { CallContext, UserCallOptions } from "../core/secure_call.js";
-import { readRights, requireRadius, requireServices } from "../plans/rights.js";
+import { configRef, isOnSale, readEntryLimits, requireRadius, requireServices } from "../plans/rights.js";
+import { PLAN_RULES } from "../plans/plan_rules.js";
 import { personName } from "../users/profile.js";
 import { prepareQueue } from "./review_queue.js";
 import {
@@ -36,6 +37,8 @@ const profileInput = z.discriminatedUnion("section", [
     /** Null when the worker does not use WhatsApp. */
     whatsappPhone: indianMobile.nullable(),
   }),
+  /** Only a wish until it is paid. It decides how much may be entered. */
+  z.strictObject({ section: z.literal("plan"), tier: z.enum(PLAN_RULES.tiers) }),
   z.strictObject({ section: z.literal("services"), ...servicesFields }),
   z.strictObject({ section: z.literal("work"), ...workFields }),
   z.strictObject({ section: z.literal("area"), ...areaFields }),
@@ -75,7 +78,7 @@ export const saveWorkerProfileOptions: UserCallOptions<typeof profileInput> = {
     const statusRef = db.doc(`workers/${uid}/private/status`);
     const status = saved ? ((await tx.get(statusRef)).data() ?? {}) : {};
     if (input.section === "services" || input.section === "area") {
-      const { limits } = await readRights(context, uid, saved, now);
+      const limits = await readEntryLimits(context, uid, saved, now);
       if (input.section === "services") {
         requireServices(input.serviceIds, saved?.["serviceIds"], limits);
       } else {
@@ -137,6 +140,13 @@ async function publicChanges(
   switch (input.section) {
     case "basics":
       return { displayName: input.displayName, languages: input.languages };
+    case "plan": {
+      const config = input.tier === "free" ? undefined : (await context.tx.get(configRef(context.db))).data();
+      if (input.tier !== "free" && !isOnSale(config, input.tier)) {
+        throw new AppError("not-allowed-now", { fields: ["planId"] });
+      }
+      return { chosenTier: input.tier };
+    }
     case "services":
       return servicesChanges(context, input.serviceIds);
     case "work": {

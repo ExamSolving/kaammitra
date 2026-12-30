@@ -18,7 +18,7 @@ import { newLinkToken, type Payment, type PaymentTab, type Refund, type Run } fr
 
 /**
  * The website where workers pay. The live portal gets an address together with
- * PAYMENTS_ARE_LIVE in functions/src/payments/mode.ts.
+ * the mode "live" in functions/src/payments/mode.ts.
  */
 export const websiteUrl = isEmulator ? "http://localhost:3001" : null;
 

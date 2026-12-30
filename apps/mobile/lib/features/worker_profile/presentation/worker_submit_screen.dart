@@ -52,6 +52,7 @@ class _WorkerSubmitScreenState extends ConsumerState<WorkerSubmitScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final int last = ref.watch(registrationStepsProvider).length + 1;
     return Scaffold(
       appBar: BrandAppBar(
         title: l10n.workerSubmitTitle,
@@ -60,14 +61,7 @@ class _WorkerSubmitScreenState extends ConsumerState<WorkerSubmitScreen> {
       ),
       body: Column(
         children: <Widget>[
-          StepBar(
-            step: registrationSteps.length + 1,
-            steps: registrationSteps.length + 1,
-            label: l10n.workerStep(
-              registrationSteps.length + 1,
-              registrationSteps.length + 1,
-            ),
-          ),
+          StepBar(step: last, steps: last, label: l10n.workerStep(last, last)),
           Expanded(
             child: ref
                 .watch(ownWorkerProvider)
@@ -109,7 +103,7 @@ class _WorkerSubmitScreenState extends ConsumerState<WorkerSubmitScreen> {
         const SizedBox(height: AppSpacing.md),
         SectionList(
           profile: profile,
-          sections: registrationSteps,
+          sections: ref.watch(registrationStepsProvider),
           onOpen: widget.onOpenSection,
         ),
         if (_showErrors && !isComplete) ...<Widget>[

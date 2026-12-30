@@ -1,3 +1,4 @@
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/working_hours.dart';
 
@@ -32,6 +33,7 @@ class WorkerProfile {
     this.isPaused = false,
     this.isBlocked = false,
     this.createdAt,
+    this.chosenTier = PlanOffer.freeTier,
   });
 
   final String uid;
@@ -67,6 +69,9 @@ class WorkerProfile {
   /// Workers from the pilot keep its limits for some time.
   final DateTime? createdAt;
 
+  /// The plan that the worker wants. It counts for customers once it is paid.
+  final String chosenTier;
+
   /// Before the first approval, or after staff asked for changes.
   bool get canSubmit =>
       verification == Verification.draft ||
@@ -76,9 +81,10 @@ class WorkerProfile {
 
 /// The parts of a profile. Each has one form, used for registration and for
 /// later changes.
-enum WorkerSection { basics, services, work, area, photos, hours }
+enum WorkerSection { basics, plan, services, work, area, photos, hours }
 
-/// The steps of the registration, before the last look.
+/// The steps of the registration, before the last look. The plan comes after
+/// the first one when there are plans, see `registrationStepsProvider`.
 const List<WorkerSection> registrationSteps = <WorkerSection>[
   WorkerSection.basics,
   WorkerSection.services,
@@ -99,7 +105,8 @@ bool isSectionComplete(WorkerProfile? profile, WorkerSection section) {
     WorkerSection.work => profile.experienceYears != null,
     WorkerSection.area => profile.homeAreaId != null,
     WorkerSection.photos => profile.photoPath != null,
-    WorkerSection.hours => true,
+    // Free is the default.
+    WorkerSection.plan || WorkerSection.hours => true,
   };
 }
 

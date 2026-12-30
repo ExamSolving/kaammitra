@@ -7,6 +7,7 @@ class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
     this.onTap,
+    this.onLongPress,
     this.padding = const EdgeInsets.all(AppSpacing.screen),
     this.color,
     this.borderColor,
@@ -15,6 +16,7 @@ class AppCard extends StatelessWidget {
 
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final EdgeInsetsGeometry padding;
 
   /// White, or its dark counterpart, when nothing else is given.
@@ -38,6 +40,7 @@ class AppCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: SizedBox(
             width: double.infinity,
             child: Padding(padding: padding, child: child),

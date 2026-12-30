@@ -12,6 +12,7 @@ class PlanRights {
     required this.limits,
     this.until,
     this.name,
+    this.tier,
   });
 
   factory PlanRights.at(
@@ -42,6 +43,7 @@ class PlanRights {
         limits: base.orBetter(entitlement.limits),
         until: isActive ? entitlement.validUntil : entitlement.graceUntil,
         name: entitlement.name,
+        tier: entitlement.tier,
       );
     }
     return isInTrial
@@ -63,4 +65,5 @@ class PlanRights {
 
   /// Only while the worker has a plan.
   final LocalizedText? name;
+  final String? tier;
 }

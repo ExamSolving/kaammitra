@@ -35,6 +35,30 @@ final unreadCountProvider = Provider.autoDispose<int>(
       0,
 );
 
+/// Takes messages from the phone's notification bar. Only for tidiness, so a
+/// failure is not important.
+final clearPushProvider = Provider<Future<void> Function(Iterable<String>)>(
+  (ref) => (Iterable<String> ids) async {
+    try {
+      await ref.read(pushServiceProvider).clear(ids);
+    } on Object catch (error, stack) {
+      ref.read(errorReporterProvider).record(error, stack, fatal: false);
+    }
+  },
+);
+
+/// Deletes messages for good. Throws when the server refuses.
+final deleteNotificationsProvider =
+    Provider<Future<void> Function(Iterable<String>)>((ref) {
+      return (Iterable<String> ids) async {
+        final String? uid = ref.read(currentProfileProvider)?.uid;
+        if (uid != null && ids.isNotEmpty) {
+          await ref.read(clearPushProvider)(ids);
+          await ref.read(notificationRepositoryProvider).delete(uid, ids);
+        }
+      };
+    });
+
 /// Marks messages as read. A failure never disturbs the person.
 final markReadProvider = Provider<Future<void> Function(Iterable<String>)>((
   ref,
@@ -48,6 +72,7 @@ final markReadProvider = Provider<Future<void> Function(Iterable<String>)>((
       // After a tap on a push message the login may still be loading.
       final AuthUser? user = await ref.read(authUserProvider.future);
       if (user != null && ids.isNotEmpty) {
+        await ref.read(clearPushProvider)(ids);
         await repository.markRead(user.uid, ids);
       }
     } on Object catch (error, stack) {

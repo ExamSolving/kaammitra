@@ -17,6 +17,30 @@ export function saving(plan: Plan, plans: Plan[]): number {
   return month ? Math.max(0, Math.round((month.pricePaise * plan.durationDays) / 30) - plan.pricePaise) : 0;
 }
 
+function Benefits({ limits }: { limits: Plan["limits"] }) {
+  const { text } = useText();
+  const { services, radiusKm } = rules.maxLimits;
+  const lines = [
+    limits.services >= services ? text.allServices : text.services(limits.services),
+    text.photos(limits.portfolio),
+    limits.radiusKm >= radiusKm ? text.anyDistance : text.distance(limits.radiusKm),
+    limits.rankBoost > 0 && text.rank,
+    limits.featuredDays > 0 && text.featured(limits.featuredDays),
+  ];
+  return (
+    <ul className="flex flex-1 flex-col gap-2.5">
+      {lines
+        .filter((line) => line !== false)
+        .map((line) => (
+          <li key={line} className="flex gap-2">
+            <Icon name="check" className="mt-0.5 size-5 text-success" />
+            {line}
+          </li>
+        ))}
+    </ul>
+  );
+}
+
 interface PlanListProps {
   offer: Offer;
   /** Null for visitors: they see prices and are asked to sign in. */
@@ -57,8 +81,17 @@ export function PlanList({ offer, account, onChoose }: PlanListProps) {
         )}
       </div>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+        {offer.free && (
+          <article className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-card">
+            <header>
+              <h3 className="text-xl text-orange-deep">{offer.free.name[language]}</h3>
+              <p className="mt-2 font-display text-4xl font-semibold text-navy">{formatRupees(0)}</p>
+            </header>
+            <Benefits limits={offer.free.limits} />
+            <p className="text-sm font-semibold text-success">{text.freeForAll}</p>
+          </article>
+        )}
         {shown.map((plan) => {
-          const { limits } = plan;
           const saved = saving(plan, offer.plans);
           const isSmaller = runs !== null && rank(plan.tier) < rank(runs);
           const isLarger = runs !== null && rank(plan.tier) > rank(runs);
@@ -78,22 +111,7 @@ export function PlanList({ offer, account, onChoose }: PlanListProps) {
                   </p>
                 )}
               </header>
-              <ul className="flex flex-1 flex-col gap-2.5">
-                {[
-                  text.services(limits.services),
-                  text.photos(limits.portfolio),
-                  text.distance(limits.radiusKm),
-                  limits.rankBoost > 0 && text.rank,
-                  limits.featuredDays > 0 && text.featured(limits.featuredDays),
-                ]
-                  .filter((line) => line !== false)
-                  .map((line) => (
-                    <li key={line} className="flex gap-2">
-                      <Icon name="check" className="mt-0.5 size-5 text-success" />
-                      {line}
-                    </li>
-                  ))}
-              </ul>
+              <Benefits limits={plan.limits} />
               {isBlocked ? (
                 <p className="text-sm text-ink-muted">{text.laterPlan}</p>
               ) : (

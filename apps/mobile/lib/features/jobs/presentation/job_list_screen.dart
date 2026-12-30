@@ -12,6 +12,7 @@ import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/enquiry_slip.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/widgets/notification_bell.dart';
+import 'package:kaammitra_mobile/features/notifications/presentation/widgets/push_permission_card.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,6 +97,8 @@ class JobListScreen extends ConsumerWidget {
         AppSpacing.xl,
       ),
       children: <Widget>[
+        // Answers of workers and new requests are worth a message.
+        const PushPermissionCard(),
         for (final (String title, List<Enquiry> part)
             in <(String, List<Enquiry>)>[
               (l10n.jobsOpen, items.where(isOpen).toList()),

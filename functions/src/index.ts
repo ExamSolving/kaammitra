@@ -1,6 +1,7 @@
 import { setGlobalOptions } from "firebase-functions/v2";
 import { isEmulator } from "./core/callable.js";
-import { PAYMENTS_ARE_LIVE } from "./payments/mode.js";
+import { PAYMENT_MODE } from "./payments/mode.js";
+import { createTimers } from "./timers.js";
 
 // maxInstances also limits the bill if something goes wrong.
 setGlobalOptions({
@@ -77,13 +78,15 @@ export { upsertPlan } from "./plans/upsert_plan.js";
 export { switchPlans } from "./plans/switch_plans.js";
 export { grantPlan } from "./plans/grant_plan.js";
 
-// Everything that runs by itself. Google gives three timers for free.
-export { everyHour, everyNight, everyQuarterHour } from "./timers.js";
-
-// M18 and M19: payments. Only on this computer until payments/mode.ts is changed.
-if (isEmulator || PAYMENTS_ARE_LIVE) {
+// M18 and M19: payments, see payments/mode.ts. Loaded only when they are on, so
+// that a project without them needs no Razorpay secrets.
+const hasPayments = isEmulator || PAYMENT_MODE !== "off";
+if (hasPayments) {
   Object.assign(exports, require("./payments/index.js"));
 }
+
+// Everything that runs by itself. Google gives three timers for free.
+Object.assign(exports, createTimers(hasPayments ? require("./payments/payment_steps.js").paymentSteps : undefined));
 
 if (isEmulator) {
   Object.assign(exports, require("./dev/core_check.js"));

@@ -578,7 +578,7 @@ export const en = {
 
   plans: {
     title: "Plans",
-    intro: "What workers may use, and what it costs. Nothing can be bought in the app. Workers pay on the website.",
+    intro: "What workers may use, and what it costs. Workers choose a plan in the app while they register.",
     switchTitle: "Plans for workers",
     offBadge: "Off",
     onBadge: "On",
@@ -599,11 +599,11 @@ export const en = {
     turnOffText: "Every worker gets the pilot limits again, and the app hides everything about plans.",
     switchedOn: "Plans are on.",
     switchedOff: "Plans are off.",
-    recommended: "Add recommended plans",
-    recommendedTitle: "Add the recommended plans?",
+    recommended: "Use recommended plans",
+    recommendedTitle: "Put the recommended plans on sale?",
     recommendedText:
-      "Free, Starter (₹99 / ₹269) and Professional (₹199 / ₹539) for 30 and 90 days. They are drafts until you put them on sale.",
-    recommendedDone: "Drafts added.",
+      "Free: 1 service, 1 photo, 3 km. Starter (₹99 / ₹269): 3 services, 10 photos, 12 km. Professional (₹199 / ₹539): any number of services, 30 photos, any distance. Other versions of these plans go off sale. Workers keep what they have already bought.",
+    recommendedDone: "The recommended plans are on sale.",
     add: "New version",
     addTitle: "New plan version",
     editTitle: "Change draft",
@@ -619,17 +619,18 @@ export const en = {
     tiers: { free: "Free", starter: "Starter", professional: "Professional", business: "Business" } as Record<string, string>,
     states: { draft: "Draft", active: "On sale", retired: "Old" } as Record<string, string>,
     days: (count: number) => (count === 0 ? "No end" : `${count} days`),
-    summary: (services: number, photos: number, km: number) =>
-      `${services} ${services === 1 ? "service" : "services"} · ${photos} photos · ${km} km`,
+    summary: (services: number | null, photos: number, km: number | null) =>
+      `${services === null ? "Unlimited services" : `${services} ${services === 1 ? "service" : "services"}`} · ` +
+      `${photos} ${photos === 1 ? "photo" : "photos"} · ${km === null ? "unlimited distance" : `${km} km`}`,
     extras: (boost: number, featured: number) => `Ranking +${boost} · ${featured} featured days`,
     tier: "Plan",
     nameEn: "Name in English",
     nameHi: "Name in Hindi",
     priceRupees: "Price in rupees",
     priceHint: "For the whole period.",
-    services: "Services",
+    services: "Services (30 means unlimited)",
     portfolio: "Work photos",
-    radius: "Distance (km)",
+    radius: "Distance in km (500 means unlimited)",
     rankBoost: "Ranking points",
     rankHint: "0 to 10 of 100 points.",
     featuredDays: "Featured days",

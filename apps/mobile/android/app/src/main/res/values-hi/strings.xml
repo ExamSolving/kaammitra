@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="updates_channel_name">काम और प्रोफ़ाइल</string>
+    <string name="channel_jobs">काम और अनुरोध</string>
+    <string name="channel_updates">प्रोफ़ाइल और खाता</string>
+    <string name="channel_news">ऑफ़र और ख़बरें</string>
 </resources>

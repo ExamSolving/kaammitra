@@ -1,6 +1,6 @@
 # 0010: Notifications
 
-**Date:** 24 December 2026
+**Date:** 24 December 2026. Extended by 0024 and 0025.
 
 | Choice | Reason |
 |---|---|

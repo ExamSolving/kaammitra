@@ -8,7 +8,20 @@ No real money moves. All of this uses the local database.
 2. `bash scripts/razorpay_test_keys.sh` and enter Key ID and Key Secret.
 3. `bash scripts/dev.sh --stop`, then `bash scripts/dev.sh`.
 4. `bash scripts/fill_flow.sh` for sample workers.
-5. Portal (http://localhost:3000) > Plans: add the recommended plans, put Free, Starter and Professional on sale, switch plans on.
+5. Portal (http://localhost:3000) > Plans: "Use recommended plans", then switch plans on.
+
+## On the live project, still with test money
+
+The live functions take only test keys, and only from the two test phones (`TEST_PAYERS` in `functions/src/payments/mode.ts`).
+
+1. Save both test keys. Each command asks for the value:
+   ```bash
+   npx firebase-tools@15.40.0 functions:secrets:set RAZORPAY_KEY_ID
+   npx firebase-tools@15.40.0 functions:secrets:set RAZORPAY_KEY_SECRET
+   ```
+2. Deploy: `npx firebase-tools@15.40.0 deploy --only functions,firestore,hosting`
+3. Portal > Plans: "Use recommended plans", then switch plans on.
+4. `flutter run` on the phone of the approved test worker: Profile > My plan > Starter > Pay. UPI `success@razorpay`.
 
 ## Every case
 

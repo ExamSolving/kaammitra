@@ -2,7 +2,7 @@ import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { UserCallOptions } from "../core/secure_call.js";
-import { readRights } from "../plans/rights.js";
+import { readEntryLimits } from "../plans/rights.js";
 import { firebasePhotoFiles, makePhotos, type PhotoFiles } from "./photo_files.js";
 import { prepareQueue } from "./review_queue.js";
 import { readOwnWorker, workerRef, type WorkerData } from "./worker_record.js";
@@ -35,7 +35,7 @@ export const saveWorkerPhotoOptions = (files: PhotoFiles): UserCallOptions<typeo
       throw new AppError("not-allowed-now", { fields: ["photoPath"] });
     }
     if (input.purpose === "portfolio") {
-      const { limits } = await readRights(context, uid, worker, now);
+      const limits = await readEntryLimits(context, uid, worker, now);
       if (count >= limits.portfolio) {
         throw new AppError("not-allowed-now", { fields: ["photos"] });
       }

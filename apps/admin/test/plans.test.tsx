@@ -88,7 +88,7 @@ it("creates a plan version", async () => {
   await fill(text.nameEn, wanted.name.en);
   await fill(text.nameHi, wanted.name.hi);
   await fill(text.priceRupees, "99");
-  await fill(text.services, "6");
+  await fill(text.services, "31");
   await fill(text.portfolio, "8");
   await fill(text.radius, "10");
   await fill(text.rankBoost, "4");

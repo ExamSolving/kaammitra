@@ -86,6 +86,36 @@ final ownLimitsProvider = Provider.autoDispose<PlanLimits>(
   (ref) => ref.watch(ownPlanProvider).value?.limits ?? PlanLimits.pilot,
 );
 
+/// What a worker may enter: also what the chosen plan will show once it is
+/// paid. The backend does the same.
+final entryLimitsProvider = Provider.autoDispose<PlanLimits>((ref) {
+  final PlanLimits limits = ref.watch(ownLimitsProvider);
+  final PlanSettings settings = ref.watch(
+    appConfigProvider.select((AppConfig config) => config.plans),
+  );
+  final String? tier = ref.watch(ownWorkerProvider).value?.chosenTier;
+  final PlanOffer? chosen = settings.offers
+      .where((PlanOffer offer) => offer.tier == tier)
+      .firstOrNull;
+  return settings.isOn && chosen != null
+      ? limits.orBetter(chosen.limits)
+      : limits;
+});
+
+/// With the choice of a plan as soon as there are plans.
+final registrationStepsProvider = Provider<List<WorkerSection>>(
+  (ref) =>
+      ref.watch(
+        appConfigProvider.select((AppConfig config) => config.plans.hasChoice),
+      )
+      ? <WorkerSection>[
+          registrationSteps.first,
+          WorkerSection.plan,
+          ...registrationSteps.skip(1),
+        ]
+      : registrationSteps,
+);
+
 /// The places within the radius, nearest first. The backend works with the
 /// same rule: distance between the middles of the places.
 List<ServiceArea> coveredAreas(

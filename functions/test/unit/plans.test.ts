@@ -144,11 +144,20 @@ describe("plan versions", () => {
     ...changes,
   });
 
-  it("adds the recommended plans once, as drafts", async () => {
-    const { planIds } = await plan({ action: "add_recommended" });
-    expect(planIds).toEqual(["free_0_v1", "starter_30_v1", "starter_90_v1", "professional_30_v1", "professional_90_v1"]);
-    expect(get("plans/professional_90_v1")).toMatchObject({ pricePaise: 53900, status: "draft", limits: { rankBoost: 8 } });
-    expect(await refusal(plan({ action: "add_recommended" }))).toBe("not-allowed-now plans");
+  it("puts the recommended plans on sale in one step, and changes only what differs", async () => {
+    await plan(starter({ limits: { ...RECOMMENDED[1].limits, portfolio: 8 } }));
+    await plan({ action: "activate", planId: "starter_30_v1" });
+    const offered = () => (get("app_config/public")["plans"] as { offer: { id: string }[] }).offer.map(({ id }) => id);
+    expect(offered()).toEqual(["starter_30_v1"]);
+    const { planIds } = await plan({ action: "use_recommended" });
+    expect(planIds).toEqual(["free_0_v1", "starter_30_v2", "starter_90_v1", "professional_30_v1", "professional_90_v1"]);
+    expect(offered()).toEqual(planIds);
+    expect(get("plans/starter_30_v1")).toMatchObject({ status: "retired" });
+    expect(get("app_config/public")).toMatchObject({ plans: { freeLimits: { services: 1, portfolio: 1, radiusKm: 3 } } });
+    expect(get("plans/professional_90_v1")).toMatchObject({ pricePaise: 53900, status: "active", limits: { services: 30, portfolio: 30, radiusKm: 500 } });
+    expect(await plan({ action: "use_recommended" })).toEqual({ planIds: [] });
+    await plan({ action: "retire", planId: "professional_90_v1" });
+    expect(offered()).toEqual(["free_0_v1", "starter_30_v2", "starter_90_v1", "professional_30_v1"]);
   });
 
   it("changes drafts only, and a new price becomes a new version", async () => {
@@ -180,16 +189,15 @@ describe("plan versions", () => {
       { pricePaise: 9950 },
       { durationDays: 0 },
       { durationDays: 60 },
-      { limits: { ...limits, services: 6 } },
-      { limits: { ...limits, radiusKm: 36 } },
+      { limits: { ...limits, services: 31 } },
+      { limits: { ...limits, radiusKm: 501 } },
       { limits: { ...limits, rankBoost: 11 } },
       { tier: "free", durationDays: 0 },
       { tier: "free", durationDays: 0, pricePaise: 0, limits: { ...limits, rankBoost: 1 } },
     ]) {
       expect(await refusal(plan(starter(wrong)))).toMatch(/^invalid-input/);
     }
-    await plan({ action: "add_recommended" });
-    await plan({ action: "activate", planId: "free_0_v1" });
+    await plan({ action: "use_recommended" });
     expect(await refusal(plan({ action: "retire", planId: "free_0_v1" }))).toBe("not-allowed-now status");
   });
 });
@@ -198,20 +206,19 @@ describe("the end of the pilot", () => {
   it("changes nothing until plans are switched on", async () => {
     expect(get("workers/w_one")).toMatchObject({ shownServiceIds: SERVICES.slice(0, 3), reachKm: 20, shownPhotos: 12 });
     expect(places()).toEqual(["town", "near", "middle", "far"]);
-    await plan({ action: "add_recommended" });
     expect(await refusal(turn(true))).toBe("not-allowed-now free");
+    await plan({ action: "use_recommended" });
     expect(await refusal(grant("starter_30_v1"))).toBe("not-allowed-now plans");
   });
 
   it("keeps pilot workers in a trial, then hides without deleting", async () => {
-    await plan({ action: "add_recommended" });
-    await plan({ action: "activate", planId: "free_0_v1" });
+    await plan({ action: "use_recommended" });
     await turn(true, 30);
     addWorker("w_two", new Date(now.getTime() + 1000));
     later(1);
     await syncAllWorkers(db(), now);
     expect(visible()).toHaveLength(12);
-    expect(places("w_two")).toEqual(["town", "near"]);
+    expect(places("w_two")).toEqual(["town"]);
 
     later(28);
     expect(await endPlans(db(), now)).toEqual({ plans: 0, trial: false });
@@ -223,11 +230,11 @@ describe("the end of the pilot", () => {
       radiusKm: 20,
       photoCount: 12,
       shownServiceIds: ["plumber"],
-      reachKm: 5,
-      shownPhotos: 3,
+      reachKm: 3,
+      shownPhotos: 1,
     });
-    expect(visible()).toEqual(["p10", "p11", "p12"]);
-    expect(places()).toEqual(["town", "near"]);
+    expect(visible()).toEqual(["p12"]);
+    expect(places()).toEqual(["town"]);
 
     // Going back to the pilot shows everything again.
     await turn(false);
@@ -236,13 +243,12 @@ describe("the end of the pilot", () => {
   });
 
   it("uses new free limits for everybody at once", async () => {
-    await plan({ action: "add_recommended" });
-    await plan({ action: "activate", planId: "free_0_v1" });
+    await plan({ action: "use_recommended" });
     await turn(true);
-    expect(visible()).toHaveLength(3);
+    expect(visible()).toHaveLength(1);
     const free = { ...PLAN_RULES.freeLimits, portfolio: 5, services: 2 };
     await plan({ action: "save", planId: null, tier: "free", durationDays: 0, pricePaise: 0, name: { en: "Free", hi: "मुफ़्त" }, limits: free });
-    expect(visible()).toHaveLength(3);
+    expect(visible()).toHaveLength(1);
     await plan({ action: "activate", planId: "free_0_v2" });
     expect(visible()).toHaveLength(5);
     expect(get("workers/w_one")["shownServiceIds"]).toHaveLength(2);
@@ -251,11 +257,9 @@ describe("the end of the pilot", () => {
 
 describe("with plans switched on", () => {
   beforeEach(async () => {
-    await plan({ action: "add_recommended" });
+    await plan({ action: "use_recommended" });
     await plan({ action: "save", planId: null, tier: "business", durationDays: 30, pricePaise: 39900, name: { en: "Business", hi: "बिज़नेस" }, limits: { ...PLAN_RULES.maxLimits, analytics: "detailed" } });
-    for (const id of ["free_0_v1", "starter_30_v1", "professional_30_v1", "business_30_v1"]) {
-      await plan({ action: "activate", planId: id });
-    }
+    await plan({ action: "activate", planId: "business_30_v1" });
     await turn(true);
   });
   const services = (ids: string[]) => send("w_one", saveWorkerProfileOptions, { section: "services", serviceIds: ids });
@@ -293,7 +297,7 @@ describe("with plans switched on", () => {
     await syncAllWorkers(db(), now);
     expect(get("workers/w_one")).toMatchObject({
       shownServiceIds: SERVICES.slice(0, limits.services),
-      reachKm: limits.radiusKm,
+      reachKm: Math.min(35, limits.radiusKm),
       shownPhotos: Math.min(12, limits.portfolio),
     });
     expect(visible()).toHaveLength(Math.min(12, limits.portfolio));
@@ -307,6 +311,26 @@ describe("with plans switched on", () => {
     expect(await refusal(radius(20))).toBe("none");
     expect(await refusal(radius(8))).toBe("none");
     expect(await refusal(radius(9))).toBe("not-allowed-now radiusKm");
+  });
+
+  it("lets a worker fill in everything for the plan they chose, and shows it only after paying", async () => {
+    store.docs.set("workers/w_one", { ...get("workers/w_one"), verificationStatus: "draft", serviceIds: [], radiusKm: null, photoCount: 1 });
+    const choose = (tier: string) => send("w_one", saveWorkerProfileOptions, { section: "plan", tier });
+    expect(await refusal(services(["plumber", "electrician"]))).toBe("not-allowed-now serviceIds");
+    await choose("starter");
+    expect(await refusal(services(["plumber", "electrician", "carpenter"]))).toBe("none");
+    expect(await refusal(radius(12))).toBe("none");
+    expect(await refusal(radius(13))).toBe("not-allowed-now radiusKm");
+    expect(await photo()).toBe("invalid-input image");
+    store.docs.set("workers/w_one", { ...get("workers/w_one"), verificationStatus: "approved" });
+    await syncAllWorkers(db(), now);
+    expect(get("workers/w_one")).toMatchObject({ shownServiceIds: ["plumber"], reachKm: 3 });
+    await grant("starter_30_v1");
+    expect(get("workers/w_one")).toMatchObject({ shownServiceIds: ["plumber", "electrician", "carpenter"], reachKm: 12 });
+    await choose("free");
+    await plan({ action: "retire", planId: "starter_30_v1" });
+    await plan({ action: "retire", planId: "starter_90_v1" });
+    expect(await refusal(choose("starter"))).toBe("not-allowed-now planId");
   });
 
   it("sends enquiries only for shown services, and a free worker still gets them", async () => {
@@ -350,7 +374,7 @@ describe("with plans switched on", () => {
     later(3);
     expect((await endPlans(db(), now)).plans).toBe(1);
     expect((await endPlans(db(), now)).plans).toBe(0);
-    expect(get("workers/w_one")).toMatchObject({ shownPhotos: 3, reachKm: 5, photoCount: 12 });
+    expect(get("workers/w_one")).toMatchObject({ shownPhotos: 1, reachKm: 3, photoCount: 12 });
     expect(store.in("users/w_one/notifications").map(({ type }) => type).sort()).toEqual(["plan_ended", "plan_started", "plan_started"]);
     expect(await refusal(end())).toBe("not-allowed-now planId");
   });
@@ -360,14 +384,14 @@ describe("with plans switched on", () => {
     await plan({ action: "save", planId: null, tier: "starter", durationDays: 30, pricePaise: 14900, name: { en: "Starter", hi: "स्टार्टर" }, limits: { ...RECOMMENDED[1].limits, portfolio: 4 } });
     await plan({ action: "activate", planId: "starter_30_v2" });
     await syncAllWorkers(db(), now);
-    expect(get("workers/w_one")["shownPhotos"]).toBe(8);
+    expect(get("workers/w_one")["shownPhotos"]).toBe(10);
     expect(await refusal(grant("starter_30_v1"))).toBe("not-found");
   });
 
   it("ends a gift at once, but never touches a paid plan", async () => {
     await grant("starter_30_v1");
     await end();
-    expect(get("workers/w_one")["shownPhotos"]).toBe(3);
+    expect(get("workers/w_one")["shownPhotos"]).toBe(1);
     await grant("starter_30_v1");
     store.docs.set("workers/w_one/private/entitlement", { ...get("workers/w_one/private/entitlement"), source: "payment" });
     expect(await refusal(end())).toBe("not-allowed-now source");
@@ -392,12 +416,12 @@ describe("with plans switched on", () => {
           startingPricePaise: null,
           about: "",
           homeAreaId: place("town"),
-          radiusKm: 5,
+          radiusKm: 3,
           hasAgreed: true,
           ...changes,
         }),
       );
-    expect(await draft({ radiusKm: 6 })).toBe("not-allowed-now radiusKm");
+    expect(await draft({ radiusKm: 4 })).toBe("not-allowed-now radiusKm");
     expect(await draft({ serviceIds: ["plumber", "electrician"] })).toBe("not-allowed-now serviceIds");
     expect(await draft({})).toBe("none");
   });
@@ -406,6 +430,6 @@ describe("with plans switched on", () => {
     store.docs.delete("workers/w_one/portfolio/p12");
     store.docs.set("workers/w_one", { ...get("workers/w_one"), photoCount: 11 });
     await syncAllWorkers(db(), now);
-    expect(visible()).toEqual(["p9", "p10", "p11"]);
+    expect(visible()).toEqual(["p11"]);
   });
 });

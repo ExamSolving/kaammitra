@@ -214,7 +214,9 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
 
   @override
   Widget build(BuildContext context) {
-    final int limit = ref.watch(ownLimitsProvider).photos;
+    final int limit = ref.watch(entryLimitsProvider).photos;
+    // What customers see now. The rest waits for the payment.
+    final int shown = ref.watch(ownLimitsProvider).photos;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<WorkPhoto> photos =
         ref.watch(ownPhotosProvider).value ?? const <WorkPhoto>[];
@@ -279,15 +281,15 @@ class _PhotosFormState extends ConsumerState<PhotosForm> {
               title: l10n.photoWorkTitle(photos.length, limit),
               note: l10n.photoWorkNote,
               children: <Widget>[
-                if (photos.length > limit)
+                if (photos.length > shown)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AppSpacing.md),
                     child: NoticeBox(
                       icon: Icons.visibility_off_outlined,
                       tone: NoticeTone.warning,
                       message:
-                          '${l10n.planHiddenPhotos(photos.length - limit)} '
-                          '${l10n.planHiddenBody}',
+                          '${l10n.planHiddenPhotos(photos.length - shown)} '
+                          '${photos.length > limit ? l10n.planHiddenBody : '${l10n.planAfterPaying}.'}',
                     ),
                   ),
                 if (photos.isNotEmpty)

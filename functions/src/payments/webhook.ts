@@ -1,12 +1,6 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
-import { onRequest } from "firebase-functions/v2/https";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { firestore } from "../core/callable.js";
 import { toMillis } from "../workers/worker_record.js";
-import { keySecrets, paymentServices } from "./buy_plan.js";
-import { razorpayWebhookSecret } from "./keys.js";
 import type { PaymentServices } from "./purchase.js";
 import { checkRefunds } from "./refunds.js";
 import { checkPayment } from "./settle_payment.js";
@@ -183,41 +177,3 @@ export async function checkOpenRefunds(
   }
   return docs.length;
 }
-
-export const razorpayWebhook = onRequest(
-  { secrets: [razorpayWebhookSecret], cors: false },
-  async (request, response) => {
-    const status = await receiveEvent(
-      firestore(),
-      {
-        method: request.method,
-        body: request.rawBody,
-        signature: request.get("x-razorpay-signature") ?? "",
-        eventId: request.get("x-razorpay-event-id") ?? "",
-      },
-      razorpayWebhookSecret.value(),
-      new Date(),
-    );
-    if (status !== 200) {
-      logger.warn("Webhook refused", { status });
-    }
-    response.status(status).send("");
-  },
-);
-
-export const processPaymentEvent = onDocumentCreated(
-  { document: "payment_events/{eventId}", retry: true, ...keySecrets },
-  async ({ params }) => {
-    await handleEvent({ db: firestore(), razorpay: paymentServices.razorpay }, params.eventId, new Date());
-  },
-);
-
-export const reconcileOpenPayments = onSchedule(
-  { schedule: "35 * * * *", timeZone: "Asia/Kolkata", maxInstances: 1, ...keySecrets, timeoutSeconds: 540 },
-  async () => {
-    const services = { db: firestore(), razorpay: paymentServices.razorpay };
-    const paid = await checkOpenPayments(services, new Date());
-    const refunds = await checkOpenRefunds(services, new Date());
-    logger.info("Open payments checked", { paid, refunds });
-  },
-);

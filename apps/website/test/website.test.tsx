@@ -33,12 +33,12 @@ const plan = (id: string, pricePaise: number): Plan => {
     id, tier, pricePaise,
     name: { hi: `${tier} हिन्दी`, en: tier },
     durationDays: Number(days),
-    sortOrder: tier === "starter" ? 1 : 2,
     limits: { services: 2, portfolio: 10, radiusKm: 15, rankBoost: 0, featuredDays: 0 },
   };
 };
 const offer: Offer = {
   isOn: true,
+  free: { ...plan("free_0_v1", 0), limits: { services: 1, portfolio: 1, radiusKm: 3, rankBoost: 0, featuredDays: 0 } },
   plans: [plan("starter_30_v1", 9900), plan("starter_90_v1", 26900), plan("professional_30_v1", 19900)],
 };
 const account: Account = { uid: "w", phone: "+919000020001", name: "Ramesh Kumar", isApproved: true, current: null, next: null, payments: [] };

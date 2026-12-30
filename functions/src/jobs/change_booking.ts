@@ -84,8 +84,13 @@ async function openBooking(context: CallContext<unknown>, id: string, action: Bo
         contactUntil,
       ),
     /** Each step is its own event; the same request never repeats it. */
-    tellOther: (type: NotificationType) =>
-      context.notify({ ...other, type, state: context.requestId }),
+    tellOther: (type: NotificationType, time?: { date: string; slot: TimeSlot }) =>
+      context.notify({
+        ...other,
+        about: { ...other.about, ...time },
+        type,
+        state: context.requestId,
+      }),
   };
 }
 
@@ -178,7 +183,7 @@ export const updateBookingStatusOptions: UserCallOptions<typeof updateInput> = {
           rescheduleProposal: { date: input.date, slot: input.timeSlot, proposedBy: role },
           rescheduleCount: count + 1,
         });
-        tellOther("booking_time_proposed");
+        tellOther("booking_time_proposed", { date: input.date, slot: input.timeSlot });
         return { status: "confirmed" };
       }
       case "accept_time":
@@ -207,7 +212,7 @@ export const updateBookingStatusOptions: UserCallOptions<typeof updateInput> = {
           null,
           visibleUntil(now, proposal.date, proposal.slot),
         );
-        tellOther("booking_time_accepted");
+        tellOther("booking_time_accepted", { date: proposal.date, slot: proposal.slot });
         return { status: "confirmed" };
       }
     }

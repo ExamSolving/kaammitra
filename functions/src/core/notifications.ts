@@ -1,3 +1,4 @@
+import { jobText, type JobAbout } from "./job_texts.js";
 import { NOTIFICATION_TEXTS, type NotificationType } from "./notification_texts.js";
 
 export interface NotificationInput {
@@ -6,9 +7,11 @@ export interface NotificationInput {
   target: { kind: string; id: string };
   /** Makes the ID unique for this step, so one event cannot notify twice. */
   state: string;
-  /** IDs only. This can appear on a lock screen, so no private details. */
+  /** IDs only. */
   params?: Record<string, string | number>;
   category?: "transactional" | "marketing";
+  /** With this, a message about a job names the person, the service and the time. */
+  about?: JobAbout | undefined;
 }
 
 const KEEP_DAYS = 90;
@@ -22,7 +25,7 @@ export function notificationDocument(
   input: NotificationInput,
   now: Date,
 ): Record<string, unknown> {
-  const { en, hi } = NOTIFICATION_TEXTS[input.type];
+  const { en, hi } = jobText(input.type, input.about) ?? NOTIFICATION_TEXTS[input.type];
   return {
     type: input.type,
     // Saved in both languages, so apps show new kinds of messages at once.

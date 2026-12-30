@@ -1,12 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/config/plan_settings.dart';
+import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/checkout_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/auth_user.dart';
 import 'package:kaammitra_mobile/features/auth/domain/entities/user_profile.dart';
 import 'package:kaammitra_mobile/features/catalogue/domain/entities/service_category.dart';
 import 'package:kaammitra_mobile/features/worker_plan/domain/entities/entitlement.dart';
+import 'package:kaammitra_mobile/features/worker_plan/domain/repositories/plan_repository.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +26,18 @@ ServiceCategory _service(String id, String name) => ServiceCategory(
   isActive: true,
 );
 
+PlanOffer _offer(String tier, int days, int price, PlanLimits limits) =>
+    PlanOffer(
+      id: '${tier}_${days}_v1',
+      tier: tier,
+      name: LocalizedText(<String, String>{
+        'en': '${tier[0].toUpperCase()}${tier.substring(1)}',
+      }),
+      durationDays: days,
+      pricePaise: price,
+      limits: limits,
+    );
+
 void main() {
   final DateTime now = DateTime.now();
   final AppConfig on = AppConfig(
@@ -30,9 +45,29 @@ void main() {
       isOn: true,
       startedAt: now.subtract(const Duration(days: 10)),
       trialUntil: now.add(const Duration(days: 20)),
+      offers: <PlanOffer>[
+        _offer('free', 0, 0, PlanLimits.free),
+        for (final (int days, int price) in <(int, int)>[
+          (30, 9900),
+          (90, 26900),
+        ])
+          _offer(
+            'starter',
+            days,
+            price,
+            const PlanLimits(services: 3, photos: 10, radiusKm: 12),
+          ),
+        _offer(
+          'professional',
+          30,
+          19900,
+          const PlanLimits(services: 30, photos: 30, radiusKm: 500),
+        ),
+      ],
     ),
   );
   final Entitlement starter = Entitlement(
+    tier: 'starter',
     name: const LocalizedText(<String, String>{'en': 'Starter'}),
     limits: const PlanLimits(
       services: 2,
@@ -49,6 +84,9 @@ void main() {
     AppConfig config = const AppConfig(),
     Entitlement? plan,
     int joinedDaysAgo = 1,
+    bool sellsPlans = true,
+    FakePlanRepository? plans,
+    FakeCheckoutService? checkout,
   }) async {
     final FakeWorkerRepository workers =
         FakeWorkerRepository(
@@ -103,7 +141,9 @@ void main() {
         areas: [ramkola, padrauna],
       ),
       config: config,
-      plan: FakePlanRepository(plan),
+      plan: plans ?? FakePlanRepository(plan),
+      checkout: checkout,
+      sellsPlans: sellsPlans,
     );
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
@@ -123,19 +163,20 @@ void main() {
   testWidgets('a worker without a plan sees what is hidden, and no price', (
     WidgetTester tester,
   ) async {
-    await openProfile(tester, config: on);
+    await openProfile(tester, config: on, sellsPlans: false);
     await tapText(tester, 'My plan');
-    expect(find.text('Free'), findsOneWidget);
+    // As the plan now, and as a card.
+    expect(find.text('Free'), findsNWidgets(2));
     expect(find.text('No end date'), findsOneWidget);
     expect(find.text('3 of 1'), findsOneWidget);
-    expect(find.text('5 of 3'), findsOneWidget);
-    expect(find.text('15 of 5'), findsOneWidget);
+    expect(find.text('5 of 1'), findsOneWidget);
+    expect(find.text('15 of 3'), findsOneWidget);
     expect(
-      find.textContaining('2 kinds of work are hidden.\n2 photos are hidden.'),
+      find.textContaining('2 kinds of work are hidden.\n4 photos are hidden.'),
       findsOneWidget,
     );
     // Google Play: nothing is sold here, and nothing leads to a shop.
-    for (final String word in <String>['₹', 'Buy', 'Pay', 'http', 'www']) {
+    for (final String word in <String>['₹', 'Buy', 'Pay ', 'http', 'www']) {
       expect(find.textContaining(word), findsNothing);
     }
     await tapText(tester, 'Help and support');
@@ -161,7 +202,8 @@ void main() {
       plan: starter,
     );
     await tapText(tester, 'My plan');
-    expect(find.text('Starter'), findsOneWidget);
+    expect(find.text('Starter'), findsNWidgets(2));
+    expect(find.text('Your plan now'), findsOneWidget);
     expect(find.text('3 of 2'), findsOneWidget);
     expect(find.text('5 of 8'), findsOneWidget);
     expect(find.textContaining('up a little in the results'), findsOneWidget);
@@ -194,8 +236,76 @@ void main() {
   ) async {
     await openProfile(tester, config: on);
     await tapText(tester, 'Photos');
-    expect(find.textContaining('2 photos are hidden.'), findsOneWidget);
+    expect(find.textContaining('4 photos are hidden.'), findsOneWidget);
     expect(find.byIcon(Icons.visibility_off_outlined), findsNWidgets(3));
     expect(find.text('Add a work photo'), findsNothing);
+  });
+
+  testWidgets('an approved worker pays for a plan in the app', (
+    WidgetTester tester,
+  ) async {
+    final FakePlanRepository plans = FakePlanRepository();
+    final FakeCheckoutService checkout = FakeCheckoutService();
+    await openProfile(tester, config: on, plans: plans, checkout: checkout);
+    await tapText(tester, 'My plan');
+    expect(find.textContaining('Pay ₹'), findsNothing);
+    await tapText(tester, '90 days');
+    await tapText(tester, 'Starter');
+    await tapText(tester, 'Pay ₹269');
+    expect(plans.ordered, <String>['starter_90_v1']);
+    expect(plans.proofs.single?.signature, 'signed');
+    expect(find.text('Payment received. Your plan is saved.'), findsOneWidget);
+
+    // Closed without paying: a second try is possible.
+    plans.payment = PlanPayment.pending;
+    checkout.proof = null;
+    await tapText(tester, 'Pay ₹269');
+    expect(plans.proofs.last, isNull);
+    expect(find.textContaining('was not completed'), findsOneWidget);
+
+    // Paid, but the answer got lost: never a second payment.
+    checkout.proof = const CheckoutProof(paymentId: 'pay_2', signature: 's');
+    plans.finishError = const OfflineFailure('test');
+    await tapText(tester, 'Pay ₹269');
+    expect(find.textContaining('do not pay again'), findsOneWidget);
+    expect(find.textContaining('Pay ₹'), findsNothing);
+  });
+
+  testWidgets('a new worker starts with Free and can fill in more for a plan', (
+    WidgetTester tester,
+  ) async {
+    final FakeWorkerRepository workers = await openProfile(tester, config: on);
+    workers.change(
+      WorkerProfile(uid: 'u1', displayName: 'Ramesh', createdAt: now),
+    );
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Continue registration');
+    expect(find.text('Step 3 of 7'), findsOneWidget);
+    expect(find.text('Choose your kind of work'), findsOneWidget);
+    await tapBack(tester);
+
+    expect(find.text('Choose your plan'), findsOneWidget);
+    expect(tester.widgetList<Icon>(find.byIcon(Icons.check_circle)).length, 1);
+    await tapText(tester, 'Professional');
+    expect(find.textContaining('You pay only after'), findsOneWidget);
+    await tapText(tester, 'Continue');
+    expect(workers.profile?.chosenTier, 'professional');
+    expect(find.text('Choose your kinds of work'), findsOneWidget);
+    await tapText(tester, 'Plumber');
+    await tapText(tester, 'Painter');
+    expect(
+      find.text('Customers see it once your plan is paid'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Continue');
+    expect(workers.profile?.serviceIds, <String>['plumber', 'painter']);
+
+    await tester.enterText(find.byKey(const ValueKey<String>('years')), '5');
+    await tapText(tester, 'Continue');
+    await tester.drag(find.byType(Slider), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('I go to every place'), findsOneWidget);
+    await tapText(tester, 'Continue');
+    expect(workers.profile?.radiusKm, 500);
   });
 }

@@ -49,4 +49,13 @@ class FirestoreNotificationRepository implements NotificationRepository {
     }
     await confirmWrite(batch.commit());
   }
+
+  @override
+  Future<void> delete(String uid, Iterable<String> notificationIds) async {
+    final WriteBatch batch = _firestore.batch();
+    for (final String id in notificationIds) {
+      batch.delete(_all(uid).doc(id));
+    }
+    await confirmWrite(batch.commit());
+  }
 }

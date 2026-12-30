@@ -27,6 +27,9 @@ abstract interface class WorkerRepository {
     required String? whatsappPhone,
   });
 
+  /// Only a wish until it is paid.
+  Future<void> savePlan(String tier);
+
   Future<bool> saveServices(List<String> serviceIds);
 
   Future<void> saveWork({

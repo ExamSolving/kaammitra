@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 extension WorkerSectionText on WorkerSection {
   String title(AppLocalizations l10n) => switch (this) {
     WorkerSection.basics => l10n.workerStepBasics,
+    WorkerSection.plan => l10n.planTitle,
     WorkerSection.services => l10n.workerStepServices,
     WorkerSection.work => l10n.workerStepWork,
     WorkerSection.area => l10n.workerStepArea,
@@ -17,6 +18,7 @@ extension WorkerSectionText on WorkerSection {
 
   IconData get icon => switch (this) {
     WorkerSection.basics => Icons.person_outline,
+    WorkerSection.plan => Icons.workspace_premium_outlined,
     WorkerSection.services => Icons.handyman_outlined,
     WorkerSection.work => Icons.currency_rupee,
     WorkerSection.area => Icons.location_on_outlined,

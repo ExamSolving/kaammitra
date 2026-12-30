@@ -127,7 +127,11 @@ class WorkerProfileScreen extends ConsumerWidget {
           ],
           SectionList(
             profile: profile,
-            sections: WorkerSection.values,
+            sections: <WorkerSection>[
+              for (final WorkerSection section in WorkerSection.values)
+                // It has its own row above.
+                if (section != WorkerSection.plan) section,
+            ],
             onOpen: onEdit,
           ),
         ],

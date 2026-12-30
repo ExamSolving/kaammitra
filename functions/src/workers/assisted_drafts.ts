@@ -2,7 +2,7 @@ import { z } from "zod";
 import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { StaffCallOptions, UserCallOptions } from "../core/secure_call.js";
-import { readRights, requireRadius, requireServices } from "../plans/rights.js";
+import { readEntryLimits, requireRadius, requireServices } from "../plans/rights.js";
 import { personName } from "../users/profile.js";
 import { requireZone } from "./staff_worker.js";
 import {
@@ -69,7 +69,7 @@ export const createAssistedDraftOptions: StaffCallOptions<typeof draftInput> = {
     }
     const { action: _, phone, hasAgreed: __, serviceIds, homeAreaId, radiusKm, ...rest } = input;
     // The worker starts with the limits of everybody who joins now.
-    const { limits } = await readRights(context, phone, undefined, now);
+    const limits = await readEntryLimits(context, phone, undefined, now);
     requireServices(serviceIds, null, limits);
     requireRadius(radiusKm, null, limits);
     const services = await servicesChanges(context, serviceIds);

@@ -6,9 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/checkout_service.dart';
 import 'package:kaammitra_mobile/features/worker_plan/data/repositories/firestore_plan_repository.dart';
 import 'package:kaammitra_mobile/features/worker_plan/domain/entities/entitlement.dart';
 import 'package:kaammitra_mobile/features/worker_plan/domain/entities/plan_rights.dart';
+import 'package:kaammitra_mobile/features/worker_profile/data/models/worker_payloads.dart';
 
 Object? _contract(String name) =>
     jsonDecode(File('../../packages/contracts/$name.json').readAsStringSync());
@@ -70,6 +72,54 @@ void main() {
       expect(rights.until?.toUtc(), time(expected['until'])?.toDate().toUtc());
     });
   }
+
+  test('requests are what the backend expects', () {
+    Object? sample(String name) =>
+        (_contract('samples/${name}_request')!
+            as Map<String, Object?>)['payload'];
+    expect(
+      PlanPayloads.order('starter_30_v1'),
+      sample('create_purchase_order'),
+    );
+    expect(
+      PlanPayloads.finish('Yq3vX0aBcDeFgHiJkLmN', null),
+      sample('check_open_payment'),
+    );
+    expect(
+      PlanPayloads.finish(
+        'Yq3vX0aBcDeFgHiJkLmN',
+        CheckoutProof(paymentId: 'pay_29QQoUBi66xm2f', signature: 'a' * 64),
+      ),
+      sample('confirm_payment'),
+    );
+    expect(WorkerPayloads.plan('starter'), sample('save_worker_plan'));
+  });
+
+  test('damaged plans are left out of the offer', () {
+    final Map<String, Object?> good = <String, Object?>{
+      'id': 'professional_30_v1',
+      'tier': 'professional',
+      'name': <String, Object?>{'en': 'Professional'},
+      'durationDays': 30,
+      'pricePaise': 19900,
+      'limits': <String, Object?>{
+        'services': 30,
+        'portfolio': 30,
+        'radiusKm': 500,
+        'rankBoost': 8,
+      },
+    };
+    final List<PlanOffer> offers = PlanOffer.listFrom(<Object?>[
+      good,
+      <String, Object?>{...good, 'limits': null},
+      <String, Object?>{...good, 'pricePaise': '199'},
+      'x',
+    ]);
+    expect(offers, hasLength(1));
+    expect(offers.single.limits.hasAnyServices, isTrue);
+    expect(offers.single.limits.hasAnyDistance, isTrue);
+    expect(PlanOffer.listFrom(null), isEmpty);
+  });
 
   test('a damaged plan is no plan', () {
     expect(entitlementFromMap(null), isNull);

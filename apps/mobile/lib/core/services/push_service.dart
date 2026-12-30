@@ -13,6 +13,23 @@ class PushTap {
   final String targetId;
 }
 
+/// A message that arrived while the app is open, in the person's language.
+class PushMessage {
+  const PushMessage({
+    required this.notificationId,
+    required this.kind,
+    required this.title,
+    this.body = '',
+    this.targetId = '',
+  });
+
+  final String notificationId;
+  final String kind;
+  final String targetId;
+  final String title;
+  final String body;
+}
+
 /// Messages on the phone's own notification bar. They are only a prompt; the
 /// list inside the app is complete without them.
 abstract interface class PushService {
@@ -35,6 +52,20 @@ abstract interface class PushService {
 
   /// Includes the message that opened the app.
   Stream<PushTap> taps();
+
+  /// Messages that arrive while the app is open. Firebase does not show them.
+  Stream<PushMessage> arrivals();
+
+  /// Shows a message like any other app does, also while this one is open.
+  /// Taps come through [taps]. False when the phone does not allow it.
+  Future<bool> show(PushMessage message);
+
+  /// The phone's usual message sound and a short vibration, unless the phone
+  /// is silent.
+  Future<void> signal();
+
+  /// Removes messages from the phone's notification bar.
+  Future<void> clear(Iterable<String> notificationIds);
 }
 
 final pushServiceProvider = Provider<PushService>(

@@ -96,6 +96,9 @@ class WorkerRepositoryImpl implements WorkerRepository {
   );
 
   @override
+  Future<void> savePlan(String tier) => _save(WorkerPayloads.plan(tier));
+
+  @override
   Future<bool> saveServices(List<String> serviceIds) =>
       _save(WorkerPayloads.services(serviceIds));
 

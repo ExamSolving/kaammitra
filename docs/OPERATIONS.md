@@ -70,7 +70,7 @@ One timer, `everyNight`, starts at 0:20 and does this one after another. A step 
 | Old enquiry photos deleted | Log |
 | Accounts erased | Portal > Support > Accounts to delete is not "Interrupted" |
 
-The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHour` at half past (completes work, ends blocks, plans and reminders; at 9:30 also open work of yesterday).
+The other two timers are `everyQuarterHour` (closes old enquiries) and `everyHour` at half past (completes work, ends blocks, plans and reminders, open payments; at 9:30 also open work of yesterday).
 
 "Ratings were wrong and are repaired" means a mistake in the program. Tell the developer the day and the worker's ID.
 
@@ -116,3 +116,19 @@ git switch main
 **Person in charge:** ______________________ **Phone:** ______________________
 
 **If this person cannot be reached:** ______________________
+
+## A push message did not arrive
+
+```bash
+npx firebase-tools@15.40.0 functions:log --only sendPush -n 20
+```
+
+| In the log | Meaning |
+|---|---|
+| Nothing for this time | The function is not deployed, or no message was created |
+| `Push: no signed-in phone, or not wanted` | The person is signed out, the phone has no address in `users/{uid}/devices`, or it is an offer and offers are switched off |
+| `Push: sent` | Google accepted it. Check the notification settings and the battery settings of the phone |
+| `Push: gone` | The app was removed from that phone, or its address is old. Open the app there once |
+| `Push: failed` | Google did not accept it after three tries. The line before it says why |
+
+One phone belongs to the account that is signed in on it. Signing out ends the messages of that account.

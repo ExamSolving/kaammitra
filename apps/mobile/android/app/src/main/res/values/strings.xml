@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Must match CHANNEL in functions/src/core/push_trigger.ts. -->
+    <!-- For messages without a channel of their own, see Notifications.kt. -->
     <string name="updates_channel_id" translatable="false">updates</string>
-    <string name="updates_channel_name">Jobs and profile</string>
+    <string name="channel_jobs">Job requests and jobs</string>
+    <string name="channel_updates">Profile and account</string>
+    <string name="channel_news">Offers and news</string>
 </resources>

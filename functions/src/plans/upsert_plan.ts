@@ -5,7 +5,7 @@ import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { syncAllWorkers } from "../workers/worker_listing.js";
 import { PLAN_RULES, RECOMMENDED, type Limits, type Tier } from "./plan_rules.js";
-import { configRef } from "./rights.js";
+import { configRef, type Offer } from "./rights.js";
 
 type Data = Record<string, unknown>;
 
@@ -15,8 +15,8 @@ const reason = z.string().trim().min(3).max(200);
 const planName = z.string().trim().min(2).max(40);
 
 const planInput = z.discriminatedUnion("action", [
-  /** The prices of the product plan as drafts, where nothing exists yet. */
-  z.strictObject({ action: z.literal("add_recommended"), reason }),
+  /** Puts the recommended plans on sale in one step. */
+  z.strictObject({ action: z.literal("use_recommended"), reason }),
   z
     .strictObject({
       action: z.literal("save"),
@@ -63,6 +63,45 @@ async function versionsOf({ db, tx }: { db: Firestore; tx: Transaction }, tier: 
   return docs.map((doc) => ({ id: doc.id, data: doc.data() as Data }));
 }
 
+/**
+ * The plans on sale, as apps and the website show them. They read the public
+ * settings anyway, so showing plans costs no further read.
+ */
+async function saveOffer(
+  { db, tx, now }: { db: Firestore; tx: Transaction; now: Date },
+  active: { id: string; data: Data }[],
+  added: { id: string; plan: Plan }[],
+  removed: string[],
+): Promise<void> {
+  const offer: Offer[] = [
+    ...active.filter(({ id }) => !removed.includes(id)).map(({ id, data }) => ({ id, plan: data as unknown as Plan })),
+    ...added,
+  ]
+    .map(({ id, plan: { tier, name, durationDays, pricePaise, limits } }) => ({
+      id, tier, name, durationDays, pricePaise, limits,
+    }))
+    .sort((a, b) => sortOrder(a.tier, a.durationDays) - sortOrder(b.tier, b.durationDays));
+  const free = offer.find(({ tier }) => tier === "free");
+  tx.set(
+    configRef(db),
+    { plans: { offer, ...(free && { freeLimits: free.limits }) }, updatedAt: now },
+    { merge: true },
+  );
+}
+
+/** Whether two versions give the same for the same price. */
+const isSamePlan = (a: Plan, b: Plan): boolean =>
+  a.pricePaise === b.pricePaise &&
+  a.name.en === b.name.en &&
+  a.name.hi === b.name.hi &&
+  Object.entries(b.limits).every(([field, value]) => a.limits[field as keyof Limits] === value);
+
+const activePlans = async ({ db, tx }: { db: Firestore; tx: Transaction }) =>
+  (await tx.get(db.collection("plans").where("status", "==", "active"))).docs.map((doc) => ({
+    id: doc.id,
+    data: doc.data() as Data,
+  }));
+
 const versionNumber = (id: string) => Number(id.slice(id.lastIndexOf("_v") + 2));
 const sortOrder = (tier: Tier, days: number) => PLAN_RULES.tiers.indexOf(tier) * 100 + days;
 
@@ -77,37 +116,53 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
   input: planInput,
   handler: async (context) => {
     const { input, db, tx, now, audit } = context;
-    const draft = (id: string, plan: Plan, createdAt: unknown = now): Data => {
-      const data = {
+    const save = (id: string, plan: Plan, createdAt: unknown = now, status = "draft"): void => {
+      tx.set(db.doc(`plans/${id}`), {
         ...plan,
-        status: "draft",
+        status,
         sortOrder: sortOrder(plan.tier, plan.durationDays),
         createdAt,
         updatedAt: now,
         schemaVersion: 1,
-      };
-      tx.set(db.doc(`plans/${id}`), data);
-      return data;
+      });
     };
     const record = (action: string, id: string, before: Data, after: Data) =>
       audit({ action: `plan.${action}`, targetType: "plans", targetId: id, reason: input.reason, before, after });
 
-    if (input.action === "add_recommended") {
-      const wanted = RECOMMENDED.flatMap(({ prices, ...plan }) =>
+    if (input.action === "use_recommended") {
+      const wanted: Plan[] = RECOMMENDED.flatMap(({ prices, ...plan }) =>
         Object.entries(prices).map(([days, pricePaise]) => ({ ...plan, durationDays: Number(days), pricePaise })),
       );
-      const existing = await Promise.all(wanted.map((plan) => versionsOf(context, plan.tier, plan.durationDays)));
-      const missing = wanted.filter((_, i) => existing[i]!.length === 0);
-      if (missing.length === 0) {
-        throw new AppError("not-allowed-now", { fields: ["plans"] });
-      }
-      const planIds = missing.map((plan) => {
-        const id = `${plan.tier}_${plan.durationDays}_v1`;
-        draft(id, plan);
-        record("create", id, {}, { pricePaise: plan.pricePaise, limits: plan.limits });
-        return id;
+      const versions = await Promise.all(wanted.map((plan) => versionsOf(context, plan.tier, plan.durationDays)));
+      const active = await activePlans(context);
+      const config = (await tx.get(configRef(db))).data()?.["plans"] as Data | undefined;
+      const added: { id: string; plan: Plan }[] = [];
+      const removed: string[] = [];
+      wanted.forEach((plan, index) => {
+        const known = versions[index]!;
+        const current = known.find(({ data }) => data["status"] === "active");
+        if (current && isSamePlan(current.data as unknown as Plan, plan)) {
+          return;
+        }
+        const id = `${plan.tier}_${plan.durationDays}_v${Math.max(0, ...known.map((item) => versionNumber(item.id))) + 1}`;
+        if (current) {
+          tx.update(db.doc(`plans/${current.id}`), { status: "retired", updatedAt: now });
+          record("retire", current.id, { status: "active" }, { status: "retired" });
+          removed.push(current.id);
+        }
+        save(id, plan, now, "active");
+        record("activate", id, {}, { pricePaise: plan.pricePaise, limits: plan.limits });
+        added.push({ id, plan });
       });
-      return { planIds };
+      if (added.length === 0) {
+        record("check", "recommended", {}, {});
+      }
+      // Also when nothing changed: an older version did not save the offer.
+      await saveOffer(context, active, added, removed);
+      if (config?.["isOn"] === true && added.some(({ plan }) => plan.tier === "free")) {
+        context.afterCommit(async () => void (await syncAllWorkers(db, now)), { isRequired: true });
+      }
+      return { planIds: added.map(({ id }) => id) };
     }
 
     if (input.action === "save") {
@@ -121,7 +176,7 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
         if (saved["status"] !== "draft") {
           throw new AppError("not-allowed-now", { fields: ["status"] });
         }
-        draft(savedId, plan, saved["createdAt"]);
+        save(savedId, plan, saved["createdAt"]);
         record("change_draft", savedId, { pricePaise: saved["pricePaise"], limits: saved["limits"] }, {
           pricePaise: plan.pricePaise,
           limits: plan.limits,
@@ -130,7 +185,7 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
       }
       const number = Math.max(0, ...versions.map(({ id }) => versionNumber(id))) + 1;
       const id = `${plan.tier}_${plan.durationDays}_v${number}`;
-      draft(id, plan);
+      save(id, plan);
       record("create", id, {}, { pricePaise: plan.pricePaise, limits: plan.limits });
       return { planIds: [id] };
     }
@@ -145,7 +200,9 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
       if (plan.status !== "active" || plan.tier === "free") {
         throw new AppError("not-allowed-now", { fields: ["status"] });
       }
+      const active = await activePlans(context);
       tx.update(ref, { status: "retired", updatedAt: now });
+      await saveOffer(context, active, [], [input.planId]);
       record("retire", input.planId, { status: "active" }, { status: "retired" });
       return { planIds: [input.planId] };
     }
@@ -155,6 +212,8 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
     }
     const versions = await versionsOf(context, plan.tier, plan.durationDays);
     const config = plan.tier === "free" ? ((await tx.get(configRef(db))).data()?.["plans"] as Data | undefined) : null;
+    const active = await activePlans(context);
+    const removed = versions.filter(({ data }) => data["status"] === "active").map(({ id }) => id);
     // One version of each kind is on sale.
     for (const { id, data } of versions) {
       if (data["status"] === "active") {
@@ -164,9 +223,8 @@ export const upsertPlanOptions: StaffCallOptions<typeof planInput> = {
     }
     tx.update(ref, { status: "active", updatedAt: now });
     record("activate", input.planId, { status: "draft" }, { status: "active" });
+    await saveOffer(context, active, [{ id: input.planId, plan }], removed);
     if (plan.tier === "free") {
-      // Apps and functions read the free limits together with the settings.
-      tx.set(configRef(db), { plans: { freeLimits: plan.limits }, updatedAt: now }, { merge: true });
       if (config?.["isOn"] === true) {
         context.afterCommit(async () => void (await syncAllWorkers(db, now)), { isRequired: true });
       }

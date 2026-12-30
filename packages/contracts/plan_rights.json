@@ -430,8 +430,8 @@
       "until": null,
       "limits": {
         "services": 1,
-        "portfolio": 3,
-        "radiusKm": 5,
+        "portfolio": 1,
+        "radiusKm": 3,
         "rankBoost": 0,
         "featuredDays": 0,
         "analytics": "none"

@@ -133,7 +133,7 @@ describe("saveWorkerProfile", () => {
     ["basics", "a phone number as a name", { displayName: "Ramesh 9800000002" }],
     ["basics", "a protected field", { verificationStatus: "approved" }],
     ["basics", "a listing by the worker", { isListed: true }],
-    ["services", "too many services", { serviceIds: ["a_1", "b_1", "c_1", "d_1", "e_1", "f_1"].map((s) => `x${s}`) }],
+    ["services", "too many services", { serviceIds: Array.from({ length: 31 }, (_, i) => `service_${i}`) }],
     ["services", "the same service twice", { serviceIds: ["plumber", "plumber"] }],
     ["services", "a service that is off", { serviceIds: ["closed"] }],
     ["work", "a phone number in the text", { about: "Call 98000 00002" }],
@@ -141,7 +141,7 @@ describe("saveWorkerProfile", () => {
     ["work", "a link in the text", { about: "see www.example" }],
     ["work", "a price with paise", { visitChargePaise: 150 }],
     ["area", "an unknown place", { homeAreaId: "up_kushinagar_nowhere" }],
-    ["area", "a radius above every plan", { radiusKm: 36 }],
+    ["area", "a radius above every plan", { radiusKm: 501 }],
     ["hours", "hours that end before they start", { workingHours: { mon: ["19:00", "09:00"] } }],
     ["hours", "a week without a working day", { workingHours: {} }],
   ])("%s: refuses %s", async (section, _name, change) => {

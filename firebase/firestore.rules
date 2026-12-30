@@ -247,12 +247,14 @@ service cloud.firestore {
           && isAddress(request.resource.data);
       }
 
-      // Written by Cloud Functions. The owner reads them and marks them as read.
+      // Written by Cloud Functions. The owner reads them, marks them as read and
+      // deletes them.
       match /notifications/{notificationId} {
         allow read: if isOwner(uid);
         allow update: if isOwner(uid)
           && changesOnly(['readAt'])
           && request.resource.data.readAt == request.time;
+        allow delete: if isOwner(uid);
       }
 
       // The address for push messages of one phone. Nobody reads it, not even

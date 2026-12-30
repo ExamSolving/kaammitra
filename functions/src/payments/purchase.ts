@@ -1,12 +1,14 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { z } from "zod";
 import { AppError } from "../core/errors.js";
+import { isEmulator } from "../core/callable.js";
 import type { CallContext, Dependencies } from "../core/secure_call.js";
 import type { Limits } from "../plans/plan_rules.js";
 import { configRef } from "../plans/rights.js";
 import { requireGoodStanding, toMillis } from "../workers/worker_record.js";
 import { quotePurchase, readPeriods, type Quote } from "../subscriptions/periods.js";
 import { isTestKey, type Keys } from "./keys.js";
+import { mayPay, PAYMENT_MODE } from "./mode.js";
 import type { Razorpay } from "./razorpay.js";
 import { checkPayment, type PaymentState } from "./settle_payment.js";
 import { isCheckoutSignature } from "./signatures.js";
@@ -30,7 +32,10 @@ export const proofInput = {
 };
 
 /** Checks everything that a purchase needs. Every read, no write. */
-export async function readPurchase({ db, tx, uid, now }: CallContext<unknown>, planId: string) {
+export async function readPurchase({ db, tx, uid, now, caller }: CallContext<unknown>, planId: string) {
+  if (!mayPay(caller.phone, PAYMENT_MODE, isEmulator)) {
+    throw new AppError("not-allowed-now", { fields: ["testPayments"] });
+  }
   const worker = (await tx.get(db.doc(`workers/${uid}`))).data();
   const plans = (await tx.get(configRef(db))).data()?.["plans"] as Data | undefined;
   const plan = (await tx.get(db.doc(`plans/${planId}`))).data();

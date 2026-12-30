@@ -15,6 +15,7 @@ import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firebase_backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/firestore_app_config_source.dart';
+import 'package:kaammitra_mobile/core/services/checkout_service.dart';
 import 'package:kaammitra_mobile/core/services/connection_service.dart';
 import 'package:kaammitra_mobile/core/services/device_connection_service.dart';
 import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
@@ -26,6 +27,7 @@ import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
 import 'package:kaammitra_mobile/core/services/push_service.dart';
+import 'package:kaammitra_mobile/core/services/razorpay_checkout.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/core/storage/shared_preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -124,7 +126,10 @@ Future<void> bootstrap() async {
           ),
         ),
         planRepositoryProvider.overrideWith(
-          (ref) => FirestorePlanRepository(FirebaseFirestore.instance),
+          (ref) => FirestorePlanRepository(
+            FirebaseFirestore.instance,
+            ref.watch(backendClientProvider),
+          ),
         ),
         discoveryRepositoryProvider.overrideWith(
           (ref) => FirestoreDiscoveryRepository(
@@ -153,6 +158,7 @@ Future<void> bootstrap() async {
             ref.watch(backendClientProvider),
           ),
         ),
+        checkoutServiceProvider.overrideWithValue(const RazorpayCheckout()),
         pushServiceProvider.overrideWithValue(const FirebasePushService()),
         deviceRepositoryProvider.overrideWith(
           (ref) => FirestoreDeviceRepository(

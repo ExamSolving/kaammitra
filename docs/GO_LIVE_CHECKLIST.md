@@ -140,7 +140,7 @@ No open critical or high fault. Critical: safety, private data, or nobody can us
 
 ## 7. Real payments, separate from the launch
 
-The app can start without this. Payments work only on the owner's computer until every line is done.
+The app can start without this. The live project takes only test money, from the two test phones, until every line is done.
 
 - [ ] Two weeks of test payments with the "Daily check" on every day and no unexplained difference (`TEST_PAYMENTS.md`)
 - [ ] Razorpay has verified the business and the bank account
@@ -149,7 +149,9 @@ The app can start without this. Payments work only on the owner's computer until
 - [ ] One person is responsible for refunds, disputes and the weekly comparison with the bank
 - [ ] The website has its own address in Firebase Hosting, with security headers like the portal
 - [ ] Live keys and a new webhook secret are in Secret Manager, typed in by the owner: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
-- [ ] `PAYMENTS_ARE_LIVE` in `functions/src/payments/mode.ts` is true, `websiteUrl` in the portal has the address, and the functions are deployed
+- [ ] Every test payment is refunded in the portal with "end the plan", while the test keys are still active
+- [ ] Decided how the Google Play version sells plans (`docs/decisions/0026-plans-in-the-app.md`)
+- [ ] `PAYMENT_MODE` in `functions/src/payments/mode.ts` is `live`, `websiteUrl` in the portal has the address, and the functions are deployed
 - [ ] Razorpay dashboard: webhook to `razorpayWebhook` with the events `order.paid`, `payment.authorized`, `payment.captured`, `payment.failed`, `refund.created`, `refund.processed`, `refund.failed` and all of `payment.dispute`
 - [ ] Capture is set to automatic in the Razorpay dashboard
 - [ ] One real payment of a small amount and its refund worked, and the bank received both

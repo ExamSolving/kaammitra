@@ -48,6 +48,7 @@ import 'package:kaammitra_mobile/features/support/presentation/help_screen.dart'
 import 'package:kaammitra_mobile/features/support/presentation/report_screen.dart';
 import 'package:kaammitra_mobile/features/support/presentation/ticket_screen.dart';
 import 'package:kaammitra_mobile/features/worker_dashboard/presentation/worker_dashboard_screen.dart';
+import 'package:kaammitra_mobile/features/worker_profile/application/worker_providers.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/worker_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/own_plan_screen.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/own_reviews_screen.dart';
@@ -419,7 +420,10 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
     path: 'register/:section',
     builder: (BuildContext context, GoRouterState state) {
       final WorkerSection section = _section(state);
-      final int step = registrationSteps.indexOf(section);
+      final List<WorkerSection> steps = ProviderScope.containerOf(
+        context,
+      ).read(registrationStepsProvider);
+      final int step = steps.indexOf(section);
       return WorkerSectionScreen(
         // Each step has its own form state.
         key: ValueKey<WorkerSection>(section),
@@ -427,13 +431,13 @@ final List<RouteBase> _workerProfileRoutes = <RouteBase>[
         isRegistration: true,
         onChooseArea: (String? selectedId) => _chooseArea(context, selectedId),
         onDone: () => context.go(
-          step + 1 < registrationSteps.length
-              ? AppRoutes.workerRegister(registrationSteps[step + 1].name)
+          step + 1 < steps.length
+              ? AppRoutes.workerRegister(steps[step + 1].name)
               : AppRoutes.workerSubmit,
         ),
         onBack: () => context.go(
           step > 0
-              ? AppRoutes.workerRegister(registrationSteps[step - 1].name)
+              ? AppRoutes.workerRegister(steps[step - 1].name)
               : AppRoutes.workerProfile,
         ),
       );

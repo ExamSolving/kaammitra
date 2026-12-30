@@ -70,6 +70,8 @@ export async function completeUnanswered(db: Firestore, now: Date): Promise<numb
       complete(now);
       return [toWorker(booking, id), toCustomer(booking, id)].map((to) => ({
         ...to,
+        // Nobody confirmed it, so the message must not say so.
+        about: undefined,
         type: "booking_completed" as const,
         state: "automatic",
       }));
@@ -124,7 +126,7 @@ export async function closeForgotten(db: Firestore, now: Date): Promise<number> 
           now,
           new Date(autoCompleteAt.getTime() + BOOKING_RULES.contactDays * DAY),
         );
-        return [{ ...toCustomer(booking, id), type: "booking_done", state: "system" }];
+        return [{ ...toCustomer(booking, id), about: undefined, type: "booking_done", state: "system" }];
       },
       now,
     );

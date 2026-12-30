@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaammitra_mobile/app/app.dart';
 import 'package:kaammitra_mobile/core/config/app_config.dart';
+import 'package:kaammitra_mobile/core/config/plan_sales.dart';
 import 'package:kaammitra_mobile/core/config/test_login.dart';
 import 'package:kaammitra_mobile/core/design/widgets/app_button.dart';
+import 'package:kaammitra_mobile/core/services/checkout_service.dart';
 import 'package:kaammitra_mobile/core/services/connection_service.dart';
 import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
@@ -52,7 +54,9 @@ Future<void> pumpApp(
   FakePushService? push,
   FakeDeviceRepository? devices,
   FakeNotificationRepository? notifications,
-  FakePlanRepository plan = const FakePlanRepository(),
+  FakePlanRepository? plan,
+  FakeCheckoutService? checkout,
+  bool sellsPlans = true,
   LocationService location = const FakeLocationService(),
   TestLogin? testLogin,
 }) async {
@@ -73,7 +77,11 @@ Future<void> pumpApp(
         profileRepositoryProvider.overrideWithValue(
           profiles ?? FakeProfileRepository(),
         ),
-        planRepositoryProvider.overrideWithValue(plan),
+        planRepositoryProvider.overrideWithValue(plan ?? FakePlanRepository()),
+        checkoutServiceProvider.overrideWithValue(
+          checkout ?? FakeCheckoutService(),
+        ),
+        sellsPlansProvider.overrideWithValue(sellsPlans),
         locationServiceProvider.overrideWithValue(location),
         photoUrlProvider.overrideWithValue(
           (String path) => 'https://example.com/$path',

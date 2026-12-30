@@ -60,8 +60,8 @@ describe("search keys", () => {
   });
 
   it("stay below the limit of a record", () => {
-    const many = Array.from({ length: 200 }, (_, i) => ({ id: `p${i}`, latitude: 26.9 + i / 1e5, longitude: 83.97 }));
-    expect(searchKeys(worker({ serviceIds: ["a", "b", "c"] }), many)).toHaveLength(240);
+    const many = Array.from({ length: 2000 }, (_, i) => ({ id: `p${i}`, latitude: 26.9 + i / 1e5, longitude: 83.97 }));
+    expect(searchKeys(worker({ serviceIds: ["a", "b", "c"] }), many)).toHaveLength(1500);
   });
 
   it("use the same distance as the app", () => {

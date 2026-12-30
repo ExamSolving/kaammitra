@@ -15,6 +15,7 @@ import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/area
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/basics_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/hours_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/photos_form.dart';
+import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/plan_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/services_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/forms/work_form.dart';
 import 'package:kaammitra_mobile/features/worker_profile/presentation/widgets/prepared_card.dart';
@@ -45,7 +46,8 @@ class WorkerSectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final int step = registrationSteps.indexOf(section) + 1;
+    final List<WorkerSection> steps = ref.watch(registrationStepsProvider);
+    final int step = steps.indexOf(section) + 1;
 
     return Scaffold(
       appBar: BrandAppBar(
@@ -58,8 +60,8 @@ class WorkerSectionScreen extends ConsumerWidget {
           if (isRegistration)
             StepBar(
               step: step,
-              steps: registrationSteps.length + 1,
-              label: l10n.workerStep(step, registrationSteps.length + 1),
+              steps: steps.length + 1,
+              label: l10n.workerStep(step, steps.length + 1),
             ),
           Expanded(
             child: ref
@@ -116,6 +118,11 @@ class WorkerSectionScreen extends ConsumerWidget {
       );
     }
     return switch (section) {
+      WorkerSection.plan => PlanForm(
+        initial: profile.chosenTier,
+        saveLabel: label,
+        onSaved: saved,
+      ),
       WorkerSection.basics || WorkerSection.services => ServicesForm(
         initial: profile.serviceIds,
         isLocked: isLocked,

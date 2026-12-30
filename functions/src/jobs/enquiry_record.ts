@@ -1,4 +1,5 @@
 import type { Firestore, Transaction } from "firebase-admin/firestore";
+import type { JobAbout } from "../core/job_texts.js";
 import type { NotificationInput } from "../core/notifications.js";
 import { countForWorker } from "./worker_stats.js";
 
@@ -9,14 +10,28 @@ export interface Database {
   tx: Transaction;
 }
 
+/** For the text of a message. `person` is whom the receiver deals with. */
+function about(job: JobData, person: unknown): JobAbout {
+  const service = (job["serviceName"] ?? {}) as Partial<JobAbout["service"]>;
+  return {
+    person: String(person ?? ""),
+    service: { en: service.en ?? "", hi: service.hi ?? "" },
+    // A booking and an enquiry name the day differently.
+    date: String(job["scheduledDate"] ?? job["preferredDate"] ?? ""),
+    slot: String(job["timeSlot"] ?? ""),
+  };
+}
+
 /** The two sides open different pages, so each has its own kind. */
 export const toWorker = (enquiry: JobData, enquiryId: string) => ({
   uid: String(enquiry["workerId"]),
   target: { kind: "received_enquiry", id: enquiryId },
+  about: about(enquiry, enquiry["customerFirstName"]),
 });
 export const toCustomer = (enquiry: JobData, enquiryId: string) => ({
   uid: String(enquiry["customerId"]),
   target: { kind: "sent_enquiry", id: enquiryId },
+  about: about(enquiry, enquiry["workerName"]),
 });
 
 export const lockPath = (enquiry: JobData): string =>

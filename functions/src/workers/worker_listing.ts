@@ -5,7 +5,7 @@ import { toMillis, type WorkerData } from "./worker_record.js";
 /** Stands for every service, so the home page needs one simple search. */
 export const ANY_SERVICE = "any";
 /** Keeps a worker's record small. The nearest places come first. */
-const MAX_PLACES = 60;
+const MAX_KEYS = 1500;
 const DAY = 24 * 60 * 60 * 1000;
 
 export interface Place {
@@ -38,10 +38,11 @@ export function searchKeys(worker: WorkerData, places: Place[]): string[] {
   const covered = places
     .map((place) => ({ id: place.id, km: distanceKm(home, place) }))
     .filter(({ km }) => km <= radius)
-    .sort((a, b) => a.km - b.km || (a.id < b.id ? -1 : 1))
-    .slice(0, MAX_PLACES);
+    .sort((a, b) => a.km - b.km || (a.id < b.id ? -1 : 1));
   const services = [ANY_SERVICE, ...((worker["shownServiceIds"] ?? []) as string[])];
-  return covered.flatMap(({ id }) => services.map((service) => `${service}|${id}`));
+  return covered
+    .slice(0, Math.floor(MAX_KEYS / services.length))
+    .flatMap(({ id }) => services.map((service) => `${service}|${id}`));
 }
 
 /**
@@ -71,7 +72,7 @@ export function rankScore(
   const completeness =
     (worker["about"] ? 0.3 : 0) +
     (worker["startingPricePaise"] != null ? 0.3 : 0) +
-    (number("shownPhotos", 0) >= 2 ? 0.4 : 0);
+    (number("shownPhotos", 0) >= 1 ? 0.4 : 0);
 
   const score = rating * 30 + response * 20 + completion * 15 + activity * 15 + completeness * 10 + boost;
   return Math.round(score * 10) / 10;

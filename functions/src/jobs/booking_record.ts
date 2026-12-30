@@ -19,6 +19,8 @@ const COPIED = [
 export function newBooking(enquiryId: string, enquiry: JobData, now: Date): JobData {
   return {
     ...Object.fromEntries(COPIED.map((field) => [field, enquiry[field]])),
+    // Missing in enquiries from before 30 December 2026.
+    serviceName: enquiry["serviceName"] ?? null,
     enquiryId,
     scheduledDate: enquiry["preferredDate"],
     rescheduleProposal: null,

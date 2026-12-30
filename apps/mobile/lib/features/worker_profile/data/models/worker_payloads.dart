@@ -18,6 +18,11 @@ abstract final class WorkerPayloads {
     'whatsappPhone': whatsappPhone,
   };
 
+  static Map<String, Object?> plan(String tier) => <String, Object?>{
+    'section': 'plan',
+    'tier': tier,
+  };
+
   static Map<String, Object?> services(List<String> serviceIds) =>
       <String, Object?>{'section': 'services', 'serviceIds': serviceIds};
 

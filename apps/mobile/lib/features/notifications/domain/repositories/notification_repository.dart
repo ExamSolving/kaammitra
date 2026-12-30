@@ -5,4 +5,7 @@ abstract interface class NotificationRepository {
   Stream<List<AppNotification>> watch(String uid);
 
   Future<void> markRead(String uid, Iterable<String> notificationIds);
+
+  /// For good. Without internet the phone deletes them on the server later.
+  Future<void> delete(String uid, Iterable<String> notificationIds);
 }

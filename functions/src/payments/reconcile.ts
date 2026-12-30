@@ -1,8 +1,7 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { logger } from "firebase-functions/v2";
-import { onSchedule } from "firebase-functions/v2/scheduler";
 import { z } from "zod";
-import { firestore, secureCallable } from "../core/callable.js";
+import { secureCallable } from "../core/callable.js";
 import { AppError } from "../core/errors.js";
 import type { StaffCallOptions } from "../core/secure_call.js";
 import { toMillis } from "../core/time.js";
@@ -228,11 +227,3 @@ export const runReconciliation = secureCallable(runReconciliationOptions(payment
   ...keySecrets,
   timeoutSeconds: 540,
 });
-
-export const reconcilePayments = onSchedule(
-  { schedule: "10 3 * * *", timeZone: "Asia/Kolkata", maxInstances: 1, retryCount: 3, ...keySecrets, timeoutSeconds: 540 },
-  async () => {
-    const now = new Date();
-    await reconcileDay({ db: firestore(), razorpay: paymentServices.razorpay }, indiaDate(new Date(now.getTime() - DAY)), now);
-  },
-);

@@ -6,7 +6,7 @@ import { hashToken, runSecureCall, type SecureCallOptions } from "../../src/core
 import { readSettings } from "../../src/core/settings.js";
 import { confirmPaymentOptions, createPurchaseOrderOptions } from "../../src/payments/buy_plan.js";
 import { checkKeys } from "../../src/payments/keys.js";
-import { PAYMENTS_ARE_LIVE } from "../../src/payments/mode.js";
+import { mayPay, PAYMENT_MODE, TEST_PAYERS } from "../../src/payments/mode.js";
 import { issuePayLinkOptions, payWithLinkOptions, shortName } from "../../src/payments/pay_links.js";
 import { razorpayClient } from "../../src/payments/razorpay.js";
 import { financialYear } from "../../src/payments/settle_payment.js";
@@ -430,6 +430,7 @@ describe("small rules", () => {
     expect(checkKeys(live, KEYS.secret, "live").id).toBe(live);
     for (const [id, secret, mode] of [
       [live, KEYS.secret, "local"],
+      [live, KEYS.secret, "test"],
       [KEYS.id, KEYS.secret, "live"],
       [KEYS.id, KEYS.secret, "off"],
       [live, KEYS.secret, "off"],
@@ -439,7 +440,15 @@ describe("small rules", () => {
       expect(() => checkKeys(id, secret, mode)).toThrow(AppError);
     }
     // Changed by the owner on purpose, never by accident.
-    expect(PAYMENTS_ARE_LIVE).toBe(false);
+    expect(PAYMENT_MODE).toBe("test");
+    expect(checkKeys(KEYS.id, KEYS.secret, "test")).toEqual(KEYS);
+  });
+
+  it("let only the test phones pay with test money on the live project", () => {
+    expect(mayPay(TEST_PAYERS[0]!, "test", false)).toBe(true);
+    expect(mayPay("+919999999999", "test", false)).toBe(false);
+    expect(mayPay("+919999999999", "live", false)).toBe(true);
+    expect(mayPay("+919999999999", "test", true)).toBe(true);
   });
 
   it("know India's financial year and short names", () => {

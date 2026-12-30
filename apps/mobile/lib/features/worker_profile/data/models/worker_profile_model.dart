@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:kaammitra_mobile/core/config/plan_settings.dart';
 import 'package:kaammitra_mobile/core/utils/rating_totals.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/prepared_profile.dart';
 import 'package:kaammitra_mobile/features/worker_profile/domain/entities/work_photo.dart';
@@ -46,6 +47,7 @@ abstract final class WorkerProfileModel {
       rating: RatingTotals.fromMap(data),
       isPaused: accountStatus == 'paused',
       isBlocked: accountStatus == 'suspended' || accountStatus == 'banned',
+      chosenTier: _text(data['chosenTier']) ?? PlanOffer.freeTier,
       createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
     );
   }

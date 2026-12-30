@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kaammitra_mobile/app/presentation/push_banner.dart';
 import 'package:kaammitra_mobile/app/providers/app_preferences_controller.dart';
 import 'package:kaammitra_mobile/app/providers/area_sync.dart';
 import 'package:kaammitra_mobile/app/providers/notification_sync.dart';
@@ -39,7 +40,7 @@ class KaamMitraApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       builder: (BuildContext context, Widget? page) =>
-          ConnectionFrame(child: page!),
+          ConnectionFrame(child: PushBannerLayer(child: page!)),
       scaffoldMessengerKey: ref.watch(messengerKeyProvider),
       routerConfig: ref.watch(appRouterProvider),
     );

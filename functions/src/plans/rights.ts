@@ -84,16 +84,41 @@ export function rightsOf(
 export const configRef = (db: Firestore) => db.doc("app_config/public");
 export const entitlementRef = (db: Firestore, uid: string) => db.doc(`workers/${uid}/private/entitlement`);
 
-/** Reads what `rightsOf` needs. Like every read, it comes before a write. */
-export async function readRights(
-  { db, tx }: { db: Firestore; tx: Transaction },
+/** What is on sale, saved with the public settings so nobody reads it twice. */
+export interface Offer {
+  id: string;
+  tier: Tier;
+  name: { en: string; hi: string };
+  durationDays: number;
+  pricePaise: number;
+  limits: Limits;
+}
+
+const offersOf = (config: Data | undefined): Data[] => {
+  const plans = isObject(config?.["plans"]) ? config["plans"] : {};
+  return Array.isArray(plans["offer"]) ? plans["offer"].filter(isObject) : [];
+};
+
+export const isOnSale = (config: Data | undefined, tier: string): boolean =>
+  offersOf(config).some((offer) => offer["tier"] === tier);
+
+/**
+ * What a worker may enter. Somebody who chose a larger plan fills in everything
+ * for it before paying. Customers see only what `rightsOf` allows, so this
+ * gives nothing away.
+ */
+export async function readEntryLimits(
+  database: { db: Firestore; tx: Transaction },
   uid: string,
   worker: WorkerData | undefined,
   now: Date,
-): Promise<Rights> {
-  const config = (await tx.get(configRef(db))).data();
-  const entitlement = worker ? (await tx.get(entitlementRef(db, uid))).data() : undefined;
-  return rightsOf(config, worker, entitlement, now);
+): Promise<Limits> {
+  const config = (await database.tx.get(configRef(database.db))).data();
+  const entitlement = worker ? (await database.tx.get(entitlementRef(database.db, uid))).data() : undefined;
+  const { state, limits } = rightsOf(config, worker, entitlement, now);
+  const chosen = offersOf(config).find((offer) => offer["tier"] === worker?.["chosenTier"]);
+  const wanted = readLimits(chosen?.["limits"]);
+  return wanted && state !== "pilot" ? best(limits, wanted) : limits;
 }
 
 /** The main service first; the rest comes back with a larger plan. */

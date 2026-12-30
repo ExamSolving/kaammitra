@@ -62,5 +62,6 @@ PlanSettings _plans(Object? value) {
     startedAt: time('startedAt'),
     trialUntil: time('trialUntil'),
     freeLimits: PlanLimits.fromMap(value['freeLimits']) ?? PlanLimits.free,
+    offers: PlanOffer.listFrom(value['offer']),
   );
 }

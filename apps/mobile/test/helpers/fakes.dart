@@ -5,6 +5,7 @@ import 'package:kaammitra_mobile/core/config/app_config.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/errors/error_reporter.dart';
 import 'package:kaammitra_mobile/core/localization/localized_text.dart';
+import 'package:kaammitra_mobile/core/services/checkout_service.dart';
 import 'package:kaammitra_mobile/core/services/connection_service.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
@@ -174,13 +175,57 @@ class FakeAppConfigSource implements AppConfigSource {
 }
 
 class FakePlanRepository implements PlanRepository {
-  const FakePlanRepository([this.entitlement]);
+  FakePlanRepository([this.entitlement]);
 
   final Entitlement? entitlement;
+  final List<String> ordered = <String>[];
+  final List<CheckoutProof?> proofs = <CheckoutProof?>[];
+  PlanPayment payment = PlanPayment.paid;
+
+  /// When set, the last step fails after the money was paid.
+  Exception? finishError;
+
+  @override
+  Future<CheckoutOrder> createOrder(String planId) async {
+    ordered.add(planId);
+    return const CheckoutOrder(
+      paymentId: 'payment1',
+      orderId: 'order_1',
+      keyId: 'rzp_test_x',
+      amountPaise: 9900,
+    );
+  }
+
+  @override
+  Future<PlanPayment> finishPayment(
+    String paymentId,
+    CheckoutProof? proof,
+  ) async {
+    proofs.add(proof);
+    if (finishError case final Exception error) {
+      throw error;
+    }
+    return payment;
+  }
 
   @override
   Stream<Entitlement?> watchEntitlement(String uid) =>
       Stream<Entitlement?>.value(entitlement);
+}
+
+class FakeCheckoutService implements CheckoutService {
+  /// Null when the person closes the window.
+  CheckoutProof? proof = const CheckoutProof(
+    paymentId: 'pay_1',
+    signature: 'signed',
+  );
+
+  @override
+  Future<CheckoutProof?> pay(
+    CheckoutOrder order, {
+    required String description,
+    required String? phone,
+  }) async => proof;
 }
 
 /// Accepts the code 123456.
@@ -471,6 +516,9 @@ class FakeWorkerRepository implements WorkerRepository {
   Future<PreparedProfile?> getPrepared(String phone) async => prepared;
 
   @override
+  Future<void> savePlan(String tier) => _change(chosenTier: tier);
+
+  @override
   Future<void> claimPrepared() => _change(
     displayName: prepared?.displayName,
     serviceIds: prepared?.serviceIds,
@@ -487,6 +535,9 @@ class FakeWorkerRepository implements WorkerRepository {
   @override
   Future<String?> getWhatsappPhone(String uid) async => whatsappPhone;
 
+  /// As if the server sent another version.
+  void change(WorkerProfile value) => _profiles.add(profile = value);
+
   /// Like the server, the change is seen before the answer arrives.
   Future<void> _change({
     String? displayName,
@@ -501,6 +552,7 @@ class FakeWorkerRepository implements WorkerRepository {
     DateTime? availableFrom,
     Verification? verification,
     bool? isPaused,
+    String? chosenTier,
   }) async {
     final Exception? failure = error;
     if (failure != null) {
@@ -508,6 +560,7 @@ class FakeWorkerRepository implements WorkerRepository {
     }
     final WorkerProfile? old = profile;
     profile = WorkerProfile(
+      chosenTier: chosenTier ?? old?.chosenTier ?? 'free',
       uid: 'u1',
       displayName: displayName ?? old?.displayName ?? '',
       photoPath: photoPath ?? old?.photoPath,
@@ -776,7 +829,7 @@ class FakePushService implements PushService {
 
   bool allowed;
   final bool grantsPermission;
-  final Exception? tokenError;
+  Exception? tokenError;
   bool openedSettings = false;
   int _address = 1;
   final StreamController<PushTap> tapped = StreamController<PushTap>();
@@ -802,6 +855,30 @@ class FakePushService implements PushService {
 
   @override
   Stream<PushTap> taps() => tapped.stream;
+
+  final StreamController<PushMessage> arrived = StreamController<PushMessage>();
+  int signals = 0;
+  final Set<String> cleared = <String>{};
+
+  @override
+  Stream<PushMessage> arrivals() => arrived.stream;
+
+  final List<PushMessage> shown = <PushMessage>[];
+
+  @override
+  Future<bool> show(PushMessage message) async {
+    if (allowed) {
+      shown.add(message);
+    }
+    return allowed;
+  }
+
+  @override
+  Future<void> signal() async => signals++;
+
+  @override
+  Future<void> clear(Iterable<String> notificationIds) async =>
+      cleared.addAll(notificationIds);
 }
 
 /// The address for messages by person.
@@ -842,6 +919,21 @@ class FakeNotificationRepository implements NotificationRepository {
   void _emit(List<AppNotification> next) {
     items = next;
     _changes.add(next);
+  }
+
+  /// When set, deleting fails with this error.
+  Exception? error;
+
+  @override
+  Future<void> delete(String uid, Iterable<String> notificationIds) async {
+    final Exception? failure = error;
+    if (failure != null) {
+      throw failure;
+    }
+    _emit(<AppNotification>[
+      for (final AppNotification item in items)
+        if (!notificationIds.contains(item.id)) item,
+    ]);
   }
 
   @override

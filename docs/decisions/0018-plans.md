@@ -1,6 +1,6 @@
 # 0018: Plans and entitlements
 
-**Date:** 27 December 2026
+**Date:** 27 December 2026. Limits and the page in the app changed in 0026.
 
 M17 was built before the pilot, on the owner's wish. The gate (60 workers, 200 finished jobs, 70% answered within 2 hours) still decides when plans are **switched on**.
 

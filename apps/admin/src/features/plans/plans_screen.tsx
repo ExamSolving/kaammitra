@@ -14,7 +14,7 @@ import { formatDateTime, formatRupees } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { en } from "@/text/en";
 import { usePlanActions, usePlans, usePlanSwitch } from "./api";
-import { versionOf, type Limits, type Plan, type PlanSwitch } from "./plan";
+import { isUnlimited, versionOf, type Limits, type Plan, type PlanSwitch } from "./plan";
 import { PlanDialog } from "./plan_dialog";
 import { SwitchDialog } from "./switch_dialog";
 
@@ -27,7 +27,11 @@ type Open =
 
 export const LimitsText = ({ limits }: { limits: Limits }) => (
   <>
-    <span className="block">{text.summary(limits.services, limits.portfolio, limits.radiusKm)}</span>
+    <span className="block">{text.summary(
+        isUnlimited("services", limits.services) ? null : limits.services,
+        limits.portfolio,
+        isUnlimited("radiusKm", limits.radiusKm) ? null : limits.radiusKm,
+      )}</span>
     {(limits.rankBoost > 0 || limits.featuredDays > 0) && (
       <span className="block text-sm text-ink-muted">{text.extras(limits.rankBoost, limits.featuredDays)}</span>
     )}
@@ -92,11 +96,9 @@ export function PlansScreen() {
       actions={
         mayEdit && (
           <>
-            {plans.data?.length === 0 && (
-              <Button kind="secondary" onClick={() => setOpen({ kind: "recommended" })}>
-                {text.recommended}
-              </Button>
-            )}
+            <Button kind="secondary" onClick={() => setOpen({ kind: "recommended" })}>
+              {text.recommended}
+            </Button>
             <Button onClick={() => setOpen({ kind: "new" })}>{text.add}</Button>
           </>
         )
@@ -178,7 +180,7 @@ function ConfirmDialog({
         saveLabel={label}
         isDanger={open.kind === "retire"}
         onSave={(reason) =>
-          change(plan ? { action: open.kind, planId: plan.id, reason } : { action: "add_recommended", reason })
+          change(plan ? { action: open.kind, planId: plan.id, reason } : { action: "use_recommended", reason })
         }
       >
         {plan && (
