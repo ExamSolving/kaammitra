@@ -5,11 +5,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:kaammitra_mobile/core/errors/app_failure.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_client.dart';
 import 'package:kaammitra_mobile/core/firebase/backend_error_mapper.dart';
+import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/jobs/data/models/job_models.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/live_location.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/repositories/job_repository.dart';
 
 typedef _Snapshot = DocumentSnapshot<Map<String, dynamic>>;
@@ -88,6 +90,52 @@ class FirestoreJobRepository implements JobRepository {
         // The rules hide it some days after the work.
         return null;
       }
+      throw mapBackendError(status: error.code);
+    }
+  }
+
+  DocumentReference<Map<String, dynamic>> _live(String id) =>
+      _firestore.doc('bookings/$id/live/customer');
+
+  @override
+  Stream<LiveLocation?> watchLiveLocation(String id) async* {
+    while (true) {
+      try {
+        await for (final _Snapshot snapshot in _live(id).snapshots()) {
+          yield JobModels.liveLocation(snapshot.data());
+        }
+      } on FirebaseException {
+        // The rules hide an old one. A new one may come while the page is open.
+        yield null;
+      }
+      await Future<void>.delayed(const Duration(minutes: 1));
+    }
+  }
+
+  @override
+  Future<void> shareLocation(
+    Enquiry enquiry,
+    GeoPosition position, {
+    required DateTime until,
+  }) async {
+    try {
+      await _live(enquiry.id).set(<String, Object?>{
+        'customerId': enquiry.customerId,
+        'participants': <String>[enquiry.customerId, enquiry.workerId],
+        'geo': GeoPoint(position.latitude, position.longitude),
+        'updatedAt': FieldValue.serverTimestamp(),
+        'expireAt': Timestamp.fromDate(until),
+      });
+    } on FirebaseException catch (error) {
+      throw mapBackendError(status: error.code);
+    }
+  }
+
+  @override
+  Future<void> stopSharing(String id) async {
+    try {
+      await _live(id).delete();
+    } on FirebaseException catch (error) {
       throw mapBackendError(status: error.code);
     }
   }

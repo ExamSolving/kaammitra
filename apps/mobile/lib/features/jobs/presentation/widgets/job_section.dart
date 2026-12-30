@@ -6,6 +6,7 @@ import 'package:kaammitra_mobile/core/design/widgets/notice_parts.dart';
 import 'package:kaammitra_mobile/core/design/widgets/skeleton.dart';
 import 'package:kaammitra_mobile/core/errors/failure_messages.dart';
 import 'package:kaammitra_mobile/features/jobs/application/job_providers.dart';
+import 'package:kaammitra_mobile/features/jobs/application/location_share.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_texts.dart';
@@ -13,6 +14,7 @@ import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_actions.
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_contact_card.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_progress.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/widgets/job_timeline.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/widgets/share_location_card.dart';
 import 'package:kaammitra_mobile/features/reviews/presentation/widgets/job_review.dart';
 import 'package:kaammitra_mobile/l10n/generated/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +26,7 @@ class JobSection extends ConsumerWidget {
     required this.isWorker,
     this.onBookAgain,
     this.onReview,
+    this.onOpenMap,
     super.key,
   });
 
@@ -34,6 +37,9 @@ class JobSection extends ConsumerWidget {
   /// Opens the review with the chosen stars, or with null to change it. Only
   /// for customers.
   final ValueChanged<int?>? onReview;
+
+  /// Only for workers.
+  final VoidCallback? onOpenMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,8 +117,17 @@ class JobSection extends ConsumerWidget {
             completedAt: booking.completedAt,
             onWrite: onReview,
           ),
+        if (!isWorker && needsWay(booking.status)) ...<Widget>[
+          ShareLocationCard(enquiry: enquiry),
+          gap,
+        ],
         if (booking.status != BookingStatus.cancelled) ...<Widget>[
-          JobContactCard(enquiry: enquiry, isWorker: isWorker),
+          JobContactCard(
+            enquiry: enquiry,
+            isWorker: isWorker,
+            needsWay: needsWay(booking.status),
+            onOpenMap: onOpenMap,
+          ),
           gap,
         ],
         JobTimeline(booking: booking),

@@ -7,6 +7,7 @@ import 'package:kaammitra_mobile/features/discovery/domain/repositories/discover
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/live_location.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/repositories/job_repository.dart';
 
 final jobRepositoryProvider = Provider<JobRepository>(
@@ -62,6 +63,13 @@ final bookingProvider = StreamProvider.autoDispose.family<Booking?, String>((
 final jobContactProvider = FutureProvider.autoDispose
     .family<JobContact?, String>(
       (ref, String id) => ref.watch(jobRepositoryProvider).getContact(id),
+    );
+
+/// Only pages of agreed work ask for it, so it is read only while it is seen.
+final liveLocationProvider = StreamProvider.autoDispose
+    .family<LiveLocation?, String>(
+      (ref, String id) =>
+          ref.watch(jobRepositoryProvider).watchLiveLocation(id),
     );
 
 const int _alternatives = 3;

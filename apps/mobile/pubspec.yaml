@@ -1,7 +1,7 @@
 name: kaammitra_mobile
 description: KaamMitra Android app for customers and workers.
 publish_to: none
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.12.0
@@ -22,6 +22,7 @@ dependencies:
   flutter_riverpod: ^3.3.0
   geolocator: ^14.0.2
   go_router: ^18.0.0
+  google_maps_flutter: ^2.18.1
   image_picker: ^1.2.3
   intl: ^0.20.2
   material_ui: ^1.0.0

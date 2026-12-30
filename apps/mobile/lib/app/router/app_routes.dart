@@ -81,6 +81,7 @@ abstract final class AppRoutes {
   static const String workerPrefix = '/w/';
   static const String workerDashboard = '/w/dashboard';
   static const String workerJobs = '/w/jobs';
+  static String jobMap(String id) => '$workerJobs/$id/map';
   static String workerJob(String id) => '$workerJobs/$id';
   static const String workerProfile = '/w/profile';
   static const String workerMore = '/w/more';

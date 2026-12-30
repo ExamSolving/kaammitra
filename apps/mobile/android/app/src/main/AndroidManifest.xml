@@ -3,7 +3,8 @@
     <!-- Notices when the connection is lost and when it is back. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Approximate finds the locality. Exact is used only when a person
-         saves the position of an address. Both are optional. -->
+         saves the position of an address or shares it with a worker, and only
+         while the app is open. Both are optional. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- Asked for only after an explanation (Android 13 and newer). -->
@@ -45,6 +46,10 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
             android:resource="@color/brand_blue" />
+        <!-- From android/maps.properties. Empty means: no map inside the app. -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

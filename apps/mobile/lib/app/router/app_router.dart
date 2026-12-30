@@ -36,6 +36,7 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_form_screen.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/enquiry_screen.dart';
 import 'package:kaammitra_mobile/features/jobs/presentation/job_list_screen.dart';
+import 'package:kaammitra_mobile/features/jobs/presentation/job_map_screen.dart';
 import 'package:kaammitra_mobile/features/legal/presentation/legal_screen.dart';
 import 'package:kaammitra_mobile/features/notifications/domain/entities/app_notification.dart';
 import 'package:kaammitra_mobile/features/notifications/presentation/notifications_screen.dart';
@@ -355,10 +356,21 @@ GoRoute _jobRoute({required bool isWorker}) => GoRoute(
         ? null
         : (int? stars) =>
               context.go(AppRoutes.review(state.pathParameters['id']!, stars)),
+    onOpenMap: isWorker
+        ? () => context.go(AppRoutes.jobMap(state.pathParameters['id']!))
+        : null,
     onBack: () => context.pop(),
   ),
   routes: <RouteBase>[
-    if (!isWorker)
+    if (isWorker)
+      GoRoute(
+        path: 'map',
+        builder: (BuildContext context, GoRouterState state) => JobMapScreen(
+          jobId: state.pathParameters['id']!,
+          onBack: () => context.pop(),
+        ),
+      )
+    else
       GoRoute(
         path: 'review',
         builder: (BuildContext context, GoRouterState state) =>

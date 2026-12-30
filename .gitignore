@@ -6,6 +6,7 @@ node_modules/
 *.jks
 *.keystore
 key.properties
+maps.properties
 service-account*.json
 .firebase/
 *-debug.log

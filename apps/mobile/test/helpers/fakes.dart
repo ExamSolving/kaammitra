@@ -32,6 +32,7 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/live_location.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/repositories/job_repository.dart';
 import 'package:kaammitra_mobile/features/legal/domain/entities/legal_notice.dart';
 import 'package:kaammitra_mobile/features/legal/domain/repositories/legal_repository.dart';
@@ -126,7 +127,9 @@ class FakeErrorReporter implements ErrorReporter {
 }
 
 class FakeLocationService implements LocationService {
-  const FakeLocationService({this.position, this.error});
+  const FakeLocationService({this.position, this.error, this.moves});
+
+  final StreamController<GeoPosition>? moves;
 
   final GeoPosition? position;
   final Exception? error;
@@ -134,6 +137,10 @@ class FakeLocationService implements LocationService {
   @override
   Future<GeoPosition> currentPosition({bool isExact = false}) async =>
       position ?? (throw error ?? const LocationDeniedFailure('test'));
+
+  @override
+  Stream<GeoPosition> watchPosition() =>
+      moves?.stream ?? const Stream<GeoPosition>.empty();
 }
 
 const ServiceArea padrauna = ServiceArea(
@@ -1034,14 +1041,46 @@ class FakeJobRepository implements JobRepository {
         all.where((Enquiry item) => item.id == id).firstOrNull,
   );
 
+  LiveLocation? live;
+  final StreamController<LiveLocation?> _live =
+      StreamController<LiveLocation?>.broadcast();
+
   @override
-  Future<JobContact?> getContact(String id) async => const JobContact(
+  Stream<LiveLocation?> watchLiveLocation(String id) async* {
+    yield live;
+    yield* _live.stream;
+  }
+
+  @override
+  Future<void> shareLocation(
+    Enquiry enquiry,
+    GeoPosition position, {
+    required DateTime until,
+  }) async {
+    _check();
+    _live.add(
+      live = LiveLocation(
+        position: position,
+        updatedAt: DateTime(2027, 5, 1, 10, 5),
+        until: until,
+      ),
+    );
+  }
+
+  @override
+  Future<void> stopSharing(String id) async => _live.add(live = null);
+
+  /// A phone may know only the address in words.
+  bool hasPosition = true;
+
+  @override
+  Future<JobContact?> getContact(String id) async => JobContact(
     customerPhone: '+919800000001',
     workerPhone: '+919800000002',
     line1: 'House 12',
     landmark: '',
     pincode: '274304',
-    position: GeoPosition(26.9, 83.97),
+    position: hasPosition ? const GeoPosition(26.9, 83.97) : null,
   );
 
   @override

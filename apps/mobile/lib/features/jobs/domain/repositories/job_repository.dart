@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:kaammitra_mobile/core/utils/geo.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/live_location.dart';
 
 /// Every method throws an `AppFailure` on error.
 abstract interface class JobRepository {
@@ -51,6 +53,19 @@ abstract interface class JobRepository {
   Future<void> proposeTime(String id, DateTime day, TimeSlot slot);
 
   Future<void> answerProposal(String id, {required bool isAccepted});
+
+  /// Null while the customer shares nothing.
+  Stream<LiveLocation?> watchLiveLocation(String id);
+
+  /// Written directly, without a Cloud Function, so it costs almost nothing.
+  /// The rules allow it only to the customer, and only before the work is done.
+  Future<void> shareLocation(
+    Enquiry enquiry,
+    GeoPosition position, {
+    required DateTime until,
+  });
+
+  Future<void> stopSharing(String id);
 
   Future<void> cancelBooking(String id, BookingCancelReason reason);
 }

@@ -42,6 +42,7 @@
     { "collectionGroup": "rate_limits", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "request_keys", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "notifications", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "live", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "assisted_drafts", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "payment_events", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "pay_links", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },

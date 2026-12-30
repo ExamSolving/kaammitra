@@ -135,6 +135,43 @@ service cloud.firestore {
       match /events/{eventId} {
         allow read: if isAnyStaff();
       }
+
+      // Where the customer is now. The customer writes it directly and only for
+      // the worker of this job, for at most two hours. An empty record is
+      // readable, so that the worker's phone can wait for it.
+      match /live/customer {
+        function isLive(data) {
+          return data.keys().hasOnly(['customerId', 'participants', 'geo', 'updatedAt', 'expireAt'])
+            && data.customerId == request.auth.uid
+            && data.geo is latlng
+            && data.updatedAt == request.time
+            && data.expireAt is timestamp
+            && data.expireAt > request.time
+            // Ten minutes more, for phones whose clock is not exact.
+            && data.expireAt <= request.time + duration.value(130, 'm');
+        }
+        function isOwnOpenBooking(data) {
+          let booking = get(/databases/$(database)/documents/bookings/$(bookingId)).data;
+          return booking.customerId == request.auth.uid
+            && booking.status in ['confirmed', 'in_progress']
+            && data.participants == booking.participants;
+        }
+        allow get: if request.auth != null
+          && (resource == null
+            || resource.data.customerId == request.auth.uid
+            || (request.auth.uid in resource.data.participants
+              && request.time < resource.data.expireAt));
+        allow create: if request.auth != null
+          && isLive(request.resource.data)
+          && isOwnOpenBooking(request.resource.data);
+        // The booking is read again only for a new time, not for each step.
+        allow update: if isOwner(resource.data.customerId)
+          && isLive(request.resource.data)
+          && ((request.resource.data.expireAt == resource.data.expireAt
+              && request.resource.data.participants == resource.data.participants)
+            || isOwnOpenBooking(request.resource.data));
+        allow delete: if isOwner(resource.data.customerId);
+      }
     }
 
     // Guests read published reviews. The author also sees one that waits for

@@ -16,6 +16,15 @@ rootProject.file("key.properties").let { file ->
     }
 }
 
+// The key for Google Maps, limited to this app in the Google Cloud console.
+// Without this file everything works except the map inside the app.
+val maps = Properties()
+rootProject.file("maps.properties").let { file ->
+    if (file.exists()) {
+        file.inputStream().use { maps.load(it) }
+    }
+}
+
 android {
     namespace = "com.appvora.kaammitra"
     compileSdk = flutter.compileSdkVersion
@@ -34,6 +43,7 @@ android {
         targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = maps.getProperty("MAPS_API_KEY", "").trim()
     }
 
     signingConfigs {

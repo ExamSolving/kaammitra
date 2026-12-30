@@ -128,7 +128,7 @@ Answer for version 1, which has no payments and no advertising.
 | Phone number | Needed for an account | App functions, account, safety |
 | User IDs | Needed for an account | App functions, account |
 | Address | Optional | App functions |
-| Approximate and precise location | Optional; only when the user saves the position of an address | App functions |
+| Approximate and precise location | Optional; only when the user saves the position of an address, or shares the live position with the worker of a job (deleted within about a day after two hours) | App functions |
 | Photos | Optional; profile, earlier work, problem at home | App functions |
 | Other content by users (descriptions, reviews, questions) | Optional | App functions, safety |
 | App interactions (which worker was contacted, last start) | Needed | App functions, safety |

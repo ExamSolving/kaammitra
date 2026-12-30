@@ -4,6 +4,7 @@ import 'package:kaammitra_mobile/features/jobs/domain/entities/booking.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/enquiry_draft.dart';
 import 'package:kaammitra_mobile/features/jobs/domain/entities/job_contact.dart';
+import 'package:kaammitra_mobile/features/jobs/domain/entities/live_location.dart';
 
 abstract final class JobModels {
   /// Null for a damaged record or a state that this app does not know.
@@ -120,6 +121,18 @@ abstract final class JobModels {
       _ => null,
     },
   );
+
+  /// Null for a missing or damaged record.
+  static LiveLocation? liveLocation(Map<String, dynamic>? data) =>
+      switch ((data?['geo'], data?['expireAt'])) {
+        (final GeoPoint point, final Timestamp until) => LiveLocation(
+          position: GeoPosition(point.latitude, point.longitude),
+          // Empty on the customer's own phone until the server has answered.
+          updatedAt: _time(data?['updatedAt']) ?? DateTime.now(),
+          until: until.toDate(),
+        ),
+        _ => null,
+      };
 
   static Map<String, Object?> payload(EnquiryDraft draft) => <String, Object?>{
     'workerId': draft.workerId,

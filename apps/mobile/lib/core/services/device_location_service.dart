@@ -43,6 +43,21 @@ class DeviceLocationService implements LocationService {
     }
   }
 
+  @override
+  Stream<GeoPosition> watchPosition() async* {
+    final LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      throw const LocationDeniedFailure('No permission');
+    }
+    yield* Geolocator.getPositionStream(
+      // Few updates: enough to find somebody, and kind to the battery.
+      locationSettings: const LocationSettings(distanceFilter: 25),
+    ).map(
+      (Position position) => GeoPosition(position.latitude, position.longitude),
+    );
+  }
+
   /// Android lets people allow only the approximate position. Asking again
   /// shows the choice once more.
   static Future<bool> _isExactAllowed() async {

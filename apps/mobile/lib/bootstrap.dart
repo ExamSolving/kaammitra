@@ -22,10 +22,12 @@ import 'package:kaammitra_mobile/core/services/device_link_opener.dart';
 import 'package:kaammitra_mobile/core/services/device_location_service.dart';
 import 'package:kaammitra_mobile/core/services/device_photo_picker.dart';
 import 'package:kaammitra_mobile/core/services/firebase_push_service.dart';
+import 'package:kaammitra_mobile/core/services/google_place_map.dart';
 import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/place_map.dart';
 import 'package:kaammitra_mobile/core/services/push_service.dart';
 import 'package:kaammitra_mobile/core/services/razorpay_checkout.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
@@ -88,6 +90,7 @@ Future<void> bootstrap() async {
 
   final PreferencesStore preferences = await SharedPreferencesStore.open();
   final String installedVersion = await readInstalledVersion();
+  final bool hasMap = await hasMapsKey();
 
   runApp(
     ProviderScope(
@@ -158,6 +161,7 @@ Future<void> bootstrap() async {
             ref.watch(backendClientProvider),
           ),
         ),
+        placeMapProvider.overrideWithValue(hasMap ? googlePlaceMap : null),
         checkoutServiceProvider.overrideWithValue(const RazorpayCheckout()),
         pushServiceProvider.overrideWithValue(const FirebasePushService()),
         deviceRepositoryProvider.overrideWith(

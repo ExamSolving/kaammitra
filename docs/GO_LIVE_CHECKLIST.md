@@ -22,6 +22,7 @@ The emulator runs the same functions and database rules as the live project. Sec
 - [ ] The app test passes: `bash scripts/dev.sh`, then `bash scripts/test_app.sh` in a second window
 - [ ] The way of `PILOT.md` section 2 works completely on the emulator
 - [ ] The lawyer's texts are in `apps/mobile/assets/legal/notices_v1.json`, and the section "Draft" is gone. The public pages of the portal use the same file
+- [ ] The Google Maps key allows only this app, with the SHA-1 of the upload key and of Play App Signing (`docs/decisions/0027-live-location.md`)
 - [ ] Decide about push addresses: `firebase_push_service.dart` uses `getToken()`, which Google will remove one day. Check https://github.com/firebase/firebase-android-sdk/issues/8874. Once it is solved, change to `register()` and `fid`, and test it on real phones
 
 ## 2. Firebase

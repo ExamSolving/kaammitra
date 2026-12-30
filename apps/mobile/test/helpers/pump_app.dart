@@ -11,6 +11,7 @@ import 'package:kaammitra_mobile/core/services/installed_version.dart';
 import 'package:kaammitra_mobile/core/services/link_opener.dart';
 import 'package:kaammitra_mobile/core/services/location_service.dart';
 import 'package:kaammitra_mobile/core/services/photo_picker.dart';
+import 'package:kaammitra_mobile/core/services/place_map.dart';
 import 'package:kaammitra_mobile/core/services/push_service.dart';
 import 'package:kaammitra_mobile/core/storage/preferences_store.dart';
 import 'package:kaammitra_mobile/features/auth/application/auth_providers.dart';
@@ -59,6 +60,7 @@ Future<void> pumpApp(
   bool sellsPlans = true,
   LocationService location = const FakeLocationService(),
   TestLogin? testLogin,
+  PlaceMapBuilder? map,
 }) async {
   // Size of a small, common Android phone.
   tester.view.physicalSize = const Size(360 * 3, 780 * 3);
@@ -83,6 +85,7 @@ Future<void> pumpApp(
         ),
         sellsPlansProvider.overrideWithValue(sellsPlans),
         locationServiceProvider.overrideWithValue(location),
+        placeMapProvider.overrideWithValue(map),
         photoUrlProvider.overrideWithValue(
           (String path) => 'https://example.com/$path',
         ),

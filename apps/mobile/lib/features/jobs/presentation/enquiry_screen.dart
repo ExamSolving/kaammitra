@@ -36,6 +36,7 @@ class EnquiryScreen extends ConsumerWidget {
     this.onBookAgain,
     this.onReview,
     this.onReport,
+    this.onOpenMap,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class EnquiryScreen extends ConsumerWidget {
   final ValueChanged<Enquiry>? onBookAgain;
   final ValueChanged<int?>? onReview;
   final ValueChanged<Enquiry>? onReport;
+
+  /// Only for workers.
+  final VoidCallback? onOpenMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -112,6 +116,7 @@ class EnquiryScreen extends ConsumerWidget {
                   ? null
                   : () => onBookAgain?.call(enquiry),
               onReview: onReview,
+              onOpenMap: onOpenMap,
             )
           else
             Semantics(

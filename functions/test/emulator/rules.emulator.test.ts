@@ -462,6 +462,51 @@ describe("work of staff on workers", () => {
   });
 });
 
+describe("the live location", () => {
+  const HOUR = 60 * 60 * 1000;
+  const live = (changes: object = {}) => ({
+    customerId: "anita",
+    participants: ["anita", "ramesh"],
+    geo: new GeoPoint(26.9, 83.97),
+    updatedAt: serverTimestamp(),
+    expireAt: new Date(Date.now() + 2 * HOUR),
+    ...changes,
+  });
+  const path = (id: string) => `bookings/${id}/live/customer`;
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (context) => {
+      const db = context.firestore();
+      const booking = { customerId: "anita", workerId: "ramesh", participants: ["anita", "ramesh"] };
+      await setDoc(doc(db, "bookings/l1"), { ...booking, status: "confirmed" });
+      await setDoc(doc(db, "bookings/l2"), { ...booking, status: "completed" });
+      await setDoc(doc(db, path("l2")), live({ expireAt: new Date(Date.now() - HOUR) }));
+    });
+  });
+
+  it("goes from the customer to the worker of this job, and can move and end", async () => {
+    const [anita, ramesh] = [doc(as("anita"), path("l1")), doc(as("ramesh"), path("l1"))];
+    await assertSucceeds(getDoc(ramesh));
+    const first = live();
+    await assertSucceeds(setDoc(anita, first));
+    await assertSucceeds(setDoc(anita, { ...first, geo: new GeoPoint(26.91, 83.97) }));
+    await assertSucceeds(getDoc(ramesh));
+    await assertFails(getDoc(doc(as("other"), path("l1"))));
+    await assertFails(getDoc(doc(guest(), path("l1"))));
+    await assertFails(setDoc(ramesh, first));
+    await assertFails(deleteDoc(ramesh));
+    await assertSucceeds(deleteDoc(anita));
+  });
+
+  it("cannot be shared longer, with others, or after the work", async () => {
+    const anita = as("anita");
+    await assertFails(setDoc(doc(anita, path("l1")), live({ expireAt: new Date(Date.now() + 5 * HOUR) })));
+    await assertFails(setDoc(doc(anita, path("l1")), live({ participants: ["anita", "other"] })));
+    await assertFails(setDoc(doc(anita, path("l1")), live({ note: "x" })));
+    await assertFails(setDoc(doc(anita, path("l2")), live()));
+    await assertFails(getDoc(doc(as("ramesh"), path("l2"))));
+  });
+});
+
 describe("enquiries and bookings", () => {
   const job = { customerId: "anita", workerId: "ramesh", participants: ["anita", "ramesh"] };
   const hour = 60 * 60 * 1000;

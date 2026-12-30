@@ -1221,5 +1221,49 @@
   },
   "planOpen": "No limit",
   "workerServicesAny": "Choose your kinds of work",
-  "workerRadiusAny": "I go to every place"
+  "workerRadiusAny": "I go to every place",
+  "shareTitle": "Help {name} find you",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBody": "Only {name} sees your live location, for up to 2 hours. It moves with you while this app is open.",
+  "@shareBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareStart": "Share live location",
+  "shareStop": "Stop sharing",
+  "shareOn": "{name} can see your live location until {time}.",
+  "@shareOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mapTitle": "Way to the customer",
+  "mapOpen": "See on the map",
+  "mapLive": "Live location",
+  "mapUpdated": "Updated at {time}",
+  "@mapUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mapSaved": "Saved with the address",
+  "mapStart": "Start navigation",
+  "mapNear": "Less than 1 km away",
+  "mapNone": "The customer has not shared a location yet. Call and ask them to tap “Share live location” on this job."
 }
